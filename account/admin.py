@@ -1,18 +1,18 @@
 from django.contrib import admin
-from .models.custom_user import CustomUser
-from .models.profile import Profile
-from .models.follow import Follow
+from .models import *
 
 
 
 # Register your models here.
 @admin.register(CustomUser)
 class UserAdmin(admin.ModelAdmin):
-    pass
+    list_display = ('id','phone_number','email',)
+    search_fields=('id','phone_number','email',) 
 
 @admin.register(Profile)
 class ProfileAdmin(admin.ModelAdmin):
-    pass
+    list_display = ('id','username','full_name',)
+    search_fields=('id','username','full_name',)
 
 @admin.register(Follow)
 class FollowAdmin(admin.ModelAdmin):
