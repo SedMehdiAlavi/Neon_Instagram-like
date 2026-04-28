@@ -4,10 +4,10 @@ from .models import *
 
 
 # Register your models here.
-@admin.register(CustomUser)
+@admin.register(User)
 class UserAdmin(admin.ModelAdmin):
-    list_display = ('id','phone_number','email',)
-    search_fields=('id','phone_number','email',) 
+    list_display = ('id','phone',)
+    search_fields=('id','phone',)
 
 @admin.register(Profile)
 class ProfileAdmin(admin.ModelAdmin):
