@@ -1,1 +1,1 @@
-from otp import OTPSerializer
+from .otp import OTPSerializer
