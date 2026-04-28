@@ -1,11 +1,8 @@
-import logging
 from dataclasses import dataclass
 from typing import Any
 
 import requests
 from django.conf import settings
-
-logger = logging.getLogger(__name__)
 
 
 class SMSSendError(Exception):
