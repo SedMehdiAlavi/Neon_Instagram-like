@@ -1,3 +1,4 @@
+from django.conf import settings
 from django.contrib.auth import get_user_model
 from rest_framework import status
 from rest_framework.permissions import AllowAny
@@ -8,6 +9,7 @@ from rest_framework_simplejwt.tokens import RefreshToken
 
 from account.serializers import OTPSerializer
 from utils import OTPRateLimitError, OTPService
+from utils.sms import SMSSendError
 
 User = get_user_model()
 
@@ -30,6 +32,13 @@ class RequestOTPAPIView(APIView):
             return Response(
                 {"detail": str(exc)},
                 status=status.HTTP_429_TOO_MANY_REQUESTS,
+            )
+        except SMSSendError as exc:
+            detail = str(exc) if settings.DEBUG else "Failed to send OTP"
+
+            return Response(
+                {"detail": detail},
+                status=status.HTTP_503_SERVICE_UNAVAILABLE,
             )
 
         return Response(status=status.HTTP_200_OK)

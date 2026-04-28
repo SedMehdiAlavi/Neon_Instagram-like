@@ -6,6 +6,8 @@ from django.conf import settings
 from django.core.cache import cache
 from django.utils import timezone
 
+from utils.sms import KavenegarOTPProvider
+
 
 class OTPRateLimitError(Exception):
     pass
@@ -42,6 +44,7 @@ class OTPService:
         ttl_seconds: int | None = None,
         max_attempts: int | None = None,
         resend_cooldown_seconds: int | None = None,
+        sms_provider: KavenegarOTPProvider | None = None,
     ) -> None:
         self.ttl_seconds = (
             ttl_seconds
@@ -58,6 +61,7 @@ class OTPService:
             if resend_cooldown_seconds is not None
             else settings.OTP_RESEND_COOLDOWN_SECONDS
         )
+        self.sms_provider = sms_provider or KavenegarOTPProvider()
 
     def generate(self) -> str:
         return f"{random.randint(100000, 999999)}"
@@ -81,17 +85,17 @@ class OTPService:
         )
 
     def send(self, phone: str, otp: str) -> None:
-        print(f"OTP for {phone}: {otp}")
+        self.sms_provider.send_otp(phone=phone, otp=otp)
 
-    def create_and_send(self, phone: str) -> str:
+    def create_and_send(self, phone: str) -> None:
         self._ensure_can_send(phone)
 
         try:
             otp = self.generate()
             self.save(phone=phone, otp=otp)
             self.send(phone=phone, otp=otp)
-            return otp
         except Exception:
+            cache.delete(self.get_cache_key(phone))
             cache.delete(self.get_cooldown_key(phone))
             raise
 
