@@ -1,6 +1,6 @@
 from django.db import models
 from core.models import BaseModel
-from account.models import CustomUser
+from account.models import User
 from django.db.models import Q, F
 
 
@@ -9,13 +9,13 @@ from django.db.models import Q, F
 class Conversation(BaseModel):
     
     user_a = models.ForeignKey(
-        CustomUser,
+        User,
         on_delete=models.CASCADE,
         related_name="conversations_as_a",
     )
     
     user_b = models.ForeignKey(
-        CustomUser,
+        User,
         on_delete=models.CASCADE,
         related_name="conversations_as_b",
     )

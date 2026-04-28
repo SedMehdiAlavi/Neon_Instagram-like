@@ -1,6 +1,6 @@
 from django.db import models
 from core.models import BaseModel
-from account.models import CustomUser
+from account.models import User
 from django.utils import timezone
 from datetime import timedelta
 
@@ -9,7 +9,7 @@ from datetime import timedelta
 class Story(BaseModel):
     
     user = models.ForeignKey(
-    CustomUser,
+    User,
     on_delete=models.CASCADE,
     related_name="stories",
     )

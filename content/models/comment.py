@@ -1,6 +1,6 @@
 from django.db import models
 from core.models import BaseModel
-from account.models import CustomUser
+from account.models import User
 from .post import Post
 
 
@@ -12,7 +12,7 @@ class Comment(BaseModel):
     )
     
     user = models.ForeignKey(
-        CustomUser,
+        User,
         on_delete=models.CASCADE,
         related_name="comments",
     )

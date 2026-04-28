@@ -1,10 +1,10 @@
 from core.models import BaseModel
 from django.db import models
-from .custom_user import CustomUser
+from .custom_user import User
 
 class Profile(BaseModel):
     user = models.OneToOneField(
-        CustomUser,
+        User,
         on_delete=models.CASCADE,
         related_name="profile",
     )

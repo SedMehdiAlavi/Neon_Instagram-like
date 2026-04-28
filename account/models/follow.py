@@ -1,17 +1,17 @@
 from django.db import models
 from core.models import BaseModel
-from .custom_user import CustomUser
+from .custom_user import User
 from django.db.models import Q, F
 
 
 class Follow(BaseModel):
     from_user = models.ForeignKey(
-        CustomUser,
+        User,
         on_delete=models.CASCADE,
         related_name="followers",
     )
     to_user = models.ForeignKey(
-        CustomUser,
+        User,
         on_delete=models.CASCADE,
         related_name="followings",
     )

@@ -1,6 +1,6 @@
 from django.db import models
 from core.models import BaseModel
-from account.models import CustomUser
+from account.models import User
 from .conversation import Conversation
 
 
@@ -13,7 +13,7 @@ class DirectMessage(BaseModel):
     )
     
     owner = models.ForeignKey(
-        CustomUser,
+        User,
         on_delete=models.CASCADE,
         related_name="sent_direct_messages",
     )
