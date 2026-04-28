@@ -6,7 +6,7 @@ from django.conf import settings
 from django.core.cache import cache
 from django.utils import timezone
 
-from utils.sms import KavenegarOTPProvider
+from utils.sms import OTPProvider, get_otp_provider
 
 
 class OTPRateLimitError(Exception):
@@ -44,7 +44,7 @@ class OTPService:
         ttl_seconds: int | None = None,
         max_attempts: int | None = None,
         resend_cooldown_seconds: int | None = None,
-        sms_provider: KavenegarOTPProvider | None = None,
+        sms_provider: OTPProvider | None = None,
     ) -> None:
         self.ttl_seconds = (
             ttl_seconds
@@ -61,7 +61,7 @@ class OTPService:
             if resend_cooldown_seconds is not None
             else settings.OTP_RESEND_COOLDOWN_SECONDS
         )
-        self.sms_provider = sms_provider or KavenegarOTPProvider()
+        self.sms_provider = sms_provider or get_otp_provider()
 
     def generate(self) -> str:
         return f"{random.randint(100000, 999999)}"
