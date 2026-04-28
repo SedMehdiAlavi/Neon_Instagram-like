@@ -1,20 +1,22 @@
-# accounts/views.py
-
 from django.contrib.auth import get_user_model
 from rest_framework import status
+from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
+from rest_framework.throttling import ScopedRateThrottle
 from rest_framework.views import APIView
 from rest_framework_simplejwt.tokens import RefreshToken
 
 from account.serializers import OTPSerializer
-from utils import OTPService
+from utils import OTPRateLimitError, OTPService
 
 User = get_user_model()
 
 
 class RequestOTPAPIView(APIView):
     authentication_classes = []
-    permission_classes = []
+    permission_classes = [AllowAny]
+    throttle_classes = [ScopedRateThrottle]
+    throttle_scope = "otp_request"
 
     def post(self, request):
         serializer = OTPSerializer(data=request.data)
@@ -22,16 +24,22 @@ class RequestOTPAPIView(APIView):
 
         phone = serializer.validated_data["phone"]
 
-        OTPService().create_and_send(phone=phone)
+        try:
+            OTPService().create_and_send(phone=phone)
+        except OTPRateLimitError as exc:
+            return Response(
+                {"detail": str(exc)},
+                status=status.HTTP_429_TOO_MANY_REQUESTS,
+            )
 
-        return Response(
-            status=status.HTTP_200_OK,
-        )
+        return Response(status=status.HTTP_200_OK)
 
 
 class VerifyOTPAPIView(APIView):
     authentication_classes = []
-    permission_classes = []
+    permission_classes = [AllowAny]
+    throttle_classes = [ScopedRateThrottle]
+    throttle_scope = "otp_verify"
 
     def post(self, request):
         serializer = OTPSerializer(data=request.data, require_otp=True)

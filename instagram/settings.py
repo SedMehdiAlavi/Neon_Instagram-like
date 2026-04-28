@@ -170,8 +170,8 @@ REST_FRAMEWORK = {
         "rest_framework.throttling.ScopedRateThrottle",
     ),
     "DEFAULT_THROTTLE_RATES": {
-        "request_otp": "3/min",
-        "verify_otp": "10/min",
+        "otp_request": "5/hour",
+        "otp_verify": "10/min",
     },
 }
 
@@ -185,5 +185,6 @@ SIMPLE_JWT = {
 
 OTP_TTL_SECONDS = 120
 OTP_MAX_ATTEMPTS = 3
+OTP_RESEND_COOLDOWN_SECONDS = 60
 
 KAVENEGAR_API_KEY = "427057416A784A324748355A5A424264584E6A526F4342505353717A486E6D5342467257454566625334513D"
