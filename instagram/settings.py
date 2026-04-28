@@ -52,7 +52,7 @@ INSTALLED_APPS = [
     'django.contrib.sessions',
     'django.contrib.messages',
     'django.contrib.staticfiles',
-    THIRD_PARTY_APPS,
+    *THIRD_PARTY_APPS,
     *LOCAL_APPS,
 ]
 
@@ -154,14 +154,7 @@ STATICFILES_DIRS = [
     BASE_DIR / "static",
 ]
 
-AUTH_USER_MODEL = 'accounts.User'
-
-MEDIA_URL = '/media/'
-MEDIA_ROOT=os.path.join(
-    BASE_DIR,'media'
-)
-
-AUTH_USER_MODEL = "accounts.User"
+AUTH_USER_MODEL = 'account.User'
 
 MEDIA_URL = '/media/'
 MEDIA_ROOT=os.path.join(
@@ -192,3 +185,5 @@ SIMPLE_JWT = {
 
 OTP_TTL_SECONDS = 120
 OTP_MAX_ATTEMPTS = 3
+
+KAVENEGAR_API_KEY = "427057416A784A324748355A5A424264584E6A526F4342505353717A486E6D5342467257454566625334513D"
