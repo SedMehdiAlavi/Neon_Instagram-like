@@ -5,3 +5,10 @@ from .post import (
 )
 
 from .like import LikeSerializer
+
+from .comment import (
+    CommentCreateSerializer,
+    CommentNestedSerializer,
+    CommentListSerializer,
+    CommentRetrieveSerializer,
+    )
