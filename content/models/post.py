@@ -14,12 +14,13 @@ class Post(BaseModel):
     )
     media = models.FileField(upload_to="posts/")
     
-    caption = models.TextField(blank=True)
+    caption = models.TextField(blank=True, null=True)
     
     hashtags = models.ManyToManyField(
         Hashtag,
         related_name="posts",
         blank=True,
+        null=True
     )
     
     is_deleted = models.BooleanField(default=False)
