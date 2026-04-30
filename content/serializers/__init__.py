@@ -3,3 +3,5 @@ from .post import (
     PostListSerializer,
     PostRetrieveSerializer,
 )
+
+from .like import LikeSerializer
