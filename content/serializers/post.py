@@ -10,7 +10,7 @@ class PostCreateUpdateSerializer(serializers.ModelSerializer):
         allow_empty=True,
         write_only=True,
     )
-    
+
     class Meta:
         model = Post
         fields = (
@@ -33,7 +33,7 @@ class PostCreateUpdateSerializer(serializers.ModelSerializer):
             setattr(instance, attr, value)
 
         instance.save()
-        
+
         if hashtag_names is not None:
             self._set_hashtags(post=instance, hashtag_names=hashtag_names)
 
@@ -52,10 +52,8 @@ class PostCreateUpdateSerializer(serializers.ModelSerializer):
             for name in dict.fromkeys(hashtag_names)
         ]
         post.hashtags.set(hashtags)
-        
-        
-        
-        
+
+
 class PostListSerializer(serializers.ModelSerializer):
     username = serializers.CharField(source="user.profile.username", read_only=True)
     hashtags = serializers.SlugRelatedField(
@@ -65,6 +63,7 @@ class PostListSerializer(serializers.ModelSerializer):
     )
     likes_count = serializers.IntegerField(read_only=True)
     comments_count = serializers.IntegerField(read_only=True)
+    is_liked = serializers.SerializerMethodField()
 
     class Meta:
         model = Post
@@ -76,13 +75,20 @@ class PostListSerializer(serializers.ModelSerializer):
             "hashtags",
             "likes_count",
             "comments_count",
+            "is_liked",
             "is_archived",
             "created_at",
         )
-        
-        
-        
-        
+
+    def get_is_liked(self, obj):
+        request = self.context.get("request")
+
+        if not request or not request.user.is_authenticated:
+            return False
+
+        return obj.likes.filter(user=request.user).exists()
+
+
 class PostRetrieveSerializer(serializers.ModelSerializer):
     user = serializers.PrimaryKeyRelatedField(read_only=True)
     username = serializers.CharField(source="user.profile.username", read_only=True)
@@ -93,6 +99,7 @@ class PostRetrieveSerializer(serializers.ModelSerializer):
     )
     likes_count = serializers.IntegerField(read_only=True)
     comments_count = serializers.IntegerField(read_only=True)
+    is_liked = serializers.SerializerMethodField()
 
     class Meta:
         model = Post
@@ -105,8 +112,17 @@ class PostRetrieveSerializer(serializers.ModelSerializer):
             "hashtags",
             "likes_count",
             "comments_count",
+            "is_liked",
             "is_deleted",
             "is_archived",
             "created_at",
             "updated_at",
         )
+
+    def get_is_liked(self, obj):
+        request = self.context.get("request")
+
+        if not request or not request.user.is_authenticated:
+            return False
+
+        return obj.likes.filter(user=request.user).exists()
