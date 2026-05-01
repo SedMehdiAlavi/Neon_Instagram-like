@@ -12,6 +12,6 @@ urlpatterns = [
     path("verify-otp/", VerifyOTPAPIView.as_view(), name="verify-otp"),
     path("logout/", LogoutAPIView.as_view(), name="logout"),
     path("profile/", ProfileListAPIView.as_view(), name="profile-list"),
-    path("profile/<int:pk>", ProfileDetailAPIView.as_view(), name="profile-detail"),
+    path("profile/<int:pk>/", ProfileDetailAPIView.as_view(), name="profile-detail"),
     
 ]
