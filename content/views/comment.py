@@ -2,9 +2,9 @@ from django.shortcuts import get_object_or_404
 from rest_framework.generics import ListCreateAPIView, RetrieveDestroyAPIView
 from rest_framework.permissions import IsAuthenticated
 
-from models import Comment, Post
-from permissions import IsCommentOwnerOrPostOwnerOrReadOnly
-from serializers import (
+from content.models import Comment, Post
+from content.permissions import IsCommentOwnerOrPostOwnerOrReadOnly
+from content.serializers import (
     CommentCreateSerializer,
     CommentListSerializer,
     CommentRetrieveSerializer,
