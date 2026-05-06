@@ -93,7 +93,7 @@ class OTPService:
         try:
             otp = self.generate()
             self.save(phone=phone, otp=otp)
-            self.send(phone=phone, otp=otp)
+            self._dispatch_otp(phone=phone, otp=otp)
         except Exception:
             cache.delete(self.get_cache_key(phone))
             cache.delete(self.get_cooldown_key(phone))
@@ -122,6 +122,15 @@ class OTPService:
 
         cache.delete(key)
         return True
+
+    def _dispatch_otp(self, phone: str, otp: str) -> None:
+        if settings.DEBUG:
+            self.send(phone=phone, otp=otp)
+            return
+
+        from account.tasks import send_otp_sms_task
+
+        send_otp_sms_task.delay(phone=phone, otp=otp)
 
     def _increase_attempts(self, phone: str, payload: OTPPayload) -> None:
         remaining_ttl = self._remaining_ttl(payload)
