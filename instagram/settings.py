@@ -30,6 +30,8 @@ THIRD_PARTY_APPS = [
     "rest_framework",
     "rest_framework_simplejwt",
     "rest_framework_simplejwt.token_blacklist",
+    "drf_spectacular",
+    "drf_spectacular_sidecar",
 
 ]
 
@@ -145,11 +147,12 @@ REST_FRAMEWORK = {
     "DEFAULT_AUTHENTICATION_CLASSES": (
         "rest_framework_simplejwt.authentication.JWTAuthentication",
     ),
+    "DEFAULT_SCHEMA_CLASS": "drf_spectacular.openapi.AutoSchema",
     "DEFAULT_THROTTLE_CLASSES": (
         "rest_framework.throttling.ScopedRateThrottle",
     ),
     "DEFAULT_THROTTLE_RATES": {
-        "otp_request": "3/min",
+        "otp_request": "5/hour",
         "otp_verify": "10/min",
     },
 }
@@ -174,3 +177,26 @@ CELERY_RESULT_BACKEND = os.environ.get(
 CELERY_TASK_IGNORE_RESULT = True
 CELERY_TASK_TIME_LIMIT = 60
 CELERY_TASK_SOFT_TIME_LIMIT = 45
+
+
+SPECTACULAR_SETTINGS = {
+    "TITLE": "Instagram API",
+    "DESCRIPTION": "Instagram-like REST API with OTP authentication, profiles, posts, likes, and comments.",
+    "VERSION": "1.0.0",
+    "SERVE_INCLUDE_SCHEMA": False,
+    "COMPONENT_SPLIT_REQUEST": True,
+    "SWAGGER_UI_DIST": "SIDECAR",
+    "SWAGGER_UI_FAVICON_HREF": "SIDECAR",
+    "REDOC_DIST": "SIDECAR",
+    "SWAGGER_UI_SETTINGS": {
+        "deepLinking": True,
+        "persistAuthorization": True,
+        "displayOperationId": False,
+    },
+    "TAGS": [
+        {"name": "Auth", "description": "OTP authentication and JWT logout APIs"},
+        {"name": "Profiles", "description": "User profile APIs"},
+        {"name": "Posts", "description": "Post, like, unlike, and post comments APIs"},
+        {"name": "Comments", "description": "Comment retrieve and delete APIs"},
+    ],
+}

@@ -1,5 +1,6 @@
 from django.db import IntegrityError
 from django.db.models import Count
+from drf_spectacular.utils import OpenApiResponse, extend_schema, extend_schema_view
 from rest_framework import status
 from rest_framework.decorators import action
 from rest_framework.permissions import IsAuthenticated
@@ -18,6 +19,63 @@ from content.serializers import (
 )
 
 
+@extend_schema_view(
+    list=extend_schema(
+        tags=["Posts"],
+        summary="List posts",
+        responses=PostListSerializer(many=True),
+    ),
+    create=extend_schema(
+        tags=["Posts"],
+        summary="Create post",
+        request=PostCreateUpdateSerializer,
+        responses={201: PostRetrieveSerializer},
+    ),
+    retrieve=extend_schema(
+        tags=["Posts"],
+        summary="Retrieve post",
+        responses=PostRetrieveSerializer,
+    ),
+    update=extend_schema(
+        tags=["Posts"],
+        summary="Update post",
+        request=PostCreateUpdateSerializer,
+        responses=PostRetrieveSerializer,
+    ),
+    partial_update=extend_schema(
+        tags=["Posts"],
+        summary="Partially update post",
+        request=PostCreateUpdateSerializer,
+        responses=PostRetrieveSerializer,
+    ),
+    destroy=extend_schema(
+        tags=["Posts"],
+        summary="Soft delete post",
+        responses={204: OpenApiResponse(description="Post deleted successfully.")},
+    ),
+    like=extend_schema(
+        tags=["Posts"],
+        summary="Like post",
+        responses={201: LikeSerializer, 200: LikeSerializer},
+    ),
+    unlike=extend_schema(
+        tags=["Posts"],
+        summary="Unlike post",
+        responses={
+            204: OpenApiResponse(description="Post unliked successfully."),
+            404: OpenApiResponse(description="Like not found."),
+        },
+    ),
+    comments=extend_schema(
+        tags=["Posts"],
+        summary="List or create post comments",
+        request=CommentCreateSerializer,
+        responses={
+            200: CommentListSerializer(many=True),
+            201: CommentCreateSerializer,
+        },
+    ),
+)
 class PostViewSet(ModelViewSet):
     permission_classes = [IsAuthenticated, IsPostOwnerOrReadOnly]
 

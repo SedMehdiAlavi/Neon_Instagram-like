@@ -1,3 +1,4 @@
+from drf_spectacular.utils import OpenApiResponse, extend_schema, extend_schema_view
 from rest_framework.exceptions import MethodNotAllowed
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.viewsets import ModelViewSet
@@ -7,6 +8,18 @@ from content.permissions import IsCommentOwnerOrPostOwnerOrReadOnly
 from content.serializers import CommentRetrieveSerializer
 
 
+@extend_schema_view(
+    retrieve=extend_schema(
+        tags=["Comments"],
+        summary="Retrieve comment",
+        responses=CommentRetrieveSerializer,
+    ),
+    destroy=extend_schema(
+        tags=["Comments"],
+        summary="Delete comment",
+        responses={204: OpenApiResponse(description="Comment deleted successfully.")},
+    ),
+)
 class CommentViewSet(ModelViewSet):
     permission_classes = [IsAuthenticated, IsCommentOwnerOrPostOwnerOrReadOnly]
     serializer_class = CommentRetrieveSerializer

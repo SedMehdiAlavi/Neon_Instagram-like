@@ -1,7 +1,12 @@
-from .otp import OTPSerializer
-from .logout import LogoutSerializer
-from .profile import (
-    ProfileUpdateSerializer,
+from account.serializers.auth import (
+    APIMessageSerializer,
+    AuthUserResponseSerializer,
+    JWTLoginResponseSerializer,
+)
+from account.serializers.logout import LogoutSerializer
+from account.serializers.otp import OTPSerializer
+from account.serializers.profile import (
     ProfileListSerializer,
     ProfileRetrieveSerializer,
-    )
+    ProfileUpdateSerializer,
+)

@@ -1,0 +1,1008 @@
+openapi: 3.0.3
+info:
+  title: Instagram API
+  version: 1.0.0
+  description: Instagram-like REST API with OTP authentication, profiles, posts, likes,
+    and comments.
+paths:
+  /account/logout/:
+    post:
+      operationId: account_logout_create
+      description: Blacklist the given refresh token.
+      summary: Logout
+      tags:
+      - Auth
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LogoutRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/LogoutRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/LogoutRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '204':
+          description: Logged out successfully.
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/APIMessage'
+          description: ''
+  /account/profiles/:
+    get:
+      operationId: account_profiles_list
+      summary: List profiles
+      tags:
+      - Profiles
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/ProfileList'
+          description: ''
+  /account/profiles/{id}/:
+    get:
+      operationId: account_profiles_retrieve
+      summary: Retrieve profile
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this profile.
+        required: true
+      tags:
+      - Profiles
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProfileRetrieve'
+          description: ''
+    put:
+      operationId: account_profiles_update
+      summary: Update profile
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this profile.
+        required: true
+      tags:
+      - Profiles
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ProfileUpdateRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ProfileUpdateRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ProfileUpdateRequest'
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProfileRetrieve'
+          description: ''
+    patch:
+      operationId: account_profiles_partial_update
+      summary: Partially update profile
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this profile.
+        required: true
+      tags:
+      - Profiles
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedProfileUpdateRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedProfileUpdateRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedProfileUpdateRequest'
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProfileRetrieve'
+          description: ''
+  /account/request-otp/:
+    post:
+      operationId: account_request_otp_create
+      description: Send an OTP code to the given phone number.
+      summary: Request OTP
+      tags:
+      - Auth
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/OTPRequest'
+            examples:
+              RequestOTP:
+                value:
+                  phone: '9123456789'
+                summary: Request OTP
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/OTPRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/OTPRequest'
+        required: true
+      security:
+      - {}
+      responses:
+        '200':
+          description: OTP sent successfully.
+        '429':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/APIMessage'
+          description: ''
+        '503':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/APIMessage'
+          description: ''
+  /account/verify-otp/:
+    post:
+      operationId: account_verify_otp_create
+      description: Verify OTP and return JWT access and refresh tokens.
+      summary: Verify OTP
+      tags:
+      - Auth
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/OTPRequest'
+            examples:
+              VerifyOTP:
+                value:
+                  phone: '9123456789'
+                  otp: '123456'
+                summary: Verify OTP
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/OTPRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/OTPRequest'
+        required: true
+      security:
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/JWTLoginResponse'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/APIMessage'
+          description: ''
+  /content/comments/:
+    get:
+      operationId: content_comments_list
+      tags:
+      - content
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/CommentRetrieve'
+          description: ''
+  /content/comments/{id}/:
+    get:
+      operationId: content_comments_retrieve
+      summary: Retrieve comment
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this comment.
+        required: true
+      tags:
+      - Comments
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CommentRetrieve'
+          description: ''
+    delete:
+      operationId: content_comments_destroy
+      summary: Delete comment
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this comment.
+        required: true
+      tags:
+      - Comments
+      security:
+      - jwtAuth: []
+      responses:
+        '204':
+          description: Comment deleted successfully.
+  /content/posts/:
+    get:
+      operationId: content_posts_list
+      summary: List posts
+      tags:
+      - Posts
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/PostList'
+          description: ''
+    post:
+      operationId: content_posts_create
+      summary: Create post
+      tags:
+      - Posts
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PostCreateUpdateRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PostCreateUpdateRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PostCreateUpdateRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PostRetrieve'
+          description: ''
+  /content/posts/{id}/:
+    get:
+      operationId: content_posts_retrieve
+      summary: Retrieve post
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this post.
+        required: true
+      tags:
+      - Posts
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PostRetrieve'
+          description: ''
+    put:
+      operationId: content_posts_update
+      summary: Update post
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this post.
+        required: true
+      tags:
+      - Posts
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PostCreateUpdateRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PostCreateUpdateRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PostCreateUpdateRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PostRetrieve'
+          description: ''
+    patch:
+      operationId: content_posts_partial_update
+      summary: Partially update post
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this post.
+        required: true
+      tags:
+      - Posts
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedPostCreateUpdateRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedPostCreateUpdateRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedPostCreateUpdateRequest'
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PostRetrieve'
+          description: ''
+    delete:
+      operationId: content_posts_destroy
+      summary: Soft delete post
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this post.
+        required: true
+      tags:
+      - Posts
+      security:
+      - jwtAuth: []
+      responses:
+        '204':
+          description: Post deleted successfully.
+  /content/posts/{id}/comments/:
+    get:
+      operationId: content_posts_comments_list
+      summary: List or create post comments
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this post.
+        required: true
+      tags:
+      - Posts
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/CommentList'
+          description: ''
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CommentCreate'
+          description: ''
+    post:
+      operationId: content_posts_comments_create
+      summary: List or create post comments
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this post.
+        required: true
+      tags:
+      - Posts
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CommentCreateRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/CommentCreateRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/CommentCreateRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/CommentList'
+          description: ''
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CommentCreate'
+          description: ''
+  /content/posts/{id}/like/:
+    post:
+      operationId: content_posts_like_create
+      summary: Like post
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this post.
+        required: true
+      tags:
+      - Posts
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PostRetrieveRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PostRetrieveRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PostRetrieveRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Like'
+          description: ''
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Like'
+          description: ''
+  /content/posts/{id}/unlike/:
+    delete:
+      operationId: content_posts_unlike_destroy
+      summary: Unlike post
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this post.
+        required: true
+      tags:
+      - Posts
+      security:
+      - jwtAuth: []
+      responses:
+        '204':
+          description: Post unliked successfully.
+        '404':
+          description: Like not found.
+components:
+  schemas:
+    APIMessage:
+      type: object
+      properties:
+        detail:
+          type: string
+      required:
+      - detail
+    AuthUserResponse:
+      type: object
+      properties:
+        id:
+          type: integer
+        phone:
+          type: string
+      required:
+      - id
+      - phone
+    CommentCreate:
+      type: object
+      properties:
+        text:
+          type: string
+        reply:
+          type: integer
+          nullable: true
+      required:
+      - text
+    CommentCreateRequest:
+      type: object
+      properties:
+        text:
+          type: string
+          minLength: 1
+        reply:
+          type: integer
+          nullable: true
+      required:
+      - text
+    CommentList:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        user:
+          type: integer
+          readOnly: true
+        username:
+          type: string
+          readOnly: true
+        post:
+          type: integer
+          readOnly: true
+        text:
+          type: string
+          readOnly: true
+        reply:
+          type: integer
+          readOnly: true
+          nullable: true
+        replies:
+          type: string
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - created_at
+      - id
+      - post
+      - replies
+      - reply
+      - text
+      - updated_at
+      - user
+      - username
+    CommentRetrieve:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        user:
+          type: integer
+          readOnly: true
+        username:
+          type: string
+          readOnly: true
+        post:
+          type: integer
+          readOnly: true
+        text:
+          type: string
+          readOnly: true
+        reply:
+          type: integer
+          readOnly: true
+          nullable: true
+        replies:
+          type: string
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - created_at
+      - id
+      - post
+      - replies
+      - reply
+      - text
+      - updated_at
+      - user
+      - username
+    JWTLoginResponse:
+      type: object
+      properties:
+        access:
+          type: string
+        refresh:
+          type: string
+        user:
+          $ref: '#/components/schemas/AuthUserResponse'
+      required:
+      - access
+      - refresh
+      - user
+    Like:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        user:
+          type: integer
+          readOnly: true
+        username:
+          type: string
+          readOnly: true
+        post:
+          type: integer
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - created_at
+      - id
+      - post
+      - user
+      - username
+    LogoutRequest:
+      type: object
+      properties:
+        refresh:
+          type: string
+          minLength: 1
+      required:
+      - refresh
+    OTPRequest:
+      type: object
+      properties:
+        phone:
+          type: string
+          minLength: 1
+          maxLength: 10
+        otp:
+          type: string
+          minLength: 6
+          maxLength: 6
+      required:
+      - phone
+    PatchedPostCreateUpdateRequest:
+      type: object
+      properties:
+        media:
+          type: string
+          format: binary
+        caption:
+          type: string
+          nullable: true
+        hashtags:
+          type: array
+          items:
+            type: string
+            minLength: 1
+            maxLength: 100
+          writeOnly: true
+        is_archived:
+          type: boolean
+    PatchedProfileUpdateRequest:
+      type: object
+      properties:
+        username:
+          type: string
+          pattern: ^(?!\.)(?!.*\.\.)(?!.*\.$)[a-z0-9_.]+$
+        full_name:
+          type: string
+          nullable: true
+          maxLength: 255
+        biography:
+          type: string
+          nullable: true
+        image:
+          type: string
+          format: binary
+          nullable: true
+        is_private:
+          type: boolean
+    PostCreateUpdateRequest:
+      type: object
+      properties:
+        media:
+          type: string
+          format: binary
+        caption:
+          type: string
+          nullable: true
+        hashtags:
+          type: array
+          items:
+            type: string
+            minLength: 1
+            maxLength: 100
+          writeOnly: true
+        is_archived:
+          type: boolean
+      required:
+      - media
+    PostList:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        username:
+          type: string
+          readOnly: true
+        media:
+          type: string
+          format: uri
+        caption:
+          type: string
+          nullable: true
+        hashtags:
+          type: array
+          items:
+            type: string
+          readOnly: true
+        likes_count:
+          type: integer
+          readOnly: true
+        comments_count:
+          type: integer
+          readOnly: true
+        is_liked:
+          type: string
+          readOnly: true
+        is_archived:
+          type: boolean
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - comments_count
+      - created_at
+      - hashtags
+      - id
+      - is_liked
+      - likes_count
+      - media
+      - username
+    PostRetrieve:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        user:
+          type: integer
+          readOnly: true
+        username:
+          type: string
+          readOnly: true
+        media:
+          type: string
+          format: uri
+        caption:
+          type: string
+          nullable: true
+        hashtags:
+          type: array
+          items:
+            type: string
+          readOnly: true
+        likes_count:
+          type: integer
+          readOnly: true
+        comments_count:
+          type: integer
+          readOnly: true
+        is_liked:
+          type: string
+          readOnly: true
+        is_deleted:
+          type: boolean
+        is_archived:
+          type: boolean
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - comments_count
+      - created_at
+      - hashtags
+      - id
+      - is_liked
+      - likes_count
+      - media
+      - updated_at
+      - user
+      - username
+    PostRetrieveRequest:
+      type: object
+      properties:
+        media:
+          type: string
+          format: binary
+        caption:
+          type: string
+          nullable: true
+        is_deleted:
+          type: boolean
+        is_archived:
+          type: boolean
+      required:
+      - media
+    ProfileList:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        username:
+          type: string
+          readOnly: true
+        full_name:
+          type: string
+          readOnly: true
+          nullable: true
+        image:
+          type: string
+          format: uri
+          readOnly: true
+        is_private:
+          type: boolean
+          readOnly: true
+      required:
+      - full_name
+      - id
+      - image
+      - is_private
+      - username
+    ProfileRetrieve:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        user:
+          type: integer
+          readOnly: true
+        username:
+          type: string
+          readOnly: true
+        full_name:
+          type: string
+          readOnly: true
+          nullable: true
+        biography:
+          type: string
+          readOnly: true
+          nullable: true
+        image:
+          type: string
+          format: uri
+          readOnly: true
+        is_private:
+          type: boolean
+          readOnly: true
+        is_active:
+          type: boolean
+          readOnly: true
+      required:
+      - biography
+      - full_name
+      - id
+      - image
+      - is_active
+      - is_private
+      - user
+      - username
+    ProfileUpdateRequest:
+      type: object
+      properties:
+        username:
+          type: string
+          pattern: ^(?!\.)(?!.*\.\.)(?!.*\.$)[a-z0-9_.]+$
+        full_name:
+          type: string
+          nullable: true
+          maxLength: 255
+        biography:
+          type: string
+          nullable: true
+        image:
+          type: string
+          format: binary
+          nullable: true
+        is_private:
+          type: boolean
+  securitySchemes:
+    jwtAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+tags:
+- name: Auth
+  description: OTP authentication and JWT logout APIs
+- name: Profiles
+  description: User profile APIs
+- name: Posts
+  description: Post, like, unlike, and post comments APIs
+- name: Comments
+  description: Comment retrieve and delete APIs
