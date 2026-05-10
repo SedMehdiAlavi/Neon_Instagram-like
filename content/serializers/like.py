@@ -1,6 +1,18 @@
 from rest_framework import serializers
 
-from content.models import Like
+from content.models import Like, Post
+
+
+class LikeCreateSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Like
+        fields = ("post",)
+
+    def validate_post(self, value: Post) -> Post:
+        if value.is_deleted or value.is_archived:
+            raise serializers.ValidationError("Post is not available.")
+
+        return value
 
 
 class LikeSerializer(serializers.ModelSerializer):

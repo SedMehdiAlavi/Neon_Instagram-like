@@ -1,18 +1,17 @@
-from django.db import IntegrityError
-from django.db.models import Count
-from drf_spectacular.utils import OpenApiResponse, extend_schema, extend_schema_view
-from rest_framework import status
-from rest_framework.decorators import action
+from django.db.models import Count, Q
+from drf_spectacular.utils import (
+    OpenApiParameter,
+    OpenApiResponse,
+    extend_schema,
+    extend_schema_view,
+)
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.viewsets import ModelViewSet
 
-from content.models import Like, Post
+from content.models import Post
 from content.permissions import IsPostOwnerOrReadOnly
 from content.serializers import (
-    CommentCreateSerializer,
-    CommentListSerializer,
-    LikeSerializer,
     PostCreateUpdateSerializer,
     PostListSerializer,
     PostRetrieveSerializer,
@@ -53,27 +52,18 @@ from content.serializers import (
         summary="Soft delete post",
         responses={204: OpenApiResponse(description="Post deleted successfully.")},
     ),
-    like=extend_schema(
+    user_posts=extend_schema(
         tags=["Posts"],
-        summary="Like post",
-        responses={201: LikeSerializer, 200: LikeSerializer},
-    ),
-    unlike=extend_schema(
-        tags=["Posts"],
-        summary="Unlike post",
-        responses={
-            204: OpenApiResponse(description="Post unliked successfully."),
-            404: OpenApiResponse(description="Like not found."),
-        },
-    ),
-    comments=extend_schema(
-        tags=["Posts"],
-        summary="List or create post comments",
-        request=CommentCreateSerializer,
-        responses={
-            200: CommentListSerializer(many=True),
-            201: CommentCreateSerializer,
-        },
+        summary="List posts by user",
+        parameters=[
+            OpenApiParameter(
+                name="user_id",
+                type=int,
+                location=OpenApiParameter.PATH,
+                required=True,
+            ),
+        ],
+        responses=PostListSerializer(many=True),
     ),
 )
 class PostViewSet(ModelViewSet):
@@ -92,13 +82,18 @@ class PostViewSet(ModelViewSet):
             .order_by("-created_at")
         )
 
-        if self.action in ("list", "like", "unlike", "comments"):
+        if self.action in ("list", "user_posts"):
             queryset = queryset.filter(is_archived=False)
+
+        if self.action == "retrieve":
+            queryset = queryset.filter(
+                Q(is_archived=False) | Q(user=self.request.user)
+            )
 
         return queryset
 
     def get_serializer_class(self):
-        if self.action == "list":
+        if self.action in ("list", "user_posts"):
             return PostListSerializer
 
         if self.action in ("create", "update", "partial_update"):
@@ -113,87 +108,29 @@ class PostViewSet(ModelViewSet):
         instance.is_deleted = True
         instance.save(update_fields=["is_deleted"])
 
-    @action(detail=True, methods=["post"], url_path="like")
-    def like(self, request, pk=None):
-        post = self.get_object()
-
-        try:
-            like, created = Like.objects.get_or_create(
-                user=request.user,
-                post=post,
-            )
-        except IntegrityError:
-            like = Like.objects.get(user=request.user, post=post)
-            created = False
-
-        serializer = LikeSerializer(like)
-
-        return Response(
-            serializer.data,
-            status=status.HTTP_201_CREATED if created else status.HTTP_200_OK,
+    @extend_schema(
+        tags=["Posts"],
+        summary="List posts by user",
+        responses=PostListSerializer(many=True),
+    )
+    def user_posts(self, request, user_id=None):
+        queryset = self.filter_queryset(
+            self.get_queryset().filter(user_id=user_id)
         )
 
-    @action(detail=True, methods=["delete"], url_path="unlike")
-    def unlike(self, request, pk=None):
-        post = self.get_object()
-
-        like = Like.objects.filter(
-            user=request.user,
-            post=post,
-        ).first()
-
-        if not like:
-            return Response(
-                {"detail": "Like not found."},
-                status=status.HTTP_404_NOT_FOUND,
-            )
-
-        like.delete()
-
-        return Response(status=status.HTTP_204_NO_CONTENT)
-
-    @action(detail=True, methods=["get", "post"], url_path="comments")
-    def comments(self, request, pk=None):
-        post = self.get_object()
-
-        if request.method == "POST":
-            serializer = CommentCreateSerializer(
-                data=request.data,
-                context={
-                    **self.get_serializer_context(),
-                    "post": post,
-                },
-            )
-            serializer.is_valid(raise_exception=True)
-            serializer.save(user=request.user, post=post)
-
-            return Response(
-                serializer.data,
-                status=status.HTTP_201_CREATED,
-            )
-
-        comments = (
-            post.comments
-            .filter(reply__isnull=True)
-            .select_related("user", "user__profile", "post")
-            .prefetch_related("replies")
-            .order_by("-created_at")
-        )
-
-        page = self.paginate_queryset(comments)
+        page = self.paginate_queryset(queryset)
 
         if page is not None:
-            serializer = CommentListSerializer(
+            serializer = PostListSerializer(
                 page,
                 many=True,
                 context=self.get_serializer_context(),
             )
             return self.get_paginated_response(serializer.data)
 
-        serializer = CommentListSerializer(
-            comments,
+        serializer = PostListSerializer(
+            queryset,
             many=True,
             context=self.get_serializer_context(),
         )
-
         return Response(serializer.data)

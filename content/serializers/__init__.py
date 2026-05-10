@@ -1,14 +1,15 @@
-from .post import (
+from content.serializers.comment import (
+    CommentCreateSerializer,
+    CommentListSerializer,
+    CommentRetrieveSerializer,
+)
+from content.serializers.like import LikeCreateSerializer, LikeSerializer
+from content.serializers.post import (
     PostCreateUpdateSerializer,
     PostListSerializer,
     PostRetrieveSerializer,
 )
-
-from .like import LikeSerializer
-
-from .comment import (
-    CommentCreateSerializer,
-    CommentNestedSerializer,
-    CommentListSerializer,
-    CommentRetrieveSerializer,
-    )
+from content.serializers.saved_post import (
+    SavedPostCreateSerializer,
+    SavedPostSerializer,
+)

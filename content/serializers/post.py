@@ -64,6 +64,7 @@ class PostListSerializer(serializers.ModelSerializer):
     likes_count = serializers.IntegerField(read_only=True)
     comments_count = serializers.IntegerField(read_only=True)
     is_liked = serializers.SerializerMethodField()
+    is_saved = serializers.SerializerMethodField()
 
     class Meta:
         model = Post
@@ -76,6 +77,7 @@ class PostListSerializer(serializers.ModelSerializer):
             "likes_count",
             "comments_count",
             "is_liked",
+            "is_saved",
             "is_archived",
             "created_at",
         )
@@ -87,6 +89,14 @@ class PostListSerializer(serializers.ModelSerializer):
             return False
 
         return obj.likes.filter(user=request.user).exists()
+
+    def get_is_saved(self, obj):
+        request = self.context.get("request")
+
+        if not request or not request.user.is_authenticated:
+            return False
+
+        return obj.saved_by.filter(user=request.user).exists()
 
 
 class PostRetrieveSerializer(serializers.ModelSerializer):
@@ -100,6 +110,7 @@ class PostRetrieveSerializer(serializers.ModelSerializer):
     likes_count = serializers.IntegerField(read_only=True)
     comments_count = serializers.IntegerField(read_only=True)
     is_liked = serializers.SerializerMethodField()
+    is_saved = serializers.SerializerMethodField()
 
     class Meta:
         model = Post
@@ -113,6 +124,7 @@ class PostRetrieveSerializer(serializers.ModelSerializer):
             "likes_count",
             "comments_count",
             "is_liked",
+            "is_saved",
             "is_deleted",
             "is_archived",
             "created_at",
@@ -126,3 +138,11 @@ class PostRetrieveSerializer(serializers.ModelSerializer):
             return False
 
         return obj.likes.filter(user=request.user).exists()
+
+    def get_is_saved(self, obj):
+        request = self.context.get("request")
+
+        if not request or not request.user.is_authenticated:
+            return False
+
+        return obj.saved_by.filter(user=request.user).exists()
