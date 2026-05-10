@@ -1,3 +1,3 @@
-from .post import PostDetailAPIView, PostListCreateAPIView
+from .post import PostViewSet
 from .like import PostLikeAPIView, PostUnlikeAPIView
-from .comment import PostCommentListCreateAPIView, CommentDetailDestroyAPIView
+from .comment import CommentViewSet

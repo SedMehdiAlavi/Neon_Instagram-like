@@ -1,17 +1,16 @@
+from django.urls import include, path
+from rest_framework.routers import DefaultRouter
 
-from django.urls import path
+from account.views.logout import LogoutAPIView
+from account.views.otp import RequestOTPAPIView, VerifyOTPAPIView
+from account.views.profile import ProfileViewSet
 
-from account.views import (
-    RequestOTPAPIView, VerifyOTPAPIView,
-    ProfileListAPIView, ProfileDetailAPIView,
-    LogoutAPIView,
-)
+router = DefaultRouter()
+router.register("profiles", ProfileViewSet, basename="profile")
 
 urlpatterns = [
     path("request-otp/", RequestOTPAPIView.as_view(), name="request-otp"),
     path("verify-otp/", VerifyOTPAPIView.as_view(), name="verify-otp"),
     path("logout/", LogoutAPIView.as_view(), name="logout"),
-    path("profile/", ProfileListAPIView.as_view(), name="profile-list"),
-    path("profile/<int:pk>/", ProfileDetailAPIView.as_view(), name="profile-detail"),
-    
+    path("", include(router.urls)),
 ]

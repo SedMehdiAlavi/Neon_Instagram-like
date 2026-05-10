@@ -1,3 +1,3 @@
 from .otp import RequestOTPAPIView, VerifyOTPAPIView
-from .profile import ProfileListAPIView, ProfileDetailAPIView
+from .profile import ProfileViewSet
 from .logout import LogoutAPIView
