@@ -764,6 +764,66 @@ paths:
           description: Post removed from saved posts.
         '404':
           description: Saved post not found.
+  /content/search/posts/:
+    get:
+      operationId: content_search_posts_list
+      summary: Search posts by hashtag
+      parameters:
+      - in: query
+        name: page
+        schema:
+          type: integer
+      - in: query
+        name: page_size
+        schema:
+          type: integer
+      - in: query
+        name: q
+        schema:
+          type: string
+        description: 'Hashtag search query. Example: django or #django'
+        required: true
+      tags:
+      - Search
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedPostListList'
+          description: ''
+  /content/search/users/:
+    get:
+      operationId: content_search_users_list
+      summary: Search users by username
+      parameters:
+      - in: query
+        name: page
+        schema:
+          type: integer
+      - in: query
+        name: page_size
+        schema:
+          type: integer
+      - in: query
+        name: q
+        schema:
+          type: string
+        description: Username search query.
+        required: true
+      tags:
+      - Search
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedProfileListList'
+          description: ''
 components:
   schemas:
     APIMessage:
@@ -1030,6 +1090,29 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/PostList'
+    PaginatedProfileListList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/ProfileList'
     PatchedPostCreateUpdateRequest:
       type: object
       properties:

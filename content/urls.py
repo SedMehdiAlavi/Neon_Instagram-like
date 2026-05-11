@@ -6,6 +6,7 @@ from content.views.feed import FeedAPIView
 from content.views.like import PostLikeViewSet
 from content.views.post import PostViewSet
 from content.views.saved_post import SavedPostViewSet
+from content.views.search import HashtagPostSearchAPIView, UserSearchAPIView
 
 router = DefaultRouter()
 
@@ -21,5 +22,7 @@ router.register("comments", CommentViewSet, basename="comment")
 
 urlpatterns = [
     path("feed/", FeedAPIView.as_view(), name="feed"),
+    path("search/users/", UserSearchAPIView.as_view(), name="search-users"),
+    path("search/posts/", HashtagPostSearchAPIView.as_view(), name="search-posts"),
     path("", include(router.urls)),
 ]
