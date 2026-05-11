@@ -3,8 +3,139 @@ info:
   title: Instagram API
   version: 1.0.0
   description: Instagram-like REST API with OTP authentication, profiles, posts, likes,
-    and comments.
+    comments, saved posts, and follows.
 paths:
+  /account/follows/:
+    get:
+      operationId: account_follows_list
+      summary: List my following users
+      tags:
+      - Follows
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/FollowUser'
+          description: ''
+    post:
+      operationId: account_follows_create
+      summary: Follow user
+      tags:
+      - Follows
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/FollowCreateRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/FollowCreateRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/FollowCreateRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Follow'
+          description: ''
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Follow'
+          description: ''
+  /account/follows/{to_user_id}/:
+    delete:
+      operationId: account_follows_destroy
+      summary: Unfollow user
+      parameters:
+      - in: path
+        name: to_user_id
+        schema:
+          type: string
+        required: true
+      tags:
+      - Follows
+      security:
+      - jwtAuth: []
+      responses:
+        '204':
+          description: User unfollowed successfully.
+        '404':
+          description: Follow relation not found.
+  /account/follows/followers/:
+    get:
+      operationId: account_follows_followers_list
+      summary: List my followers
+      tags:
+      - Follows
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/FollowUser'
+          description: ''
+  /account/follows/users/{user_id}/followers/:
+    get:
+      operationId: account_follows_users_followers_list
+      summary: List user followers
+      parameters:
+      - in: path
+        name: user_id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - Follows
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/FollowUser'
+          description: ''
+  /account/follows/users/{user_id}/following/:
+    get:
+      operationId: account_follows_users_following_list
+      summary: List users followed by user
+      parameters:
+      - in: path
+        name: user_id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - Follows
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/FollowUser'
+          description: ''
   /account/logout/:
     post:
       operationId: account_logout_create
@@ -219,22 +350,6 @@ paths:
               schema:
                 $ref: '#/components/schemas/APIMessage'
           description: ''
-  /content/comments/:
-    get:
-      operationId: content_comments_list
-      tags:
-      - content
-      security:
-      - jwtAuth: []
-      responses:
-        '200':
-          content:
-            application/json:
-              schema:
-                type: array
-                items:
-                  $ref: '#/components/schemas/CommentRetrieve'
-          description: ''
   /content/comments/{id}/:
     get:
       operationId: content_comments_retrieve
@@ -274,6 +389,58 @@ paths:
       responses:
         '204':
           description: Comment deleted successfully.
+  /content/likes/:
+    post:
+      operationId: content_likes_create
+      summary: Like post
+      tags:
+      - Likes
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LikeCreateRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/LikeCreateRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/LikeCreateRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Like'
+          description: ''
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Like'
+          description: ''
+  /content/likes/{post_id}/:
+    delete:
+      operationId: content_likes_destroy
+      summary: Unlike post
+      parameters:
+      - in: path
+        name: post_id
+        schema:
+          type: string
+        required: true
+      tags:
+      - Likes
+      security:
+      - jwtAuth: []
+      responses:
+        '204':
+          description: Post unliked successfully.
+        '404':
+          description: Like not found.
   /content/posts/:
     get:
       operationId: content_posts_list
@@ -325,8 +492,7 @@ paths:
       - in: path
         name: id
         schema:
-          type: integer
-        description: A unique integer value identifying this post.
+          type: string
         required: true
       tags:
       - Posts
@@ -421,19 +587,19 @@ paths:
       responses:
         '204':
           description: Post deleted successfully.
-  /content/posts/{id}/comments/:
+  /content/posts/{post_id}/comments/:
     get:
       operationId: content_posts_comments_list
-      summary: List or create post comments
+      summary: List post comments
       parameters:
       - in: path
-        name: id
+        name: post_id
         schema:
-          type: integer
-        description: A unique integer value identifying this post.
+          type: string
+          pattern: ^\d+$
         required: true
       tags:
-      - Posts
+      - Post Comments
       security:
       - jwtAuth: []
       responses:
@@ -444,25 +610,19 @@ paths:
                 type: array
                 items:
                   $ref: '#/components/schemas/CommentList'
-          description: ''
-        '201':
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/CommentCreate'
           description: ''
     post:
       operationId: content_posts_comments_create
-      summary: List or create post comments
+      summary: Create comment or reply
       parameters:
       - in: path
-        name: id
+        name: post_id
         schema:
-          type: integer
-        description: A unique integer value identifying this post.
+          type: string
+          pattern: ^\d+$
         required: true
       tags:
-      - Posts
+      - Post Comments
       requestBody:
         content:
           application/json:
@@ -475,6 +635,21 @@ paths:
             schema:
               $ref: '#/components/schemas/CommentCreateRequest'
         required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CommentRetrieve'
+          description: ''
+  /content/saved-posts/:
+    get:
+      operationId: content_saved_posts_list
+      summary: List my saved posts
+      tags:
+      - Saved Posts
       security:
       - jwtAuth: []
       responses:
@@ -484,38 +659,24 @@ paths:
               schema:
                 type: array
                 items:
-                  $ref: '#/components/schemas/CommentList'
+                  $ref: '#/components/schemas/PostList'
           description: ''
-        '201':
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/CommentCreate'
-          description: ''
-  /content/posts/{id}/like/:
     post:
-      operationId: content_posts_like_create
-      summary: Like post
-      parameters:
-      - in: path
-        name: id
-        schema:
-          type: integer
-        description: A unique integer value identifying this post.
-        required: true
+      operationId: content_saved_posts_create
+      summary: Save post
       tags:
-      - Posts
+      - Saved Posts
       requestBody:
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/PostRetrieveRequest'
+              $ref: '#/components/schemas/SavedPostCreateRequest'
           application/x-www-form-urlencoded:
             schema:
-              $ref: '#/components/schemas/PostRetrieveRequest'
+              $ref: '#/components/schemas/SavedPostCreateRequest'
           multipart/form-data:
             schema:
-              $ref: '#/components/schemas/PostRetrieveRequest'
+              $ref: '#/components/schemas/SavedPostCreateRequest'
         required: true
       security:
       - jwtAuth: []
@@ -524,34 +685,53 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/Like'
+                $ref: '#/components/schemas/SavedPost'
           description: ''
         '200':
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/Like'
+                $ref: '#/components/schemas/SavedPost'
           description: ''
-  /content/posts/{id}/unlike/:
-    delete:
-      operationId: content_posts_unlike_destroy
-      summary: Unlike post
+  /content/saved-posts/{post_id}/:
+    get:
+      operationId: content_saved_posts_retrieve
+      summary: Retrieve saved post detail
       parameters:
       - in: path
-        name: id
+        name: post_id
         schema:
-          type: integer
-        description: A unique integer value identifying this post.
+          type: string
         required: true
       tags:
-      - Posts
+      - Saved Posts
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PostRetrieve'
+          description: ''
+    delete:
+      operationId: content_saved_posts_destroy
+      summary: Unsave post
+      parameters:
+      - in: path
+        name: post_id
+        schema:
+          type: string
+        required: true
+      tags:
+      - Saved Posts
       security:
       - jwtAuth: []
       responses:
         '204':
-          description: Post unliked successfully.
+          description: Post removed from saved posts.
         '404':
-          description: Like not found.
+          description: Saved post not found.
 components:
   schemas:
     APIMessage:
@@ -571,16 +751,6 @@ components:
       required:
       - id
       - phone
-    CommentCreate:
-      type: object
-      properties:
-        text:
-          type: string
-        reply:
-          type: integer
-          nullable: true
-      required:
-      - text
     CommentCreateRequest:
       type: object
       properties:
@@ -678,6 +848,71 @@ components:
       - updated_at
       - user
       - username
+    Follow:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        from_user:
+          type: integer
+          readOnly: true
+        from_username:
+          type: string
+          readOnly: true
+        to_user:
+          type: integer
+          readOnly: true
+        to_username:
+          type: string
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - created_at
+      - from_user
+      - from_username
+      - id
+      - to_user
+      - to_username
+    FollowCreateRequest:
+      type: object
+      properties:
+        to_user:
+          type: integer
+      required:
+      - to_user
+    FollowUser:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        username:
+          type: string
+          readOnly: true
+        full_name:
+          type: string
+          readOnly: true
+        image:
+          type: string
+          format: uri
+          readOnly: true
+        is_private:
+          type: boolean
+          readOnly: true
+        is_followed_by_me:
+          type: string
+          readOnly: true
+      required:
+      - full_name
+      - id
+      - image
+      - is_followed_by_me
+      - is_private
+      - username
     JWTLoginResponse:
       type: object
       properties:
@@ -716,6 +951,13 @@ components:
       - post
       - user
       - username
+    LikeCreateRequest:
+      type: object
+      properties:
+        post:
+          type: integer
+      required:
+      - post
     LogoutRequest:
       type: object
       properties:
@@ -823,6 +1065,9 @@ components:
         is_liked:
           type: string
           readOnly: true
+        is_saved:
+          type: string
+          readOnly: true
         is_archived:
           type: boolean
         created_at:
@@ -835,6 +1080,7 @@ components:
       - hashtags
       - id
       - is_liked
+      - is_saved
       - likes_count
       - media
       - username
@@ -870,6 +1116,9 @@ components:
         is_liked:
           type: string
           readOnly: true
+        is_saved:
+          type: string
+          readOnly: true
         is_deleted:
           type: boolean
         is_archived:
@@ -888,26 +1137,12 @@ components:
       - hashtags
       - id
       - is_liked
+      - is_saved
       - likes_count
       - media
       - updated_at
       - user
       - username
-    PostRetrieveRequest:
-      type: object
-      properties:
-        media:
-          type: string
-          format: binary
-        caption:
-          type: string
-          nullable: true
-        is_deleted:
-          type: boolean
-        is_archived:
-          type: boolean
-      required:
-      - media
     ProfileList:
       type: object
       properties:
@@ -992,6 +1227,34 @@ components:
           nullable: true
         is_private:
           type: boolean
+    SavedPost:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        user:
+          type: integer
+          readOnly: true
+        post:
+          type: integer
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - created_at
+      - id
+      - post
+      - user
+    SavedPostCreateRequest:
+      type: object
+      properties:
+        post:
+          type: integer
+      required:
+      - post
   securitySchemes:
     jwtAuth:
       type: http
@@ -1002,7 +1265,15 @@ tags:
   description: OTP authentication and JWT logout APIs
 - name: Profiles
   description: User profile APIs
+- name: Follows
+  description: Follow, unfollow, followers, and following APIs
 - name: Posts
-  description: Post, like, unlike, and post comments APIs
+  description: Post APIs
+- name: Likes
+  description: Post like APIs
+- name: Saved Posts
+  description: Saved post APIs
+- name: Post Comments
+  description: Post comment list and create APIs
 - name: Comments
   description: Comment retrieve and delete APIs
