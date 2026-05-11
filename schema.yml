@@ -3,7 +3,7 @@ info:
   title: Instagram API
   version: 1.0.0
   description: Instagram-like REST API with OTP authentication, profiles, posts, likes,
-    comments, saved posts, and follows.
+    comments, saved posts, follows, and feeds.
 paths:
   /account/follows/:
     get:
@@ -116,7 +116,7 @@ paths:
   /account/follows/users/{user_id}/following/:
     get:
       operationId: account_follows_users_following_list
-      summary: List users followed by user
+      summary: List user followings
       parameters:
       - in: path
         name: user_id
@@ -389,6 +389,38 @@ paths:
       responses:
         '204':
           description: Comment deleted successfully.
+  /content/feed/:
+    get:
+      operationId: content_feed_list
+      description: List posts from current user and followed users.
+      summary: My feed
+      parameters:
+      - in: query
+        name: cursor
+        schema:
+          type: string
+        description: Cursor pagination token.
+      - in: query
+        name: ordering
+        schema:
+          type: string
+        description: 'Allowed values: latest, oldest, popular, discussed'
+      - in: query
+        name: page_size
+        schema:
+          type: integer
+        description: 'Items per page. Max: 50'
+      tags:
+      - Feeds
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedPostListList'
+          description: ''
   /content/likes/:
     post:
       operationId: content_likes_create
@@ -979,6 +1011,25 @@ components:
           maxLength: 6
       required:
       - phone
+    PaginatedPostListList:
+      type: object
+      required:
+      - results
+      properties:
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?cursor=cD00ODY%3D"
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?cursor=cj0xJnA9NDg3
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/PostList'
     PatchedPostCreateUpdateRequest:
       type: object
       properties:
@@ -1267,6 +1318,8 @@ tags:
   description: User profile APIs
 - name: Follows
   description: Follow, unfollow, followers, and following APIs
+- name: Feeds
+  description: Personalized feed APIs
 - name: Posts
   description: Post APIs
 - name: Likes

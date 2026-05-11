@@ -181,7 +181,7 @@ CELERY_TASK_SOFT_TIME_LIMIT = 45
 
 SPECTACULAR_SETTINGS = {
     "TITLE": "Instagram API",
-    "DESCRIPTION": "Instagram-like REST API with OTP authentication, profiles, posts, likes, comments, saved posts, and follows.",
+    "DESCRIPTION": "Instagram-like REST API with OTP authentication, profiles, posts, likes, comments, saved posts, follows, and feeds.",
     "VERSION": "1.0.0",
     "SERVE_INCLUDE_SCHEMA": False,
     "COMPONENT_SPLIT_REQUEST": True,
@@ -197,6 +197,7 @@ SPECTACULAR_SETTINGS = {
         {"name": "Auth", "description": "OTP authentication and JWT logout APIs"},
         {"name": "Profiles", "description": "User profile APIs"},
         {"name": "Follows", "description": "Follow, unfollow, followers, and following APIs"},
+        {"name": "Feeds", "description": "Personalized feed APIs"},
         {"name": "Posts", "description": "Post APIs"},
         {"name": "Likes", "description": "Post like APIs"},
         {"name": "Saved Posts", "description": "Saved post APIs"},

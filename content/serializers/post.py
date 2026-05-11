@@ -83,6 +83,11 @@ class PostListSerializer(serializers.ModelSerializer):
         )
 
     def get_is_liked(self, obj):
+        annotated_value = getattr(obj, "is_liked_by_me", None)
+
+        if annotated_value is not None:
+            return annotated_value
+
         request = self.context.get("request")
 
         if not request or not request.user.is_authenticated:
@@ -91,6 +96,11 @@ class PostListSerializer(serializers.ModelSerializer):
         return obj.likes.filter(user=request.user).exists()
 
     def get_is_saved(self, obj):
+        annotated_value = getattr(obj, "is_saved_by_me", None)
+
+        if annotated_value is not None:
+            return annotated_value
+
         request = self.context.get("request")
 
         if not request or not request.user.is_authenticated:
@@ -132,6 +142,11 @@ class PostRetrieveSerializer(serializers.ModelSerializer):
         )
 
     def get_is_liked(self, obj):
+        annotated_value = getattr(obj, "is_liked_by_me", None)
+
+        if annotated_value is not None:
+            return annotated_value
+
         request = self.context.get("request")
 
         if not request or not request.user.is_authenticated:
@@ -140,6 +155,11 @@ class PostRetrieveSerializer(serializers.ModelSerializer):
         return obj.likes.filter(user=request.user).exists()
 
     def get_is_saved(self, obj):
+        annotated_value = getattr(obj, "is_saved_by_me", None)
+
+        if annotated_value is not None:
+            return annotated_value
+
         request = self.context.get("request")
 
         if not request or not request.user.is_authenticated:
