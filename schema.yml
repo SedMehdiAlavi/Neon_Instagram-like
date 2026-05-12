@@ -1122,13 +1122,6 @@ components:
         caption:
           type: string
           nullable: true
-        hashtags:
-          type: array
-          items:
-            type: string
-            minLength: 1
-            maxLength: 100
-          writeOnly: true
         is_archived:
           type: boolean
     PatchedProfileUpdateRequest:
@@ -1159,13 +1152,6 @@ components:
         caption:
           type: string
           nullable: true
-        hashtags:
-          type: array
-          items:
-            type: string
-            minLength: 1
-            maxLength: 100
-          writeOnly: true
         is_archived:
           type: boolean
       required:
