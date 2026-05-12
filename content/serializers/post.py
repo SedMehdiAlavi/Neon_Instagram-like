@@ -1,56 +1,44 @@
 from rest_framework import serializers
 
 from content.models import Hashtag, Post
+from content.utils.hashtags import extract_hashtag_names
 
 
 class PostCreateUpdateSerializer(serializers.ModelSerializer):
-    hashtags = serializers.ListField(
-        child=serializers.CharField(max_length=100),
-        required=False,
-        allow_empty=True,
-        write_only=True,
-    )
-
     class Meta:
         model = Post
         fields = (
             "media",
             "caption",
-            "hashtags",
             "is_archived",
         )
 
     def create(self, validated_data):
-        hashtag_names = validated_data.pop("hashtags", [])
         post = Post.objects.create(**validated_data)
-        self._set_hashtags(post=post, hashtag_names=hashtag_names)
+        self._sync_hashtags_from_caption(post)
         return post
 
     def update(self, instance, validated_data):
-        hashtag_names = validated_data.pop("hashtags", None)
+        caption_was_updated = "caption" in validated_data
 
         for attr, value in validated_data.items():
             setattr(instance, attr, value)
 
         instance.save()
 
-        if hashtag_names is not None:
-            self._set_hashtags(post=instance, hashtag_names=hashtag_names)
+        if caption_was_updated:
+            self._sync_hashtags_from_caption(instance)
 
         return instance
 
-    def validate_hashtags(self, value):
-        return [
-            name.strip().lower().lstrip("#")
-            for name in value
-            if name.strip().lstrip("#")
-        ]
+    def _sync_hashtags_from_caption(self, post: Post) -> None:
+        hashtag_names = extract_hashtag_names(post.caption)
 
-    def _set_hashtags(self, post, hashtag_names):
         hashtags = [
             Hashtag.objects.get_or_create(name=name)[0]
-            for name in dict.fromkeys(hashtag_names)
+            for name in hashtag_names
         ]
+
         post.hashtags.set(hashtags)
 
 

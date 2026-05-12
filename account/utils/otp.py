@@ -6,7 +6,7 @@ from django.conf import settings
 from django.core.cache import cache
 from django.utils import timezone
 
-from utils.sms import OTPProvider, get_otp_provider
+from account.utils.sms import OTPProvider, get_otp_provider
 
 
 class OTPRateLimitError(Exception):

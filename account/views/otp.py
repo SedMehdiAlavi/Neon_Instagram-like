@@ -9,8 +9,8 @@ from rest_framework.views import APIView
 from rest_framework_simplejwt.tokens import RefreshToken
 
 from account.serializers import APIMessageSerializer, JWTLoginResponseSerializer, OTPSerializer
-from utils import OTPRateLimitError, OTPService
-from utils.sms import SMSSendError
+from account.utils import OTPRateLimitError, OTPService
+from account.utils import SMSSendError
 
 User = get_user_model()
 
