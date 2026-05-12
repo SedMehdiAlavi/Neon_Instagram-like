@@ -2,8 +2,8 @@ openapi: 3.0.3
 info:
   title: Instagram API
   version: 1.0.0
-  description: Instagram-like REST API with OTP authentication, profiles, posts, likes,
-    comments, saved posts, follows, and feeds.
+  description: Instagram-like REST API with OTP authentication, profiles, posts, stories,
+    likes, comments, saved posts, follows, feeds, search, and direct messages.
 paths:
   /account/follows/:
     get:
@@ -824,6 +824,122 @@ paths:
               schema:
                 $ref: '#/components/schemas/PaginatedProfileListList'
           description: ''
+  /content/stories/:
+    get:
+      operationId: content_stories_list
+      summary: List my active stories
+      parameters:
+      - name: cursor
+        required: false
+        in: query
+        description: The pagination cursor value.
+        schema:
+          type: string
+      - name: page_size
+        required: false
+        in: query
+        description: Number of results to return per page.
+        schema:
+          type: integer
+      tags:
+      - Stories
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedStoryListList'
+          description: ''
+    post:
+      operationId: content_stories_create
+      summary: Create story
+      tags:
+      - Stories
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/StoryCreateRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/StoryCreateRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/StoryCreateRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StoryRetrieve'
+          description: ''
+  /content/stories/{id}/:
+    get:
+      operationId: content_stories_retrieve
+      summary: Retrieve story
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+        required: true
+      tags:
+      - Stories
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StoryRetrieve'
+          description: ''
+    delete:
+      operationId: content_stories_destroy
+      summary: Delete story
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+        required: true
+      tags:
+      - Stories
+      security:
+      - jwtAuth: []
+      responses:
+        '204':
+          description: Story deleted successfully.
+  /content/stories/feed/:
+    get:
+      operationId: content_stories_feed_list
+      description: List active stories from users followed by current user.
+      summary: Story feed
+      parameters:
+      - in: query
+        name: cursor
+        schema:
+          type: string
+      - in: query
+        name: page_size
+        schema:
+          type: integer
+      tags:
+      - Stories
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedStoryListList'
+          description: ''
   /messages/conversations/:
     get:
       operationId: messages_conversations_list
@@ -1453,6 +1569,25 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/ProfileList'
+    PaginatedStoryListList:
+      type: object
+      required:
+      - results
+      properties:
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?cursor=cD00ODY%3D"
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?cursor=cj0xJnA9NDg3
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/StoryList'
     PatchedPostCreateUpdateRequest:
       type: object
       properties:
@@ -1715,6 +1850,96 @@ components:
           type: integer
       required:
       - post
+    StoryCreateRequest:
+      type: object
+      properties:
+        media:
+          type: string
+          format: binary
+        text:
+          type: string
+      required:
+      - media
+    StoryList:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        user:
+          type: integer
+          readOnly: true
+        username:
+          type: string
+          readOnly: true
+        user_image:
+          type: string
+          format: uri
+          readOnly: true
+        media:
+          type: string
+          format: uri
+        text:
+          type: string
+        is_expired:
+          type: boolean
+          readOnly: true
+        expires_at:
+          type: string
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - created_at
+      - expires_at
+      - id
+      - is_expired
+      - media
+      - user
+      - user_image
+      - username
+    StoryRetrieve:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        user:
+          type: integer
+          readOnly: true
+        username:
+          type: string
+          readOnly: true
+        user_image:
+          type: string
+          format: uri
+          readOnly: true
+        media:
+          type: string
+          format: uri
+        text:
+          type: string
+        is_expired:
+          type: boolean
+          readOnly: true
+        expires_at:
+          type: string
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - created_at
+      - expires_at
+      - id
+      - is_expired
+      - media
+      - user
+      - user_image
+      - username
   securitySchemes:
     jwtAuth:
       type: http
@@ -1729,8 +1954,12 @@ tags:
   description: Follow, unfollow, followers, and following APIs
 - name: Feeds
   description: Personalized feed APIs
+- name: Search
+  description: Search users and posts APIs
 - name: Posts
   description: Post APIs
+- name: Stories
+  description: Story create, retrieve, delete, and feed APIs
 - name: Likes
   description: Post like APIs
 - name: Saved Posts
@@ -1739,3 +1968,5 @@ tags:
   description: Post comment list and create APIs
 - name: Comments
   description: Comment retrieve and delete APIs
+- name: Direct Messages
+  description: Two-person direct message APIs
