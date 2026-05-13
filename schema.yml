@@ -116,7 +116,7 @@ paths:
   /account/follows/users/{user_id}/following/:
     get:
       operationId: account_follows_users_following_list
-      summary: List user followings
+      summary: List users followed by user
       parameters:
       - in: path
         name: user_id
@@ -399,7 +399,6 @@ paths:
         name: cursor
         schema:
           type: string
-        description: Cursor pagination token.
       - in: query
         name: ordering
         schema:
@@ -409,7 +408,6 @@ paths:
         name: page_size
         schema:
           type: integer
-        description: 'Items per page. Max: 50'
       tags:
       - Feeds
       security:
@@ -781,7 +779,7 @@ paths:
         name: q
         schema:
           type: string
-        description: 'Hashtag search query. Example: django or #django'
+        description: 'Example: django or #django'
         required: true
       tags:
       - Search
@@ -811,7 +809,6 @@ paths:
         name: q
         schema:
           type: string
-        description: Username search query.
         required: true
       tags:
       - Search
