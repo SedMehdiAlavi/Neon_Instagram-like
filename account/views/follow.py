@@ -1,12 +1,7 @@
 from django.contrib.auth import get_user_model
 from django.db import IntegrityError
 from django.shortcuts import get_object_or_404
-from drf_spectacular.utils import (
-    OpenApiParameter,
-    OpenApiResponse,
-    extend_schema,
-    extend_schema_view,
-)
+
 from rest_framework import status
 from rest_framework.decorators import action
 from rest_framework.exceptions import MethodNotAllowed
@@ -24,61 +19,7 @@ from account.serializers import (
 User = get_user_model()
 
 
-@extend_schema_view(
-    list=extend_schema(
-        tags=["Follows"],
-        summary="List my following users",
-        responses=FollowUserSerializer(many=True),
-    ),
-    create=extend_schema(
-        tags=["Follows"],
-        summary="Follow user",
-        request=FollowCreateSerializer,
-        responses={201: FollowSerializer, 200: FollowSerializer},
-    ),
-    retrieve=extend_schema(exclude=True),
-    update=extend_schema(exclude=True),
-    partial_update=extend_schema(exclude=True),
-    destroy=extend_schema(
-        tags=["Follows"],
-        summary="Unfollow user",
-        responses={
-            204: OpenApiResponse(description="User unfollowed successfully."),
-            404: OpenApiResponse(description="Follow relation not found."),
-        },
-    ),
-    my_followers=extend_schema(
-        tags=["Follows"],
-        summary="List my followers",
-        responses=FollowUserSerializer(many=True),
-    ),
-    followers=extend_schema(
-        tags=["Follows"],
-        summary="List user followers",
-        parameters=[
-            OpenApiParameter(
-                name="user_id",
-                type=int,
-                location=OpenApiParameter.PATH,
-                required=True,
-            ),
-        ],
-        responses=FollowUserSerializer(many=True),
-    ),
-    following=extend_schema(
-        tags=["Follows"],
-        summary="List user followings",
-        parameters=[
-            OpenApiParameter(
-                name="user_id",
-                type=int,
-                location=OpenApiParameter.PATH,
-                required=True,
-            ),
-        ],
-        responses=FollowUserSerializer(many=True),
-    ),
-)
+
 class FollowViewSet(ModelViewSet):
     permission_classes = [IsAuthenticated]
     http_method_names = ["get", "post", "delete", "head", "options"]

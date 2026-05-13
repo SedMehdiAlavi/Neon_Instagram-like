@@ -1,5 +1,4 @@
 from django.db.models import Count, Exists, OuterRef, Q
-from drf_spectacular.utils import OpenApiParameter, extend_schema
 from rest_framework.exceptions import ValidationError
 from rest_framework.generics import ListAPIView
 from rest_framework.permissions import IsAuthenticated
@@ -22,35 +21,7 @@ class FeedAPIView(ListAPIView):
         "discussed": ("-comments_count", "-created_at", "-id"),
     }
 
-    @extend_schema(
-        tags=["Feeds"],
-        summary="My feed",
-        description="List posts from current user and followed users.",
-        parameters=[
-            OpenApiParameter(
-                name="ordering",
-                type=str,
-                location=OpenApiParameter.QUERY,
-                required=False,
-                description="Allowed values: latest, oldest, popular, discussed",
-            ),
-            OpenApiParameter(
-                name="page_size",
-                type=int,
-                location=OpenApiParameter.QUERY,
-                required=False,
-                description="Items per page. Max: 50",
-            ),
-            OpenApiParameter(
-                name="cursor",
-                type=str,
-                location=OpenApiParameter.QUERY,
-                required=False,
-                description="Cursor pagination token.",
-            ),
-        ],
-        responses=PostListSerializer(many=True),
-    )
+    
     def get(self, request, *args, **kwargs):
         ordering = self.get_ordering()
         self.paginator.ordering = ordering

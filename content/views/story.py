@@ -2,12 +2,7 @@ from datetime import timedelta
 
 from django.db.models import Q
 from django.utils import timezone
-from drf_spectacular.utils import (
-    OpenApiParameter,
-    OpenApiResponse,
-    extend_schema,
-    extend_schema_view,
-)
+
 from rest_framework.decorators import action
 from rest_framework.exceptions import MethodNotAllowed
 from rest_framework.permissions import IsAuthenticated
@@ -25,51 +20,7 @@ from content.serializers import (
 )
 
 
-@extend_schema_view(
-    list=extend_schema(
-        tags=["Stories"],
-        summary="List my active stories",
-        responses=StoryListSerializer(many=True),
-    ),
-    create=extend_schema(
-        tags=["Stories"],
-        summary="Create story",
-        request=StoryCreateSerializer,
-        responses={201: StoryRetrieveSerializer},
-    ),
-    retrieve=extend_schema(
-        tags=["Stories"],
-        summary="Retrieve story",
-        responses=StoryRetrieveSerializer,
-    ),
-    update=extend_schema(exclude=True),
-    partial_update=extend_schema(exclude=True),
-    destroy=extend_schema(
-        tags=["Stories"],
-        summary="Delete story",
-        responses={204: OpenApiResponse(description="Story deleted successfully.")},
-    ),
-    feed=extend_schema(
-        tags=["Stories"],
-        summary="Story feed",
-        description="List active stories from users followed by current user.",
-        parameters=[
-            OpenApiParameter(
-                name="cursor",
-                type=str,
-                location=OpenApiParameter.QUERY,
-                required=False,
-            ),
-            OpenApiParameter(
-                name="page_size",
-                type=int,
-                location=OpenApiParameter.QUERY,
-                required=False,
-            ),
-        ],
-        responses=StoryListSerializer(many=True),
-    ),
-)
+
 class StoryViewSet(ModelViewSet):
     permission_classes = [IsAuthenticated, IsStoryOwnerOrReadOnly]
     pagination_class = StoryCursorPagination

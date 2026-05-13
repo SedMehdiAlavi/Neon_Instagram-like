@@ -1,5 +1,4 @@
 from django.db.models import Count, Exists, OuterRef
-from drf_spectacular.utils import OpenApiParameter, extend_schema
 from rest_framework.exceptions import ValidationError
 from rest_framework.generics import ListAPIView
 from rest_framework.permissions import IsAuthenticated
@@ -16,32 +15,7 @@ class UserSearchAPIView(ListAPIView):
     serializer_class = ProfileListSerializer
     pagination_class = SearchPageNumberPagination
 
-    @extend_schema(
-        tags=["Search"],
-        summary="Search users by username",
-        parameters=[
-            OpenApiParameter(
-                name="q",
-                type=str,
-                location=OpenApiParameter.QUERY,
-                required=True,
-                description="Username search query.",
-            ),
-            OpenApiParameter(
-                name="page",
-                type=int,
-                location=OpenApiParameter.QUERY,
-                required=False,
-            ),
-            OpenApiParameter(
-                name="page_size",
-                type=int,
-                location=OpenApiParameter.QUERY,
-                required=False,
-            ),
-        ],
-        responses=ProfileListSerializer(many=True),
-    )
+   
     def get(self, request, *args, **kwargs):
         return super().get(request, *args, **kwargs)
 
@@ -72,32 +46,7 @@ class HashtagPostSearchAPIView(ListAPIView):
     serializer_class = PostListSerializer
     pagination_class = SearchPageNumberPagination
 
-    @extend_schema(
-        tags=["Search"],
-        summary="Search posts by hashtag",
-        parameters=[
-            OpenApiParameter(
-                name="q",
-                type=str,
-                location=OpenApiParameter.QUERY,
-                required=True,
-                description="Hashtag search query. Example: django or #django",
-            ),
-            OpenApiParameter(
-                name="page",
-                type=int,
-                location=OpenApiParameter.QUERY,
-                required=False,
-            ),
-            OpenApiParameter(
-                name="page_size",
-                type=int,
-                location=OpenApiParameter.QUERY,
-                required=False,
-            ),
-        ],
-        responses=PostListSerializer(many=True),
-    )
+    
     def get(self, request, *args, **kwargs):
         return super().get(request, *args, **kwargs)
 

@@ -1,5 +1,4 @@
 from django.shortcuts import get_object_or_404
-from drf_spectacular.utils import OpenApiParameter, extend_schema, extend_schema_view
 from rest_framework import status
 from rest_framework.exceptions import MethodNotAllowed
 from rest_framework.permissions import IsAuthenticated
@@ -15,48 +14,7 @@ from message.serializers import (
 )
 
 
-@extend_schema_view(
-    list=extend_schema(
-        tags=["Direct Messages"],
-        summary="List conversation messages",
-        description="List messages of a conversation in chronological order.",
-        parameters=[
-            OpenApiParameter(
-                name="conversation_id",
-                type=int,
-                location=OpenApiParameter.PATH,
-                required=True,
-            ),
-            OpenApiParameter(
-                name="cursor",
-                type=str,
-                location=OpenApiParameter.QUERY,
-                required=False,
-            ),
-            OpenApiParameter(
-                name="page_size",
-                type=int,
-                location=OpenApiParameter.QUERY,
-                required=False,
-            ),
-        ],
-        responses=DirectMessageSerializer(many=True),
-    ),
-    create=extend_schema(
-        tags=["Direct Messages"],
-        summary="Send text message",
-        request=DirectMessageCreateSerializer,
-        responses={201: DirectMessageSerializer},
-    ),
-    retrieve=extend_schema(
-        tags=["Direct Messages"],
-        summary="Retrieve message",
-        responses=DirectMessageSerializer,
-    ),
-    update=extend_schema(exclude=True),
-    partial_update=extend_schema(exclude=True),
-    destroy=extend_schema(exclude=True),
-)
+
 class DirectMessageViewSet(ModelViewSet):
     permission_classes = [IsAuthenticated, IsDirectMessageParticipant]
     pagination_class = DirectMessageCursorPagination

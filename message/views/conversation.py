@@ -1,5 +1,4 @@
 from django.db.models import Count, Max, Q
-from drf_spectacular.utils import OpenApiResponse, extend_schema, extend_schema_view
 from rest_framework import status
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
@@ -15,32 +14,7 @@ from message.serializers import (
 )
 
 
-@extend_schema_view(
-    list=extend_schema(
-        tags=["Direct Messages"],
-        summary="Inbox",
-        description="List current user's conversations ordered by latest message.",
-        responses=ConversationListSerializer(many=True),
-    ),
-    create=extend_schema(
-        tags=["Direct Messages"],
-        summary="Create or get conversation",
-        request=ConversationCreateSerializer,
-        responses={201: ConversationRetrieveSerializer, 200: ConversationRetrieveSerializer},
-    ),
-    retrieve=extend_schema(
-        tags=["Direct Messages"],
-        summary="Retrieve conversation",
-        responses=ConversationRetrieveSerializer,
-    ),
-    update=extend_schema(exclude=True),
-    partial_update=extend_schema(exclude=True),
-    destroy=extend_schema(
-        tags=["Direct Messages"],
-        summary="Delete conversation",
-        responses={204: OpenApiResponse(description="Conversation deleted.")},
-    ),
-)
+
 class ConversationViewSet(ModelViewSet):
     permission_classes = [IsAuthenticated, IsConversationParticipant]
     pagination_class = InboxPagination

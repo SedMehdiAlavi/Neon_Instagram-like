@@ -1,6 +1,5 @@
 from django.db import IntegrityError
 from django.db.models import Count
-from drf_spectacular.utils import OpenApiResponse, extend_schema, extend_schema_view
 from rest_framework import status
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
@@ -15,32 +14,7 @@ from content.serializers import (
 )
 
 
-@extend_schema_view(
-    list=extend_schema(
-        tags=["Saved Posts"],
-        summary="List my saved posts",
-        responses=PostListSerializer(many=True),
-    ),
-    create=extend_schema(
-        tags=["Saved Posts"],
-        summary="Save post",
-        request=SavedPostCreateSerializer,
-        responses={201: SavedPostSerializer, 200: SavedPostSerializer},
-    ),
-    retrieve=extend_schema(
-        tags=["Saved Posts"],
-        summary="Retrieve saved post detail",
-        responses=PostRetrieveSerializer,
-    ),
-    destroy=extend_schema(
-        tags=["Saved Posts"],
-        summary="Unsave post",
-        responses={
-            204: OpenApiResponse(description="Post removed from saved posts."),
-            404: OpenApiResponse(description="Saved post not found."),
-        },
-    ),
-)
+
 class SavedPostViewSet(ModelViewSet):
     permission_classes = [IsAuthenticated]
     http_method_names = ["get", "post", "delete", "head", "options"]

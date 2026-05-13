@@ -1,5 +1,4 @@
 from django.db import IntegrityError
-from drf_spectacular.utils import OpenApiResponse, extend_schema, extend_schema_view
 from rest_framework import status
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
@@ -9,22 +8,7 @@ from content.models import Like
 from content.serializers import LikeCreateSerializer, LikeSerializer
 
 
-@extend_schema_view(
-    create=extend_schema(
-        tags=["Likes"],
-        summary="Like post",
-        request=LikeCreateSerializer,
-        responses={201: LikeSerializer, 200: LikeSerializer},
-    ),
-    destroy=extend_schema(
-        tags=["Likes"],
-        summary="Unlike post",
-        responses={
-            204: OpenApiResponse(description="Post unliked successfully."),
-            404: OpenApiResponse(description="Like not found."),
-        },
-    ),
-)
+
 class PostLikeViewSet(ModelViewSet):
     permission_classes = [IsAuthenticated]
     http_method_names = ["post", "delete", "head", "options"]

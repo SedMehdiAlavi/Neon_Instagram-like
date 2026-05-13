@@ -1,6 +1,5 @@
 from django.conf import settings
 from django.contrib.auth import get_user_model
-from drf_spectacular.utils import OpenApiExample, OpenApiResponse, extend_schema
 from rest_framework import status
 from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
@@ -8,7 +7,7 @@ from rest_framework.throttling import ScopedRateThrottle
 from rest_framework.views import APIView
 from rest_framework_simplejwt.tokens import RefreshToken
 
-from account.serializers import APIMessageSerializer, JWTLoginResponseSerializer, OTPSerializer
+from account.serializers import OTPSerializer
 from account.utils import OTPRateLimitError, OTPService
 from account.utils import SMSSendError
 
@@ -21,24 +20,7 @@ class RequestOTPAPIView(APIView):
     throttle_classes = [ScopedRateThrottle]
     throttle_scope = "otp_request"
 
-    @extend_schema(
-        tags=["Auth"],
-        summary="Request OTP",
-        description="Send an OTP code to the given phone number.",
-        request=OTPSerializer,
-        responses={
-            200: OpenApiResponse(description="OTP sent successfully."),
-            429: APIMessageSerializer,
-            503: APIMessageSerializer,
-        },
-        examples=[
-            OpenApiExample(
-                "Request OTP",
-                value={"phone": "9123456789"},
-                request_only=True,
-            ),
-        ],
-    )
+    
     def post(self, request):
         serializer = OTPSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
@@ -69,23 +51,7 @@ class VerifyOTPAPIView(APIView):
     throttle_classes = [ScopedRateThrottle]
     throttle_scope = "otp_verify"
 
-    @extend_schema(
-        tags=["Auth"],
-        summary="Verify OTP",
-        description="Verify OTP and return JWT access and refresh tokens.",
-        request=OTPSerializer,
-        responses={
-            200: JWTLoginResponseSerializer,
-            400: APIMessageSerializer,
-        },
-        examples=[
-            OpenApiExample(
-                "Verify OTP",
-                value={"phone": "9123456789", "otp": "123456"},
-                request_only=True,
-            ),
-        ],
-    )
+    
     def post(self, request):
         serializer = OTPSerializer(data=request.data, require_otp=True)
         serializer.is_valid(raise_exception=True)

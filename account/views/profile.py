@@ -1,4 +1,3 @@
-from drf_spectacular.utils import extend_schema, extend_schema_view
 from rest_framework.exceptions import MethodNotAllowed
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.viewsets import ModelViewSet
@@ -12,30 +11,7 @@ from account.serializers import (
 )
 
 
-@extend_schema_view(
-    list=extend_schema(
-        tags=["Profiles"],
-        summary="List profiles",
-        responses=ProfileListSerializer(many=True),
-    ),
-    retrieve=extend_schema(
-        tags=["Profiles"],
-        summary="Retrieve profile",
-        responses=ProfileRetrieveSerializer,
-    ),
-    update=extend_schema(
-        tags=["Profiles"],
-        summary="Update profile",
-        request=ProfileUpdateSerializer,
-        responses=ProfileRetrieveSerializer,
-    ),
-    partial_update=extend_schema(
-        tags=["Profiles"],
-        summary="Partially update profile",
-        request=ProfileUpdateSerializer,
-        responses=ProfileRetrieveSerializer,
-    ),
-)
+
 class ProfileViewSet(ModelViewSet):
     permission_classes = [IsAuthenticated, IsProfileOwnerOrReadOnly]
     http_method_names = ["get", "put", "patch", "head", "options"]

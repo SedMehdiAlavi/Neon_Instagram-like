@@ -1,4 +1,3 @@
-from drf_spectacular.utils import OpenApiResponse, extend_schema
 from rest_framework import status
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
@@ -6,22 +5,13 @@ from rest_framework.views import APIView
 from rest_framework_simplejwt.exceptions import TokenError
 from rest_framework_simplejwt.tokens import RefreshToken
 
-from account.serializers import APIMessageSerializer, LogoutSerializer
+from account.serializers import LogoutSerializer
 
 
 class LogoutAPIView(APIView):
     permission_classes = [IsAuthenticated]
 
-    @extend_schema(
-        tags=["Auth"],
-        summary="Logout",
-        description="Blacklist the given refresh token.",
-        request=LogoutSerializer,
-        responses={
-            204: OpenApiResponse(description="Logged out successfully."),
-            400: APIMessageSerializer,
-        },
-    )
+    
     def post(self, request):
         serializer = LogoutSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)

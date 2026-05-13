@@ -1,10 +1,5 @@
 from django.db.models import Count, Q
-from drf_spectacular.utils import (
-    OpenApiParameter,
-    OpenApiResponse,
-    extend_schema,
-    extend_schema_view,
-)
+
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.viewsets import ModelViewSet
@@ -18,54 +13,7 @@ from content.serializers import (
 )
 
 
-@extend_schema_view(
-    list=extend_schema(
-        tags=["Posts"],
-        summary="List posts",
-        responses=PostListSerializer(many=True),
-    ),
-    create=extend_schema(
-        tags=["Posts"],
-        summary="Create post",
-        request=PostCreateUpdateSerializer,
-        responses={201: PostRetrieveSerializer},
-    ),
-    retrieve=extend_schema(
-        tags=["Posts"],
-        summary="Retrieve post",
-        responses=PostRetrieveSerializer,
-    ),
-    update=extend_schema(
-        tags=["Posts"],
-        summary="Update post",
-        request=PostCreateUpdateSerializer,
-        responses=PostRetrieveSerializer,
-    ),
-    partial_update=extend_schema(
-        tags=["Posts"],
-        summary="Partially update post",
-        request=PostCreateUpdateSerializer,
-        responses=PostRetrieveSerializer,
-    ),
-    destroy=extend_schema(
-        tags=["Posts"],
-        summary="Soft delete post",
-        responses={204: OpenApiResponse(description="Post deleted successfully.")},
-    ),
-    user_posts=extend_schema(
-        tags=["Posts"],
-        summary="List posts by user",
-        parameters=[
-            OpenApiParameter(
-                name="user_id",
-                type=int,
-                location=OpenApiParameter.PATH,
-                required=True,
-            ),
-        ],
-        responses=PostListSerializer(many=True),
-    ),
-)
+
 class PostViewSet(ModelViewSet):
     permission_classes = [IsAuthenticated, IsPostOwnerOrReadOnly]
 
@@ -108,11 +56,7 @@ class PostViewSet(ModelViewSet):
         instance.is_deleted = True
         instance.save(update_fields=["is_deleted"])
 
-    @extend_schema(
-        tags=["Posts"],
-        summary="List posts by user",
-        responses=PostListSerializer(many=True),
-    )
+   
     def user_posts(self, request, user_id=None):
         queryset = self.filter_queryset(
             self.get_queryset().filter(user_id=user_id)
