@@ -190,8 +190,7 @@ paths:
       - in: path
         name: id
         schema:
-          type: integer
-        description: A unique integer value identifying this profile.
+          type: string
         required: true
       tags:
       - Profiles
@@ -211,8 +210,7 @@ paths:
       - in: path
         name: id
         schema:
-          type: integer
-        description: A unique integer value identifying this profile.
+          type: string
         required: true
       tags:
       - Profiles
@@ -243,8 +241,7 @@ paths:
       - in: path
         name: id
         schema:
-          type: integer
-        description: A unique integer value identifying this profile.
+          type: string
         required: true
       tags:
       - Profiles
@@ -539,8 +536,7 @@ paths:
       - in: path
         name: id
         schema:
-          type: integer
-        description: A unique integer value identifying this post.
+          type: string
         required: true
       tags:
       - Posts
@@ -572,8 +568,7 @@ paths:
       - in: path
         name: id
         schema:
-          type: integer
-        description: A unique integer value identifying this post.
+          type: string
         required: true
       tags:
       - Posts
@@ -604,8 +599,7 @@ paths:
       - in: path
         name: id
         schema:
-          type: integer
-        description: A unique integer value identifying this post.
+          type: string
         required: true
       tags:
       - Posts
@@ -670,6 +664,29 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/CommentRetrieve'
+          description: ''
+  /content/posts/user/{user_id}/:
+    get:
+      operationId: content_posts_user_list
+      summary: List posts by user
+      parameters:
+      - in: path
+        name: user_id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - Posts
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/PostList'
           description: ''
   /content/saved-posts/:
     get:

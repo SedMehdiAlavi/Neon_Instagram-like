@@ -4,6 +4,7 @@ from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.viewsets import GenericViewSet
 
+from account.utils.visibility import visible_related_post_owner_q
 from content.models import Like
 from content.serializers import LikeCreateSerializer, LikeSerializer
 
@@ -25,7 +26,9 @@ class PostLikeViewSet(
                 user=self.request.user,
                 post__is_deleted=False,
                 post__is_archived=False,
+                post__user__profile__is_active=True,
             )
+            .filter(visible_related_post_owner_q(self.request.user))
             .select_related("user", "user__profile", "post")
         )
 

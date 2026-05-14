@@ -4,6 +4,7 @@ from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.viewsets import ModelViewSet
 
+from account.utils.visibility import visible_post_owner_q
 from content.models import Post
 from content.permissions import IsPostOwnerOrReadOnly
 from content.serializers import (
@@ -23,6 +24,7 @@ class PostViewSet(ModelViewSet):
                 is_deleted=False,
                 user__profile__is_active=True,
             )
+            .filter(visible_post_owner_q(self.request.user))
             .select_related("user", "user__profile")
             .prefetch_related("hashtags")
             .annotate(

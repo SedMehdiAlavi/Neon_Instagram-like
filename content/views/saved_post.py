@@ -5,6 +5,7 @@ from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.viewsets import GenericViewSet
 
+from account.utils.visibility import visible_post_owner_q, visible_related_post_owner_q
 from content.models import Post, SavedPost
 from content.serializers import (
     PostListSerializer,
@@ -33,7 +34,9 @@ class SavedPostViewSet(
                 user=self.request.user,
                 post__is_deleted=False,
                 post__is_archived=False,
+                post__user__profile__is_active=True,
             )
+            .filter(visible_related_post_owner_q(self.request.user))
             .select_related("user", "post", "post__user", "post__user__profile")
             .prefetch_related("post__hashtags")
             .order_by("-created_at")
@@ -52,7 +55,9 @@ class SavedPostViewSet(
                 saved_by__user=self.request.user,
                 is_deleted=False,
                 is_archived=False,
+                user__profile__is_active=True,
             )
+            .filter(visible_post_owner_q(self.request.user))
             .select_related("user", "user__profile")
             .prefetch_related("hashtags")
             .annotate(

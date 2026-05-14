@@ -9,6 +9,7 @@ from account.serializers import (
     ProfileRetrieveSerializer,
     ProfileUpdateSerializer,
 )
+from account.utils.visibility import visible_profile_q
 
 
 class ProfileViewSet(
@@ -24,6 +25,7 @@ class ProfileViewSet(
         return (
             Profile.objects
             .filter(is_active=True)
+            .filter(visible_profile_q(self.request.user))
             .select_related("user")
             .order_by("-created_at")
         )

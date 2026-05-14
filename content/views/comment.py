@@ -4,6 +4,7 @@ from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.viewsets import GenericViewSet
 
+from account.utils.visibility import visible_post_owner_q
 from content.models import Comment, Post
 from content.permissions import IsCommentOwnerOrPostOwnerOrReadOnly
 from content.serializers import (
@@ -24,10 +25,14 @@ class PostCommentViewSet(
     def get_post(self):
         if not hasattr(self, "_post"):
             self._post = get_object_or_404(
-                Post,
+                Post.objects
+                .filter(
+                    is_deleted=False,
+                    is_archived=False,
+                    user__profile__is_active=True,
+                )
+                .filter(visible_post_owner_q(self.request.user)),
                 id=self.kwargs["post_id"],
-                is_deleted=False,
-                is_archived=False,
             )
 
         return self._post
