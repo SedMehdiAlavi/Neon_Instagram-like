@@ -15,10 +15,6 @@ class UserSearchAPIView(ListAPIView):
     serializer_class = ProfileListSerializer
     pagination_class = SearchPageNumberPagination
 
-   
-    def get(self, request, *args, **kwargs):
-        return super().get(request, *args, **kwargs)
-
     def get_queryset(self):
         query = self._get_query_param()
 
@@ -46,10 +42,6 @@ class HashtagPostSearchAPIView(ListAPIView):
     serializer_class = PostListSerializer
     pagination_class = SearchPageNumberPagination
 
-    
-    def get(self, request, *args, **kwargs):
-        return super().get(request, *args, **kwargs)
-
     def get_queryset(self):
         query = self._get_query_param()
         user = self.request.user
@@ -59,6 +51,7 @@ class HashtagPostSearchAPIView(ListAPIView):
             .filter(
                 is_deleted=False,
                 is_archived=False,
+                user__profile__is_active=True,
                 hashtags__name__icontains=query,
             )
             .select_related("user", "user__profile")

@@ -1,5 +1,5 @@
 from django.db.models import Count, Q
-
+from rest_framework.decorators import action
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.viewsets import ModelViewSet
@@ -13,14 +13,16 @@ from content.serializers import (
 )
 
 
-
 class PostViewSet(ModelViewSet):
     permission_classes = [IsAuthenticated, IsPostOwnerOrReadOnly]
 
     def get_queryset(self):
         queryset = (
             Post.objects
-            .filter(is_deleted=False)
+            .filter(
+                is_deleted=False,
+                user__profile__is_active=True,
+            )
             .select_related("user", "user__profile")
             .prefetch_related("hashtags")
             .annotate(
@@ -56,7 +58,11 @@ class PostViewSet(ModelViewSet):
         instance.is_deleted = True
         instance.save(update_fields=["is_deleted"])
 
-   
+    @action(
+        detail=False,
+        methods=["get"],
+        url_path=r"user/(?P<user_id>\d+)",
+    )
     def user_posts(self, request, user_id=None):
         queryset = self.filter_queryset(
             self.get_queryset().filter(user_id=user_id)

@@ -21,7 +21,6 @@ class FeedAPIView(ListAPIView):
         "discussed": ("-comments_count", "-created_at", "-id"),
     }
 
-    
     def get(self, request, *args, **kwargs):
         ordering = self.get_ordering()
         self.paginator.ordering = ordering
@@ -33,6 +32,7 @@ class FeedAPIView(ListAPIView):
 
         followed_user_ids = Follow.objects.filter(
             from_user=user,
+            to_user__profile__is_active=True,
         ).values("to_user_id")
 
         return (
@@ -41,6 +41,7 @@ class FeedAPIView(ListAPIView):
                 Q(user=user) | Q(user_id__in=followed_user_ids),
                 is_deleted=False,
                 is_archived=False,
+                user__profile__is_active=True,
             )
             .select_related("user", "user__profile")
             .prefetch_related("hashtags")

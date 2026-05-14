@@ -33,7 +33,10 @@ class StoryViewSet(
     def get_queryset(self):
         queryset = (
             Story.objects
-            .filter(is_deleted=False)
+            .filter(
+                is_deleted=False,
+                user__profile__is_active=True,
+            )
             .select_related("user", "user__profile")
             .order_by("-created_at", "-id")
         )
@@ -48,6 +51,7 @@ class StoryViewSet(
         if self.action == "feed":
             followed_user_ids = Follow.objects.filter(
                 from_user=self.request.user,
+                to_user__profile__is_active=True,
             ).values("to_user_id")
 
             return queryset.filter(
@@ -59,6 +63,7 @@ class StoryViewSet(
         if self.action == "retrieve":
             followed_user_ids = Follow.objects.filter(
                 from_user=self.request.user,
+                to_user__profile__is_active=True,
             ).values("to_user_id")
 
             return queryset.filter(
