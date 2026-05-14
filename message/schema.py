@@ -36,8 +36,6 @@ extend_schema_view(
         summary="Retrieve conversation",
         responses=ConversationRetrieveSerializer,
     ),
-    update=extend_schema(exclude=True),
-    partial_update=extend_schema(exclude=True),
     destroy=extend_schema(
         tags=["Direct Messages"],
         summary="Delete conversation",
@@ -84,7 +82,4 @@ extend_schema_view(
         summary="Retrieve message",
         responses=DirectMessageSerializer,
     ),
-    update=extend_schema(exclude=True),
-    partial_update=extend_schema(exclude=True),
-    destroy=extend_schema(exclude=True),
 )(DirectMessageViewSet)

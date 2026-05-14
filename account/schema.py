@@ -1,3 +1,4 @@
+
 from drf_spectacular.utils import (
     OpenApiExample,
     OpenApiParameter,
@@ -28,7 +29,6 @@ extend_schema_view(
     post=extend_schema(
         tags=["Auth"],
         summary="Request OTP",
-        description="Send an OTP code to the given phone number.",
         request=OTPSerializer,
         responses={
             200: OpenApiResponse(description="OTP sent successfully."),
@@ -50,7 +50,6 @@ extend_schema_view(
     post=extend_schema(
         tags=["Auth"],
         summary="Verify OTP",
-        description="Verify OTP and return JWT access and refresh tokens.",
         request=OTPSerializer,
         responses={
             200: JWTLoginResponseSerializer,
@@ -71,7 +70,6 @@ extend_schema_view(
     post=extend_schema(
         tags=["Auth"],
         summary="Logout",
-        description="Blacklist the given refresh token.",
         request=LogoutSerializer,
         responses={
             204: OpenApiResponse(description="Logged out successfully."),
@@ -92,7 +90,6 @@ extend_schema_view(
         summary="Retrieve profile",
         responses=ProfileRetrieveSerializer,
     ),
-    create=extend_schema(exclude=True),
     update=extend_schema(
         tags=["Profiles"],
         summary="Update profile",
@@ -105,7 +102,6 @@ extend_schema_view(
         request=ProfileUpdateSerializer,
         responses=ProfileRetrieveSerializer,
     ),
-    destroy=extend_schema(exclude=True),
 )(ProfileViewSet)
 
 
@@ -121,9 +117,6 @@ extend_schema_view(
         request=FollowCreateSerializer,
         responses={201: FollowSerializer, 200: FollowSerializer},
     ),
-    retrieve=extend_schema(exclude=True),
-    update=extend_schema(exclude=True),
-    partial_update=extend_schema(exclude=True),
     destroy=extend_schema(
         tags=["Follows"],
         summary="Unfollow user",

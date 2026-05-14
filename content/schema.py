@@ -5,6 +5,7 @@ from drf_spectacular.utils import (
     extend_schema_view,
 )
 
+from account.serializers import ProfileListSerializer
 from content.serializers import (
     CommentCreateSerializer,
     CommentListSerializer,
@@ -84,6 +85,7 @@ extend_schema_view(
                 required=False,
             ),
         ],
+        responses=ProfileListSerializer(many=True),
     )
 )(UserSearchAPIView)
 
@@ -183,10 +185,6 @@ extend_schema_view(
             404: OpenApiResponse(description="Like not found."),
         },
     ),
-    list=extend_schema(exclude=True),
-    retrieve=extend_schema(exclude=True),
-    update=extend_schema(exclude=True),
-    partial_update=extend_schema(exclude=True),
 )(PostLikeViewSet)
 
 
@@ -207,8 +205,6 @@ extend_schema_view(
         summary="Retrieve saved post detail",
         responses=PostRetrieveSerializer,
     ),
-    update=extend_schema(exclude=True),
-    partial_update=extend_schema(exclude=True),
     destroy=extend_schema(
         tags=["Saved Posts"],
         summary="Unsave post",
@@ -232,10 +228,6 @@ extend_schema_view(
         request=CommentCreateSerializer,
         responses={201: CommentRetrieveSerializer},
     ),
-    retrieve=extend_schema(exclude=True),
-    update=extend_schema(exclude=True),
-    partial_update=extend_schema(exclude=True),
-    destroy=extend_schema(exclude=True),
 )(PostCommentViewSet)
 
 
@@ -250,10 +242,6 @@ extend_schema_view(
         summary="Delete comment",
         responses={204: OpenApiResponse(description="Comment deleted successfully.")},
     ),
-    list=extend_schema(exclude=True),
-    create=extend_schema(exclude=True),
-    update=extend_schema(exclude=True),
-    partial_update=extend_schema(exclude=True),
 )(CommentViewSet)
 
 
@@ -274,8 +262,6 @@ extend_schema_view(
         summary="Retrieve story",
         responses=StoryRetrieveSerializer,
     ),
-    update=extend_schema(exclude=True),
-    partial_update=extend_schema(exclude=True),
     destroy=extend_schema(
         tags=["Stories"],
         summary="Delete story",
