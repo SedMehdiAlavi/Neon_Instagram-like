@@ -1,8 +1,8 @@
 from django.db.models import Count, Max, Q
-from rest_framework import status
+from rest_framework import mixins, status
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
-from rest_framework.viewsets import ModelViewSet
+from rest_framework.viewsets import GenericViewSet
 
 from message.models import Conversation
 from message.pagination import InboxPagination
@@ -14,8 +14,13 @@ from message.serializers import (
 )
 
 
-
-class ConversationViewSet(ModelViewSet):
+class ConversationViewSet(
+    mixins.ListModelMixin,
+    mixins.CreateModelMixin,
+    mixins.RetrieveModelMixin,
+    mixins.DestroyModelMixin,
+    GenericViewSet,
+):
     permission_classes = [IsAuthenticated, IsConversationParticipant]
     pagination_class = InboxPagination
     http_method_names = ["get", "post", "delete", "head", "options"]
@@ -53,9 +58,18 @@ class ConversationViewSet(ModelViewSet):
         )
         serializer.is_valid(raise_exception=True)
 
-        conversation = serializer.save()
+        other_user = serializer.validated_data["other_user"]
 
-        existed = Conversation.objects.filter(id=conversation.id).exists()
+        user_a, user_b = sorted(
+            [request.user, other_user],
+            key=lambda user: user.id,
+        )
+
+        conversation, created = Conversation.objects.get_or_create(
+            user_a=user_a,
+            user_b=user_b,
+        )
+
         output_serializer = ConversationRetrieveSerializer(
             conversation,
             context=self.get_serializer_context(),
@@ -63,5 +77,5 @@ class ConversationViewSet(ModelViewSet):
 
         return Response(
             output_serializer.data,
-            status=status.HTTP_200_OK if existed else status.HTTP_201_CREATED,
+            status=status.HTTP_201_CREATED if created else status.HTTP_200_OK,
         )
