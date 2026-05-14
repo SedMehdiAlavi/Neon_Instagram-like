@@ -1,10 +1,8 @@
-
 from django.shortcuts import get_object_or_404
-from rest_framework import status
-from rest_framework.exceptions import MethodNotAllowed
+from rest_framework import mixins, status
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
-from rest_framework.viewsets import ModelViewSet
+from rest_framework.viewsets import GenericViewSet
 
 from content.models import Comment, Post
 from content.permissions import IsCommentOwnerOrPostOwnerOrReadOnly
@@ -15,8 +13,11 @@ from content.serializers import (
 )
 
 
-
-class PostCommentViewSet(ModelViewSet):
+class PostCommentViewSet(
+    mixins.ListModelMixin,
+    mixins.CreateModelMixin,
+    GenericViewSet,
+):
     permission_classes = [IsAuthenticated]
     http_method_names = ["get", "post", "head", "options"]
 
@@ -76,21 +77,12 @@ class PostCommentViewSet(ModelViewSet):
             status=status.HTTP_201_CREATED,
         )
 
-    def retrieve(self, request, *args, **kwargs):
-        raise MethodNotAllowed("GET")
 
-    def update(self, request, *args, **kwargs):
-        raise MethodNotAllowed("PUT")
-
-    def partial_update(self, request, *args, **kwargs):
-        raise MethodNotAllowed("PATCH")
-
-    def destroy(self, request, *args, **kwargs):
-        raise MethodNotAllowed("DELETE")
-
-
-
-class CommentViewSet(ModelViewSet):
+class CommentViewSet(
+    mixins.RetrieveModelMixin,
+    mixins.DestroyModelMixin,
+    GenericViewSet,
+):
     permission_classes = [IsAuthenticated, IsCommentOwnerOrPostOwnerOrReadOnly]
     serializer_class = CommentRetrieveSerializer
     http_method_names = ["get", "delete", "head", "options"]
@@ -102,18 +94,6 @@ class CommentViewSet(ModelViewSet):
             .select_related("user", "user__profile", "post", "post__user")
             .prefetch_related("replies")
         )
-
-    def list(self, request, *args, **kwargs):
-        raise MethodNotAllowed("GET")
-
-    def create(self, request, *args, **kwargs):
-        raise MethodNotAllowed("POST")
-
-    def update(self, request, *args, **kwargs):
-        raise MethodNotAllowed("PUT")
-
-    def partial_update(self, request, *args, **kwargs):
-        raise MethodNotAllowed("PATCH")
 
     def perform_destroy(self, instance):
         instance.delete()

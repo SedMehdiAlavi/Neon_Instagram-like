@@ -1,9 +1,9 @@
 from django.db import IntegrityError
 from django.db.models import Count
-from rest_framework import status
+from rest_framework import mixins, status
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
-from rest_framework.viewsets import ModelViewSet
+from rest_framework.viewsets import GenericViewSet
 
 from content.models import Post, SavedPost
 from content.serializers import (
@@ -14,8 +14,13 @@ from content.serializers import (
 )
 
 
-
-class SavedPostViewSet(ModelViewSet):
+class SavedPostViewSet(
+    mixins.ListModelMixin,
+    mixins.CreateModelMixin,
+    mixins.RetrieveModelMixin,
+    mixins.DestroyModelMixin,
+    GenericViewSet,
+):
     permission_classes = [IsAuthenticated]
     http_method_names = ["get", "post", "delete", "head", "options"]
     lookup_field = "post_id"
@@ -87,7 +92,10 @@ class SavedPostViewSet(ModelViewSet):
         return Response(serializer.data)
 
     def create(self, request, *args, **kwargs):
-        serializer = SavedPostCreateSerializer(data=request.data)
+        serializer = SavedPostCreateSerializer(
+            data=request.data,
+            context=self.get_serializer_context(),
+        )
         serializer.is_valid(raise_exception=True)
 
         post = serializer.validated_data["post"]
@@ -101,7 +109,10 @@ class SavedPostViewSet(ModelViewSet):
             saved_post = SavedPost.objects.get(user=request.user, post=post)
             created = False
 
-        output_serializer = SavedPostSerializer(saved_post)
+        output_serializer = SavedPostSerializer(
+            saved_post,
+            context=self.get_serializer_context(),
+        )
 
         return Response(
             output_serializer.data,

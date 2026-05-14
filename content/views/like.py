@@ -1,15 +1,18 @@
 from django.db import IntegrityError
-from rest_framework import status
+from rest_framework import mixins, status
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
-from rest_framework.viewsets import ModelViewSet
+from rest_framework.viewsets import GenericViewSet
 
 from content.models import Like
 from content.serializers import LikeCreateSerializer, LikeSerializer
 
 
-
-class PostLikeViewSet(ModelViewSet):
+class PostLikeViewSet(
+    mixins.CreateModelMixin,
+    mixins.DestroyModelMixin,
+    GenericViewSet,
+):
     permission_classes = [IsAuthenticated]
     http_method_names = ["post", "delete", "head", "options"]
     lookup_field = "post_id"
@@ -33,7 +36,10 @@ class PostLikeViewSet(ModelViewSet):
         return LikeSerializer
 
     def create(self, request, *args, **kwargs):
-        serializer = LikeCreateSerializer(data=request.data)
+        serializer = LikeCreateSerializer(
+            data=request.data,
+            context=self.get_serializer_context(),
+        )
         serializer.is_valid(raise_exception=True)
 
         post = serializer.validated_data["post"]
@@ -47,7 +53,10 @@ class PostLikeViewSet(ModelViewSet):
             like = Like.objects.get(user=request.user, post=post)
             created = False
 
-        output_serializer = LikeSerializer(like)
+        output_serializer = LikeSerializer(
+            like,
+            context=self.get_serializer_context(),
+        )
 
         return Response(
             output_serializer.data,

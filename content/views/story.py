@@ -2,12 +2,11 @@ from datetime import timedelta
 
 from django.db.models import Q
 from django.utils import timezone
-
+from rest_framework import mixins
 from rest_framework.decorators import action
-from rest_framework.exceptions import MethodNotAllowed
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
-from rest_framework.viewsets import ModelViewSet
+from rest_framework.viewsets import GenericViewSet
 
 from account.models import Follow
 from content.models import Story
@@ -20,8 +19,13 @@ from content.serializers import (
 )
 
 
-
-class StoryViewSet(ModelViewSet):
+class StoryViewSet(
+    mixins.ListModelMixin,
+    mixins.CreateModelMixin,
+    mixins.RetrieveModelMixin,
+    mixins.DestroyModelMixin,
+    GenericViewSet,
+):
     permission_classes = [IsAuthenticated, IsStoryOwnerOrReadOnly]
     pagination_class = StoryCursorPagination
     http_method_names = ["get", "post", "delete", "head", "options"]
@@ -52,7 +56,7 @@ class StoryViewSet(ModelViewSet):
                 created_at__gte=self._active_since(),
             )
 
-        if self.action in ("retrieve",):
+        if self.action == "retrieve":
             followed_user_ids = Follow.objects.filter(
                 from_user=self.request.user,
             ).values("to_user_id")
@@ -111,12 +115,6 @@ class StoryViewSet(ModelViewSet):
         )
 
         return Response(serializer.data)
-
-    def update(self, request, *args, **kwargs):
-        raise MethodNotAllowed("PUT")
-
-    def partial_update(self, request, *args, **kwargs):
-        raise MethodNotAllowed("PATCH")
 
     def _active_since(self):
         return timezone.now() - timedelta(hours=24)
