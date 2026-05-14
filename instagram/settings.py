@@ -9,14 +9,30 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 load_dotenv(BASE_DIR / ".env")
 
 
+def env_bool(key: str, default: bool = False) -> bool:
+    return os.environ.get(key, str(default)).lower() in ("true", "1", "yes")
+
+
+def env_list(key: str, default: list[str] | None = None) -> list[str]:
+    value = os.environ.get(key)
+
+    if not value:
+        return default or []
+
+    return [item.strip() for item in value.split(",") if item.strip()]
+
+
 SECRET_KEY = os.environ.get(
     "SECRET_KEY",
     "django-insecure-v-$4g4)*#65v1@xyh85_973f)hy!ne()g*#7!ux+vv%k3oyi7+",
 )
 
-DEBUG = os.environ.get("DEBUG", "True")
+DEBUG = env_bool("DEBUG", True)
 
-ALLOWED_HOSTS = []
+ALLOWED_HOSTS = env_list(
+    "ALLOWED_HOSTS",
+    ["127.0.0.1", "localhost"] if DEBUG else [],
+)
 
 
 LOCAL_APPS = [
@@ -32,7 +48,6 @@ THIRD_PARTY_APPS = [
     "rest_framework_simplejwt.token_blacklist",
     "drf_spectacular",
     "drf_spectacular_sidecar",
-
 ]
 
 INSTALLED_APPS = [
@@ -76,12 +91,28 @@ TEMPLATES = [
 WSGI_APPLICATION = "instagram.wsgi.application"
 
 
-DATABASES = {
-    "default": {
-        "ENGINE": "django.db.backends.sqlite3",
-        "NAME": BASE_DIR / "db.sqlite3",
+USE_POSTGRES = env_bool("USE_POSTGRES", False)
+
+if USE_POSTGRES:
+    DATABASES = {
+        "default": {
+            "ENGINE": "django.db.backends.postgresql",
+            "NAME": os.environ.get("POSTGRES_DB", "instagram_db"),
+            "USER": os.environ.get("POSTGRES_USER", "instagram_user"),
+            "PASSWORD": os.environ.get("POSTGRES_PASSWORD", "instagram_password"),
+            "HOST": os.environ.get("POSTGRES_HOST", "127.0.0.1"),
+            "PORT": os.environ.get("POSTGRES_PORT", "5432"),
+            "CONN_MAX_AGE": int(os.environ.get("POSTGRES_CONN_MAX_AGE", "60")),
+        }
     }
-}
+else:
+    DATABASES = {
+        "default": {
+            "ENGINE": "django.db.backends.sqlite3",
+            "NAME": BASE_DIR / "db.sqlite3",
+        }
+    }
+
 
 REDIS_URL = os.environ.get("REDIS_URL", "redis://127.0.0.1:6379/1")
 
@@ -101,13 +132,25 @@ OTP_MAX_ATTEMPTS = int(os.environ.get("OTP_MAX_ATTEMPTS", "3"))
 OTP_RESEND_COOLDOWN_SECONDS = int(
     os.environ.get("OTP_RESEND_COOLDOWN_SECONDS", "60")
 )
-OTP_DEBUG_RETURN_CODE = os.environ.get("OTP_DEBUG_RETURN_CODE", "False") == "True"
+OTP_DEBUG_RETURN_CODE = env_bool("OTP_DEBUG_RETURN_CODE", False)
 
 KAVENEGAR_API_KEY = os.environ.get("KAVENEGAR_API_KEY", "")
 KAVENEGAR_OTP_TEMPLATE = os.environ.get("KAVENEGAR_OTP_TEMPLATE", "")
 KAVENEGAR_TIMEOUT = int(os.environ.get("KAVENEGAR_TIMEOUT", "20"))
 KAVENEGAR_SENDER = os.environ.get("KAVENEGAR_SENDER", "")
 
+
+CELERY_BROKER_URL = os.environ.get(
+    "CELERY_BROKER_URL",
+    "redis://127.0.0.1:6379/0",
+)
+CELERY_RESULT_BACKEND = os.environ.get(
+    "CELERY_RESULT_BACKEND",
+    "redis://127.0.0.1:6379/2",
+)
+CELERY_TASK_IGNORE_RESULT = True
+CELERY_TASK_TIME_LIMIT = 60
+CELERY_TASK_SOFT_TIME_LIMIT = 45
 
 
 AUTH_PASSWORD_VALIDATORS = [
@@ -133,14 +176,17 @@ USE_TZ = True
 
 
 STATIC_URL = "/static/"
+STATIC_ROOT = BASE_DIR / "staticfiles"
 STATICFILES_DIRS = [
     BASE_DIR / "static",
 ]
 
-AUTH_USER_MODEL = "account.User"
-
 MEDIA_URL = "/media/"
-MEDIA_ROOT = os.path.join(BASE_DIR, "media")
+MEDIA_ROOT = BASE_DIR / "media"
+
+
+AUTH_USER_MODEL = "account.User"
+DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
 
 REST_FRAMEWORK = {
@@ -166,22 +212,13 @@ SIMPLE_JWT = {
 }
 
 
-CELERY_BROKER_URL = os.environ.get(
-    "CELERY_BROKER_URL",
-    "redis://127.0.0.1:6379/0",
-)
-CELERY_RESULT_BACKEND = os.environ.get(
-    "CELERY_RESULT_BACKEND",
-    "redis://127.0.0.1:6379/2",
-)
-CELERY_TASK_IGNORE_RESULT = True
-CELERY_TASK_TIME_LIMIT = 60
-CELERY_TASK_SOFT_TIME_LIMIT = 45
-
-
 SPECTACULAR_SETTINGS = {
     "TITLE": "Instagram API",
-    "DESCRIPTION": "Instagram-like REST API with OTP authentication, profiles, posts, stories, likes, comments, saved posts, follows, feeds, search, and direct messages.",
+    "DESCRIPTION": (
+        "Instagram-like REST API with OTP authentication, profiles, posts, "
+        "stories, likes, comments, saved posts, follows, feeds, search, "
+        "and direct messages."
+    ),
     "VERSION": "1.0.0",
     "SERVE_INCLUDE_SCHEMA": False,
     "COMPONENT_SPLIT_REQUEST": True,
