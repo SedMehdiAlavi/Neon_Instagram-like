@@ -139,7 +139,6 @@ paths:
   /account/logout/:
     post:
       operationId: account_logout_create
-      description: Blacklist the given refresh token.
       summary: Logout
       tags:
       - Auth
@@ -272,7 +271,6 @@ paths:
   /account/request-otp/:
     post:
       operationId: account_request_otp_create
-      description: Send an OTP code to the given phone number.
       summary: Request OTP
       tags:
       - Auth
@@ -313,7 +311,6 @@ paths:
   /account/verify-otp/:
     post:
       operationId: account_verify_otp_create
-      description: Verify OTP and return JWT access and refresh tokens.
       summary: Verify OTP
       tags:
       - Auth
