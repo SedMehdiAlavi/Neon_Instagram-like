@@ -1,6 +1,6 @@
-from rest_framework.exceptions import MethodNotAllowed
+from rest_framework import mixins
 from rest_framework.permissions import IsAuthenticated
-from rest_framework.viewsets import ModelViewSet
+from rest_framework.viewsets import GenericViewSet
 
 from account.models import Profile
 from account.permissions import IsProfileOwnerOrReadOnly
@@ -11,8 +11,12 @@ from account.serializers import (
 )
 
 
-
-class ProfileViewSet(ModelViewSet):
+class ProfileViewSet(
+    mixins.ListModelMixin,
+    mixins.RetrieveModelMixin,
+    mixins.UpdateModelMixin,
+    GenericViewSet,
+):
     permission_classes = [IsAuthenticated, IsProfileOwnerOrReadOnly]
     http_method_names = ["get", "put", "patch", "head", "options"]
 
@@ -32,9 +36,3 @@ class ProfileViewSet(ModelViewSet):
             return ProfileUpdateSerializer
 
         return ProfileRetrieveSerializer
-
-    def create(self, request, *args, **kwargs):
-        raise MethodNotAllowed("POST")
-
-    def destroy(self, request, *args, **kwargs):
-        raise MethodNotAllowed("DELETE")

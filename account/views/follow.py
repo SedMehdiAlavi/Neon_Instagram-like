@@ -1,13 +1,11 @@
 from django.contrib.auth import get_user_model
 from django.db import IntegrityError
 from django.shortcuts import get_object_or_404
-
-from rest_framework import status
+from rest_framework import mixins, status
 from rest_framework.decorators import action
-from rest_framework.exceptions import MethodNotAllowed
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
-from rest_framework.viewsets import ModelViewSet
+from rest_framework.viewsets import GenericViewSet
 
 from account.models import Follow
 from account.serializers import (
@@ -19,8 +17,12 @@ from account.serializers import (
 User = get_user_model()
 
 
-
-class FollowViewSet(ModelViewSet):
+class FollowViewSet(
+    mixins.ListModelMixin,
+    mixins.CreateModelMixin,
+    mixins.DestroyModelMixin,
+    GenericViewSet,
+):
     permission_classes = [IsAuthenticated]
     http_method_names = ["get", "post", "delete", "head", "options"]
     lookup_field = "to_user_id"
@@ -90,15 +92,6 @@ class FollowViewSet(ModelViewSet):
             output_serializer.data,
             status=status.HTTP_201_CREATED if created else status.HTTP_200_OK,
         )
-
-    def retrieve(self, request, *args, **kwargs):
-        raise MethodNotAllowed("GET")
-
-    def update(self, request, *args, **kwargs):
-        raise MethodNotAllowed("PUT")
-
-    def partial_update(self, request, *args, **kwargs):
-        raise MethodNotAllowed("PATCH")
 
     def destroy(self, request, *args, **kwargs):
         follow = self.get_object()
