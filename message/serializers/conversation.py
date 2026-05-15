@@ -53,7 +53,12 @@ class ConversationCreateSerializer(serializers.ModelSerializer):
         conversation, _ = Conversation.objects.get_or_create(
             user_a=user_a,
             user_b=user_b,
+            defaults={"is_deleted": False},
         )
+
+        if conversation.is_deleted:
+            conversation.is_deleted = False
+            conversation.save(update_fields=["is_deleted"])
 
         return conversation
 
@@ -100,6 +105,7 @@ class ConversationListSerializer(serializers.ModelSerializer):
     def get_last_message(self, obj):
         message = (
             obj.messages
+            .filter(is_deleted=False)
             .select_related("owner", "owner__profile")
             .order_by("-created_at", "-id")
             .first()

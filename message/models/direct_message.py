@@ -17,6 +17,7 @@ class DirectMessage(BaseModel):
         related_name="sent_direct_messages",
     )
     text = models.TextField()
+    is_deleted = models.BooleanField(default=False)
 
     def __str__(self):
         return f"Message {self.pk} in conversation {self.conversation_id}"

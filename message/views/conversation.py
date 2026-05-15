@@ -28,7 +28,10 @@ class ConversationViewSet(
     def get_queryset(self):
         return (
             Conversation.objects
-            .filter(Q(user_a=self.request.user) | Q(user_b=self.request.user))
+            .filter(
+                Q(user_a=self.request.user) | Q(user_b=self.request.user),
+                is_deleted=False,
+            )
             .select_related(
                 "user_a",
                 "user_a__profile",
@@ -36,8 +39,15 @@ class ConversationViewSet(
                 "user_b__profile",
             )
             .annotate(
-                last_message_at=Max("messages__created_at"),
-                messages_count=Count("messages", distinct=True),
+                last_message_at=Max(
+                    "messages__created_at",
+                    filter=Q(messages__is_deleted=False),
+                ),
+                messages_count=Count(
+                    "messages",
+                    filter=Q(messages__is_deleted=False),
+                    distinct=True,
+                ),
             )
             .order_by("-last_message_at", "-updated_at", "-id")
         )
@@ -68,7 +78,13 @@ class ConversationViewSet(
         conversation, created = Conversation.objects.get_or_create(
             user_a=user_a,
             user_b=user_b,
+            defaults={"is_deleted": False},
         )
+
+        if conversation.is_deleted:
+            conversation.is_deleted = False
+            conversation.save(update_fields=["is_deleted"])
+            created = True
 
         output_serializer = ConversationRetrieveSerializer(
             conversation,
@@ -79,3 +95,7 @@ class ConversationViewSet(
             output_serializer.data,
             status=status.HTTP_201_CREATED if created else status.HTTP_200_OK,
         )
+
+    def perform_destroy(self, instance):
+        instance.is_deleted = True
+        instance.save(update_fields=["is_deleted"])

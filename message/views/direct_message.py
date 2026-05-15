@@ -18,17 +18,19 @@ class DirectMessageViewSet(
     mixins.ListModelMixin,
     mixins.CreateModelMixin,
     mixins.RetrieveModelMixin,
+    mixins.DestroyModelMixin,
     GenericViewSet,
 ):
     permission_classes = [IsAuthenticated, IsDirectMessageParticipant]
     pagination_class = DirectMessageCursorPagination
-    http_method_names = ["get", "post", "head", "options"]
+    http_method_names = ["get", "post", "delete", "head", "options"]
 
     def get_conversation(self):
         if not hasattr(self, "_conversation"):
             self._conversation = get_object_or_404(
                 Conversation.objects.filter(
                     Q(user_a=self.request.user) | Q(user_b=self.request.user),
+                    is_deleted=False,
                 ),
                 id=self.kwargs["conversation_id"],
             )
@@ -38,7 +40,10 @@ class DirectMessageViewSet(
     def get_queryset(self):
         return (
             DirectMessage.objects
-            .filter(conversation=self.get_conversation())
+            .filter(
+                conversation=self.get_conversation(),
+                is_deleted=False,
+            )
             .select_related("owner", "owner__profile", "conversation")
             .order_by("created_at", "id")
         )
@@ -70,3 +75,7 @@ class DirectMessageViewSet(
             output_serializer.data,
             status=status.HTTP_201_CREATED,
         )
+
+    def perform_destroy(self, instance):
+        instance.is_deleted = True
+        instance.save(update_fields=["is_deleted"])

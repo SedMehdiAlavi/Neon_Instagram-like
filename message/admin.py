@@ -3,6 +3,16 @@ from django.contrib import admin
 from message.models import Conversation, DirectMessage
 
 
+@admin.action(description="Soft delete selected items")
+def soft_delete_items(modeladmin, request, queryset):
+    queryset.update(is_deleted=True)
+
+
+@admin.action(description="Restore selected items")
+def restore_items(modeladmin, request, queryset):
+    queryset.update(is_deleted=False)
+
+
 @admin.register(Conversation)
 class ConversationAdmin(admin.ModelAdmin):
     list_display = (
@@ -10,10 +20,12 @@ class ConversationAdmin(admin.ModelAdmin):
         "user_a",
         "user_b",
         "messages_count",
+        "is_deleted",
         "created_at",
         "updated_at",
     )
     list_filter = (
+        "is_deleted",
         "created_at",
         "updated_at",
     )
@@ -35,10 +47,14 @@ class ConversationAdmin(admin.ModelAdmin):
     ordering = (
         "-updated_at",
     )
+    actions = (
+        soft_delete_items,
+        restore_items,
+    )
 
     @admin.display(description="Messages")
     def messages_count(self, obj):
-        return obj.messages.count()
+        return obj.messages.filter(is_deleted=False).count()
 
 
 @admin.register(DirectMessage)
@@ -48,9 +64,11 @@ class DirectMessageAdmin(admin.ModelAdmin):
         "conversation",
         "owner",
         "short_text",
+        "is_deleted",
         "created_at",
     )
     list_filter = (
+        "is_deleted",
         "created_at",
     )
     search_fields = (
@@ -71,6 +89,10 @@ class DirectMessageAdmin(admin.ModelAdmin):
     )
     ordering = (
         "-created_at",
+    )
+    actions = (
+        soft_delete_items,
+        restore_items,
     )
 
     @admin.display(description="Text")

@@ -16,6 +16,7 @@ class Conversation(BaseModel):
         on_delete=models.CASCADE,
         related_name="conversations_as_b",
     )
+    is_deleted = models.BooleanField(default=False)
 
     def save(self, *args, **kwargs):
         if self.user_a_id and self.user_b_id and self.user_a_id > self.user_b_id:
