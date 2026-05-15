@@ -3,7 +3,7 @@ from rest_framework.exceptions import ValidationError
 from rest_framework.generics import ListAPIView
 from rest_framework.permissions import IsAuthenticated
 
-from account.models import Follow
+from account.utils.visibility import visible_post_owner_q
 from content.models import Like, Post, SavedPost
 from content.pagination import FeedCursorPagination
 from content.serializers import PostListSerializer
@@ -15,9 +15,9 @@ class FeedAPIView(ListAPIView):
     pagination_class = FeedCursorPagination
 
     ordering_map = {
+        "popular": ("-likes_count", "-created_at", "-id"),
         "latest": ("-created_at", "-id"),
         "oldest": ("created_at", "id"),
-        "popular": ("-likes_count", "-created_at", "-id"),
         "discussed": ("-comments_count", "-created_at", "-id"),
     }
 
@@ -30,19 +30,14 @@ class FeedAPIView(ListAPIView):
         user = self.request.user
         ordering = self.get_ordering()
 
-        followed_user_ids = Follow.objects.filter(
-            from_user=user,
-            to_user__profile__is_active=True,
-        ).values("to_user_id")
-
         return (
             Post.objects
             .filter(
-                Q(user=user) | Q(user_id__in=followed_user_ids),
                 is_deleted=False,
                 is_archived=False,
                 user__profile__is_active=True,
             )
+            .filter(visible_post_owner_q(user))
             .select_related("user", "user__profile")
             .prefetch_related("hashtags")
             .annotate(
@@ -69,7 +64,7 @@ class FeedAPIView(ListAPIView):
         )
 
     def get_ordering(self):
-        ordering_key = self.request.query_params.get("ordering", "latest")
+        ordering_key = self.request.query_params.get("ordering", "popular")
 
         try:
             return self.ordering_map[ordering_key]
@@ -78,7 +73,7 @@ class FeedAPIView(ListAPIView):
                 {
                     "ordering": (
                         "Invalid ordering. Allowed values are: "
-                        "latest, oldest, popular, discussed."
+                        "popular, latest, oldest, discussed."
                     )
                 }
             ) from exc
