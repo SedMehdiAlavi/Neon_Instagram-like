@@ -10,15 +10,12 @@ class Comment(BaseModel):
         on_delete=models.CASCADE,
         related_name="comments",
     )
-    
     user = models.ForeignKey(
         User,
         on_delete=models.CASCADE,
         related_name="comments",
     )
-    
     text = models.TextField()
-    
     reply = models.ForeignKey(
         "self",
         on_delete=models.SET_NULL,
@@ -26,5 +23,7 @@ class Comment(BaseModel):
         blank=True,
         related_name="replies",
     )
+    is_deleted = models.BooleanField(default=False)
+
     def __str__(self):
         return f"Comment {self.pk}"

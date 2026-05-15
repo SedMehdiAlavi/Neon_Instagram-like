@@ -1,4 +1,4 @@
-from django.db.models import Count, Exists, OuterRef
+from django.db.models import Count, Exists, OuterRef, Q
 from rest_framework.exceptions import ValidationError
 from rest_framework.generics import ListAPIView
 from rest_framework.permissions import IsAuthenticated
@@ -61,7 +61,11 @@ class HashtagPostSearchAPIView(ListAPIView):
             .prefetch_related("hashtags")
             .annotate(
                 likes_count=Count("likes", distinct=True),
-                comments_count=Count("comments", distinct=True),
+                comments_count=Count(
+                    "comments",
+                    filter=Q(comments__is_deleted=False),
+                    distinct=True,
+                ),
                 is_liked_by_me=Exists(
                     Like.objects.filter(
                         user=user,

@@ -43,6 +43,7 @@ class PostCommentViewSet(
             .filter(
                 post=self.get_post(),
                 reply__isnull=True,
+                is_deleted=False,
             )
             .select_related("user", "user__profile", "post")
             .prefetch_related("replies")
@@ -95,10 +96,14 @@ class CommentViewSet(
     def get_queryset(self):
         return (
             Comment.objects
-            .filter(post__is_deleted=False)
+            .filter(
+                is_deleted=False,
+                post__is_deleted=False,
+            )
             .select_related("user", "user__profile", "post", "post__user")
             .prefetch_related("replies")
         )
 
     def perform_destroy(self, instance):
-        instance.delete()
+        instance.is_deleted = True
+        instance.save(update_fields=["is_deleted"])

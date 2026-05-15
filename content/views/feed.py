@@ -47,7 +47,11 @@ class FeedAPIView(ListAPIView):
             .prefetch_related("hashtags")
             .annotate(
                 likes_count=Count("likes", distinct=True),
-                comments_count=Count("comments", distinct=True),
+                comments_count=Count(
+                    "comments",
+                    filter=Q(comments__is_deleted=False),
+                    distinct=True,
+                ),
                 is_liked_by_me=Exists(
                     Like.objects.filter(
                         user=user,

@@ -5,7 +5,7 @@ from content.models import Comment
 
 class CommentCreateSerializer(serializers.ModelSerializer):
     reply = serializers.PrimaryKeyRelatedField(
-        queryset=Comment.objects.select_related("post"),
+        queryset=Comment.objects.filter(is_deleted=False).select_related("post"),
         required=False,
         allow_null=True,
     )
@@ -26,9 +26,8 @@ class CommentCreateSerializer(serializers.ModelSerializer):
             )
 
         return value
-    
-    
-    
+
+
 class CommentNestedSerializer(serializers.ModelSerializer):
     user = serializers.PrimaryKeyRelatedField(read_only=True)
     username = serializers.CharField(source="user.profile.username", read_only=True)
@@ -52,6 +51,7 @@ class CommentNestedSerializer(serializers.ModelSerializer):
     def get_replies(self, obj):
         replies = (
             obj.replies
+            .filter(is_deleted=False)
             .select_related("user", "user__profile")
             .order_by("created_at")
         )
@@ -61,7 +61,6 @@ class CommentNestedSerializer(serializers.ModelSerializer):
             many=True,
             context=self.context,
         ).data
-
 
 
 class CommentListSerializer(CommentNestedSerializer):

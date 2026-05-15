@@ -1,5 +1,5 @@
 from django.db import IntegrityError
-from django.db.models import Count
+from django.db.models import Count, Q
 from rest_framework import mixins, status
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
@@ -62,7 +62,11 @@ class SavedPostViewSet(
             .prefetch_related("hashtags")
             .annotate(
                 likes_count=Count("likes", distinct=True),
-                comments_count=Count("comments", distinct=True),
+                comments_count=Count(
+                    "comments",
+                    filter=Q(comments__is_deleted=False),
+                    distinct=True,
+                ),
             )
             .order_by("-saved_by__created_at")
         )

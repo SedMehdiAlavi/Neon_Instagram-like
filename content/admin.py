@@ -103,7 +103,7 @@ class PostAdmin(admin.ModelAdmin):
 
     @admin.display(description="Comments")
     def comments_count(self, obj):
-        return obj.comments.count()
+        return obj.comments.filter(is_deleted=False).count()
 
 
 @admin.register(Comment)
@@ -114,9 +114,11 @@ class CommentAdmin(admin.ModelAdmin):
         "user",
         "short_text",
         "reply",
+        "is_deleted",
         "created_at",
     )
     list_filter = (
+        "is_deleted",
         "created_at",
     )
     search_fields = (
@@ -137,6 +139,10 @@ class CommentAdmin(admin.ModelAdmin):
     )
     ordering = (
         "-created_at",
+    )
+    actions = (
+        soft_delete_items,
+        restore_items,
     )
 
     @admin.display(description="Text")

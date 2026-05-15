@@ -29,7 +29,11 @@ class PostViewSet(ModelViewSet):
             .prefetch_related("hashtags")
             .annotate(
                 likes_count=Count("likes", distinct=True),
-                comments_count=Count("comments", distinct=True),
+                comments_count=Count(
+                    "comments",
+                    filter=Q(comments__is_deleted=False),
+                    distinct=True,
+                ),
             )
             .order_by("-created_at")
         )
