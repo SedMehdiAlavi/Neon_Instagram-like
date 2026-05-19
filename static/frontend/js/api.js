@@ -19,6 +19,7 @@ const AppApi = (() => {
         likes: `${API_BASE_URL}/content/likes/`,
         savedPosts: `${API_BASE_URL}/content/saved-posts/`,
         searchUsers: `${API_BASE_URL}/content/search/users/`,
+        searchPosts: `${API_BASE_URL}/content/search/posts/`,
         userPosts: (userId) => `${API_BASE_URL}/content/posts/user/${userId}/`,
         postComments: (postId) => `${API_BASE_URL}/content/posts/${postId}/comments/`,
     };

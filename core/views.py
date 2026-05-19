@@ -11,3 +11,7 @@ class HomePageView(TemplateView):
     
 class ProfilePageView(TemplateView):
     template_name = "frontend/profile.html"
+    
+    
+class ExplorePageView(TemplateView):
+    template_name = "frontend/explore.html"
