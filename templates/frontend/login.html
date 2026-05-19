@@ -1,0 +1,76 @@
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Instagram Login</title>
+
+    <link rel="stylesheet" href="{% static 'frontend/css/login.css' %}">
+</head>
+<body>
+    <main class="login-page">
+        <section class="login-card">
+            <div class="brand">
+                <img
+                    src="{% static 'frontend/assets/images/logo.png' %}"
+                    alt="Instagram"
+                    class="brand-logo"
+                >
+            </div>
+
+            <form id="otp-form" class="login-form" novalidate>
+                <div id="phone-step">
+                    <input
+                        type="tel"
+                        id="phone"
+                        name="phone"
+                        placeholder="Phone number"
+                        autocomplete="tel"
+                        inputmode="numeric"
+                        class="form-input"
+                    >
+
+                    <button type="submit" id="request-otp-btn" class="primary-button">
+                        Send OTP
+                    </button>
+                </div>
+
+                <div id="otp-step" class="hidden">
+                    <p class="help-text">
+                        Enter the 6-digit code sent to your phone.
+                    </p>
+
+                    <input
+                        type="text"
+                        id="otp"
+                        name="otp"
+                        placeholder="OTP code"
+                        autocomplete="one-time-code"
+                        inputmode="numeric"
+                        maxlength="6"
+                        class="form-input"
+                    >
+
+                    <button type="submit" id="verify-otp-btn" class="primary-button">
+                        Log in
+                    </button>
+
+                    <button type="button" id="change-phone-btn" class="link-button">
+                        Change phone number
+                    </button>
+
+                    <button type="button" id="resend-otp-btn" class="link-button">
+                        Resend OTP
+                    </button>
+                </div>
+            </form>
+
+            <p id="auth-message" class="auth-message"></p>
+        </section>
+    </main>
+
+    <script src="{% static 'frontend/js/login.js' %}"></script>
+</body>
+</html>
