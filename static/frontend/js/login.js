@@ -135,7 +135,7 @@ async function verifyOtp() {
         saveAuthData(data);
         showMessage("Login successful.", "success");
 
-        window.location.href = "/";
+        window.location.href = "/home/";
     } catch (error) {
         showMessage(error.message, "error");
     } finally {
