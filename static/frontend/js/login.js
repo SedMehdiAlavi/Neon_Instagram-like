@@ -1,16 +1,3 @@
-const API_BASE_URL = window.location.origin;
-
-const ENDPOINTS = {
-    requestOtp: `${API_BASE_URL}/account/request-otp/`,
-    verifyOtp: `${API_BASE_URL}/account/verify-otp/`,
-};
-
-const STORAGE_KEYS = {
-    access: "access_token",
-    refresh: "refresh_token",
-    user: "user",
-};
-
 const form = document.getElementById("otp-form");
 const phoneStep = document.getElementById("phone-step");
 const otpStep = document.getElementById("otp-step");
@@ -75,19 +62,10 @@ async function sendOtpRequest(phone) {
     showMessage("Sending OTP...", "info");
 
     try {
-        const response = await fetch(ENDPOINTS.requestOtp, {
+        await AppApi.publicRequest(AppApi.routes.requestOtp, {
             method: "POST",
-            headers: {
-                "Content-Type": "application/json",
-            },
             body: JSON.stringify({ phone }),
         });
-
-        const data = await getResponseJson(response);
-
-        if (!response.ok) {
-            throw new Error(data.detail || "Failed to send OTP.");
-        }
 
         currentStep = "otp";
         phoneStep.classList.add("hidden");
@@ -115,24 +93,15 @@ async function verifyOtp() {
     showMessage("Verifying OTP...", "info");
 
     try {
-        const response = await fetch(ENDPOINTS.verifyOtp, {
+        const data = await AppApi.publicRequest(AppApi.routes.verifyOtp, {
             method: "POST",
-            headers: {
-                "Content-Type": "application/json",
-            },
             body: JSON.stringify({
                 phone: currentPhone,
                 otp,
             }),
         });
 
-        const data = await getResponseJson(response);
-
-        if (!response.ok) {
-            throw new Error(data.detail || "Invalid or expired OTP.");
-        }
-
-        saveAuthData(data);
+        AppApi.saveAuthData(data);
         showMessage("Login successful.", "success");
 
         window.location.href = "/home/";
@@ -170,20 +139,6 @@ function isValidPhone(phone) {
 
 function isValidOtp(otp) {
     return /^\d{6}$/.test(otp);
-}
-
-async function getResponseJson(response) {
-    try {
-        return await response.json();
-    } catch {
-        return {};
-    }
-}
-
-function saveAuthData(data) {
-    localStorage.setItem(STORAGE_KEYS.access, data.access);
-    localStorage.setItem(STORAGE_KEYS.refresh, data.refresh);
-    localStorage.setItem(STORAGE_KEYS.user, JSON.stringify(data.user));
 }
 
 function showMessage(message, type) {

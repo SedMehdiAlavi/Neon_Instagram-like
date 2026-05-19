@@ -1,21 +1,3 @@
-const API_BASE_URL = window.location.origin;
-
-const ENDPOINTS = {
-    feed: `${API_BASE_URL}/content/feed/`,
-    storiesFeed: `${API_BASE_URL}/content/stories/feed/`,
-    createPost: `${API_BASE_URL}/content/posts/`,
-    createStory: `${API_BASE_URL}/content/stories/`,
-    likes: `${API_BASE_URL}/content/likes/`,
-    savedPosts: `${API_BASE_URL}/content/saved-posts/`,
-    searchUsers: `${API_BASE_URL}/content/search/users/`,
-};
-
-const STORAGE_KEYS = {
-    access: "access_token",
-    refresh: "refresh_token",
-    user: "user",
-};
-
 const feedList = document.getElementById("feed-list");
 const storiesList = document.getElementById("stories-list");
 const postTemplate = document.getElementById("post-template");
@@ -45,8 +27,7 @@ const closeSearchButton = document.getElementById("close-search-btn");
 let nextFeedUrl = null;
 
 document.addEventListener("DOMContentLoaded", async () => {
-    requireAuth();
-
+    AppApi.requireAuth();
     bindEvents();
 
     await loadStories();
@@ -104,7 +85,7 @@ function bindEvents() {
     });
 
     logoutButton.addEventListener("click", () => {
-        clearAuth();
+        AppApi.clearAuth();
         window.location.href = "/";
     });
 }
@@ -118,15 +99,14 @@ async function loadFeed({ reset }) {
 
         const ordering = feedOrdering.value || "popular";
         const url = reset
-            ? `${ENDPOINTS.feed}?ordering=${ordering}&page_size=10`
+            ? `${AppApi.routes.feed}?ordering=${ordering}&page_size=10`
             : nextFeedUrl;
 
         if (!url) {
             return;
         }
 
-        const data = await apiRequest(url);
-
+        const data = await AppApi.request(url);
         const posts = Array.isArray(data) ? data : data.results || [];
         nextFeedUrl = data.next || null;
 
@@ -144,11 +124,7 @@ async function loadFeed({ reset }) {
             feedList.appendChild(renderPost(post));
         });
 
-        if (nextFeedUrl) {
-            loadMoreButton.classList.remove("hidden");
-        } else {
-            loadMoreButton.classList.add("hidden");
-        }
+        loadMoreButton.classList.toggle("hidden", !nextFeedUrl);
     } catch (error) {
         feedList.innerHTML = `<p class="empty-text">${error.message}</p>`;
         loadMoreButton.classList.add("hidden");
@@ -159,7 +135,7 @@ async function loadStories() {
     try {
         storiesList.innerHTML = `<p class="empty-text">Loading stories...</p>`;
 
-        const data = await apiRequest(`${ENDPOINTS.storiesFeed}?page_size=20`);
+        const data = await AppApi.request(`${AppApi.routes.storiesFeed}?page_size=20`);
         const stories = Array.isArray(data) ? data : data.results || [];
 
         storiesList.innerHTML = "";
@@ -214,7 +190,7 @@ function renderPost(post) {
     card.dataset.postId = post.id;
 
     username.textContent = post.username || "Unknown";
-    date.textContent = formatDate(post.created_at);
+    date.textContent = AppApi.formatDate(post.created_at);
 
     mediaWrap.appendChild(createMediaElement(post.media, "post-media"));
 
@@ -265,7 +241,7 @@ function renderPost(post) {
 }
 
 function createMediaElement(url, className) {
-    const absoluteUrl = toAbsoluteUrl(url);
+    const absoluteUrl = AppApi.toAbsoluteUrl(url);
     const isVideo = /\.(mp4|mov|mkv|webm)$/i.test(absoluteUrl);
 
     if (isVideo) {
@@ -287,14 +263,14 @@ function createMediaElement(url, className) {
 
 async function toggleLike(post, button, countsElement) {
     if (post.is_liked) {
-        await apiRequest(`${ENDPOINTS.likes}${post.id}/`, {
+        await AppApi.request(`${AppApi.routes.likes}${post.id}/`, {
             method: "DELETE",
         });
 
         post.is_liked = false;
         post.likes_count = Math.max(Number(post.likes_count || 0) - 1, 0);
     } else {
-        await apiRequest(ENDPOINTS.likes, {
+        await AppApi.request(AppApi.routes.likes, {
             method: "POST",
             body: JSON.stringify({ post: post.id }),
         });
@@ -309,13 +285,13 @@ async function toggleLike(post, button, countsElement) {
 
 async function toggleSave(post, button) {
     if (post.is_saved) {
-        await apiRequest(`${ENDPOINTS.savedPosts}${post.id}/`, {
+        await AppApi.request(`${AppApi.routes.savedPosts}${post.id}/`, {
             method: "DELETE",
         });
 
         post.is_saved = false;
     } else {
-        await apiRequest(ENDPOINTS.savedPosts, {
+        await AppApi.request(AppApi.routes.savedPosts, {
             method: "POST",
             body: JSON.stringify({ post: post.id }),
         });
@@ -339,7 +315,7 @@ function updateSaveButton(button, post) {
 async function loadComments(postId, commentsList) {
     commentsList.innerHTML = `<p class="empty-text">Loading comments...</p>`;
 
-    const data = await apiRequest(`${API_BASE_URL}/content/posts/${postId}/comments/`);
+    const data = await AppApi.request(AppApi.routes.postComments(postId));
     const comments = Array.isArray(data) ? data : data.results || [];
 
     commentsList.innerHTML = "";
@@ -360,7 +336,7 @@ function renderComment(comment) {
 
     const item = document.createElement("p");
     item.className = "comment-item";
-    item.innerHTML = `<strong>${escapeHtml(comment.username || "User")}</strong> ${escapeHtml(comment.text || "")}`;
+    item.innerHTML = `<strong>${AppApi.escapeHtml(comment.username || "User")}</strong> ${AppApi.escapeHtml(comment.text || "")}`;
 
     wrapper.appendChild(item);
 
@@ -379,7 +355,7 @@ function renderComment(comment) {
 }
 
 async function createComment(postId, text) {
-    await apiRequest(`${API_BASE_URL}/content/posts/${postId}/comments/`, {
+    await AppApi.request(AppApi.routes.postComments(postId), {
         method: "POST",
         body: JSON.stringify({ text }),
     });
@@ -398,10 +374,9 @@ async function createPost() {
     formData.append("media", mediaInput.files[0]);
     formData.append("caption", captionInput.value.trim());
 
-    await apiRequest(ENDPOINTS.createPost, {
+    await AppApi.request(AppApi.routes.createPost, {
         method: "POST",
         body: formData,
-        isFormData: true,
     });
 
     createPostForm.reset();
@@ -422,10 +397,9 @@ async function createStory() {
     formData.append("media", mediaInput.files[0]);
     formData.append("text", textInput.value.trim());
 
-    await apiRequest(ENDPOINTS.createStory, {
+    await AppApi.request(AppApi.routes.createStory, {
         method: "POST",
         body: formData,
-        isFormData: true,
     });
 
     createStoryForm.reset();
@@ -444,7 +418,7 @@ async function searchUsers() {
     searchResultsList.innerHTML = `<p class="empty-text">Searching...</p>`;
 
     try {
-        const data = await apiRequest(`${ENDPOINTS.searchUsers}?q=${encodeURIComponent(query)}`);
+        const data = await AppApi.request(`${AppApi.routes.searchUsers}?q=${encodeURIComponent(query)}`);
         const users = Array.isArray(data) ? data : data.results || [];
 
         searchResultsList.innerHTML = "";
@@ -468,103 +442,17 @@ function renderUser(user) {
 
     const image = document.createElement("img");
     image.className = "user-avatar";
-    image.src = user.image ? toAbsoluteUrl(user.image) : "";
+    image.src = user.image ? AppApi.toAbsoluteUrl(user.image) : "";
     image.alt = user.username || "user";
 
     const info = document.createElement("div");
     info.innerHTML = `
-        <strong>${escapeHtml(user.username || "unknown")}</strong>
-        <span>${escapeHtml(user.full_name || "")}</span>
+        <strong>${AppApi.escapeHtml(user.username || "unknown")}</strong>
+        <span>${AppApi.escapeHtml(user.full_name || "")}</span>
     `;
 
     card.appendChild(image);
     card.appendChild(info);
 
     return card;
-}
-
-async function apiRequest(url, options = {}) {
-    const token = getAccessToken();
-
-    const headers = {
-        Authorization: `Bearer ${token}`,
-        ...(options.isFormData ? {} : { "Content-Type": "application/json" }),
-        ...(options.headers || {}),
-    };
-
-    const response = await fetch(url, {
-        ...options,
-        headers,
-    });
-
-    if (response.status === 401) {
-        clearAuth();
-        window.location.href = "/";
-        throw new Error("Unauthorized.");
-    }
-
-    if (response.status === 204) {
-        return {};
-    }
-
-    const data = await getResponseJson(response);
-
-    if (!response.ok) {
-        throw new Error(data.detail || "Request failed.");
-    }
-
-    return data;
-}
-
-async function getResponseJson(response) {
-    try {
-        return await response.json();
-    } catch {
-        return {};
-    }
-}
-
-function requireAuth() {
-    if (!getAccessToken()) {
-        window.location.href = "/";
-    }
-}
-
-function getAccessToken() {
-    return localStorage.getItem(STORAGE_KEYS.access);
-}
-
-function clearAuth() {
-    localStorage.removeItem(STORAGE_KEYS.access);
-    localStorage.removeItem(STORAGE_KEYS.refresh);
-    localStorage.removeItem(STORAGE_KEYS.user);
-}
-
-function toAbsoluteUrl(url) {
-    if (!url) {
-        return "";
-    }
-
-    if (url.startsWith("http")) {
-        return url;
-    }
-
-    return `${API_BASE_URL}${url}`;
-}
-
-function formatDate(value) {
-    if (!value) {
-        return "";
-    }
-
-    return new Date(value).toLocaleString();
-}
-
-function escapeHtml(value) {
-    return String(value)
-        .replaceAll("&", "&amp;")
-        .replaceAll("<", "&lt;")
-        .replaceAll(">", "&gt;")
-        .replaceAll('"', "&quot;")
-        .replaceAll("'", "&#039;");
 }
