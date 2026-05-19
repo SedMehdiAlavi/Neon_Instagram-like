@@ -1,5 +1,6 @@
-from account.models import Profile
 from rest_framework import serializers
+
+from account.models import Profile
 
 
 class ProfileUpdateSerializer(serializers.ModelSerializer):
@@ -13,14 +14,9 @@ class ProfileUpdateSerializer(serializers.ModelSerializer):
             "is_private",
         )
 
-    def validate_username(self, value: str) -> str:
-        return value.strip().lower()
-    
 
-    
-class ProfileRetrieveSerializer(serializers.ModelSerializer):
+class ProfileListSerializer(serializers.ModelSerializer):
     user = serializers.PrimaryKeyRelatedField(read_only=True)
-    image = serializers.ImageField(read_only=True)
 
     class Meta:
         model = Profile
@@ -29,24 +25,27 @@ class ProfileRetrieveSerializer(serializers.ModelSerializer):
             "user",
             "username",
             "full_name",
-            "biography",
             "image",
             "is_private",
-            "is_active",
         )
-        read_only_fields = fields
 
 
-class ProfileListSerializer(serializers.ModelSerializer):
-    image = serializers.ImageField(read_only=True)
+class ProfileRetrieveSerializer(serializers.ModelSerializer):
+    user = serializers.PrimaryKeyRelatedField(read_only=True)
+    phone = serializers.CharField(source="user.phone", read_only=True)
 
     class Meta:
         model = Profile
         fields = (
             "id",
+            "user",
+            "phone",
             "username",
             "full_name",
+            "biography",
             "image",
             "is_private",
+            "is_active",
+            "created_at",
+            "updated_at",
         )
-        read_only_fields = fields

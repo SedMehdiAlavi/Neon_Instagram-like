@@ -8,12 +8,13 @@ from drf_spectacular.views import (
     SpectacularSwaggerView,
 )
 
-from core.views import HomePageView, LoginPageView
+from core.views import HomePageView, LoginPageView, ProfilePageView
 
 
 urlpatterns = [
     path("", LoginPageView.as_view(), name="login-page"),
     path("home/", HomePageView.as_view(), name="home-page"),
+    path("profile/", ProfilePageView.as_view(), name="profile-page"),
     path("admin/", admin.site.urls),
     path("account/", include("account.urls")),
     path("content/", include("content.urls")),

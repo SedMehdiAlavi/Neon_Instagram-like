@@ -7,3 +7,7 @@ class LoginPageView(TemplateView):
 
 class HomePageView(TemplateView):
     template_name = "frontend/home.html"
+    
+    
+class ProfilePageView(TemplateView):
+    template_name = "frontend/profile.html"
