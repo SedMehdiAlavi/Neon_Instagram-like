@@ -448,3 +448,7 @@ button {
     cursor: not-allowed;
     opacity: 0.55;
 }
+
+.user-card {
+    cursor: pointer;
+}

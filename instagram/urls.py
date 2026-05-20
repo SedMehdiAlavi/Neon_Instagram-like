@@ -14,6 +14,7 @@ from core.views import (
     LoginPageView,
     MessagesPageView,
     ProfilePageView,
+    PublicProfilePageView,
 )
 
 
@@ -21,6 +22,7 @@ urlpatterns = [
     path("", LoginPageView.as_view(), name="login-page"),
     path("home/", HomePageView.as_view(), name="home-page"),
     path("profile/", ProfilePageView.as_view(), name="profile-page"),
+    path("users/<int:user_id>/", PublicProfilePageView.as_view(), name="public-profile-page"),
     path("explore/", ExplorePageView.as_view(), name="explore-page"),
     path("direct/", MessagesPageView.as_view(), name="messages-page"),
     path("admin/", admin.site.urls),

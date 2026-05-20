@@ -5,6 +5,8 @@ const profilePhone = document.getElementById("profile-phone");
 const profileBiography = document.getElementById("profile-biography");
 const profilePrivacy = document.getElementById("profile-privacy");
 const profilePostsCount = document.getElementById("profile-posts-count");
+const profileFollowersCount = document.getElementById("profile-followers-count");
+const profileFollowingCount = document.getElementById("profile-following-count");
 
 const profileForm = document.getElementById("profile-form");
 const profileMessage = document.getElementById("profile-message");
@@ -67,6 +69,8 @@ function renderProfile(profile) {
     profilePhone.textContent = profile.phone ? `Phone: ${profile.phone}` : "";
     profileBiography.textContent = profile.biography || "";
     profilePrivacy.textContent = profile.is_private ? "Private" : "Public";
+    profileFollowersCount.textContent = `${profile.followers_count || 0} followers`;
+    profileFollowingCount.textContent = `${profile.following_count || 0} following`;
 }
 
 function fillProfileForm(profile) {

@@ -206,6 +206,16 @@ function renderUser(user) {
     username.textContent = user.username || "unknown";
     fullName.textContent = user.full_name || "";
     privacy.textContent = user.is_private ? "Private profile" : "Public profile";
+    const targetUserId = user.user || user.id;
+
+    node.querySelector(".user-card").addEventListener("click", (event) => {
+        if (event.target.closest(".follow-button")) {
+            return;
+        }
+
+        window.location.href = `/users/${targetUserId}/`;
+    });
+    
     setupFollowButton(followButton, user);
 
     return node;

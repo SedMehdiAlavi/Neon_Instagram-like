@@ -1,0 +1,58 @@
+{% extends "frontend/base.html" %}
+{% load static %}
+
+{% block title %}Instagram Profile{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'frontend/css/public_profile.css' %}">
+{% endblock %}
+
+{% block content %}
+<section class="public-profile-card" data-user-id="{{ user_id }}">
+    <div class="profile-header">
+        <img id="public-profile-image" class="profile-image" alt="Profile image">
+
+        <div class="profile-info">
+            <div class="profile-title-row">
+                <h1 id="public-profile-username">Loading...</h1>
+                <button type="button" id="public-follow-btn" class="follow-button hidden"></button>
+            </div>
+
+            <p id="public-profile-full-name"></p>
+            <p id="public-profile-biography"></p>
+
+            <div class="profile-meta">
+                <span id="public-profile-privacy"></span>
+                <span id="public-posts-count">0 posts</span>
+                <span id="public-followers-count">0 followers</span>
+                <span id="public-following-count">0 following</span>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="posts-section">
+    <div class="section-header">
+        <h2>Posts</h2>
+        <button type="button" id="public-refresh-posts-btn">Refresh</button>
+    </div>
+
+    <div id="public-posts-grid" class="posts-grid">
+        <p class="empty-text">Loading posts...</p>
+    </div>
+</section>
+
+<template id="public-post-template">
+    <article class="post-tile">
+        <div class="post-media-wrap"></div>
+        <div class="post-overlay">
+            <span class="post-likes"></span>
+            <span class="post-comments"></span>
+        </div>
+    </article>
+</template>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'frontend/js/public_profile.js' %}"></script>
+{% endblock %}

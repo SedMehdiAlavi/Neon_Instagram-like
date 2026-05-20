@@ -17,7 +17,10 @@ class ProfileUpdateSerializer(serializers.ModelSerializer):
 class ProfileListSerializer(serializers.ModelSerializer):
     user = serializers.PrimaryKeyRelatedField(read_only=True)
     is_followed_by_me = serializers.SerializerMethodField()
-
+    followers_count = serializers.SerializerMethodField()
+    following_count = serializers.SerializerMethodField()
+    
+    
     class Meta:
         model = Profile
         fields = (
@@ -28,6 +31,8 @@ class ProfileListSerializer(serializers.ModelSerializer):
             "image",
             "is_private",
             "is_followed_by_me",
+            "followers_count",
+            "following_count",
         )
 
 
@@ -40,12 +45,23 @@ class ProfileListSerializer(serializers.ModelSerializer):
         return Follow.objects.filter(
             from_user=request.user,
             to_user=obj.user,
-        ).exists()
+            ).exists()
+
+
+    def get_followers_count(self, obj) -> int:
+        return Follow.objects.filter(to_user=obj.user).count()
+
+
+    def get_following_count(self, obj) -> int:
+        return Follow.objects.filter(from_user=obj.user).count()
         
     
 class ProfileRetrieveSerializer(serializers.ModelSerializer):
     user = serializers.PrimaryKeyRelatedField(read_only=True)
     phone = serializers.CharField(source="user.phone", read_only=True)
+    is_followed_by_me = serializers.SerializerMethodField()
+    followers_count = serializers.SerializerMethodField()
+    following_count = serializers.SerializerMethodField()
 
     class Meta:
         model = Profile
@@ -58,7 +74,30 @@ class ProfileRetrieveSerializer(serializers.ModelSerializer):
             "biography",
             "image",
             "is_private",
+            "is_followed_by_me",
+            "followers_count",
+            "following_count",
             "is_active",
             "created_at",
             "updated_at",
         )
+        
+        
+    def get_is_followed_by_me(self, obj) -> bool:
+        request = self.context.get("request")
+
+        if not request or not request.user.is_authenticated:
+            return False
+
+        return Follow.objects.filter(
+            from_user=request.user,
+            to_user=obj.user,
+            ).exists()
+
+
+    def get_followers_count(self, obj) -> int:
+        return Follow.objects.filter(to_user=obj.user).count()
+
+
+    def get_following_count(self, obj) -> int:
+        return Follow.objects.filter(from_user=obj.user).count()

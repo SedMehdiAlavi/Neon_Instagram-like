@@ -458,6 +458,16 @@ function renderUser(user) {
 
     setupFollowButton(followButton, user);
 
+    const targetUserId = user.user || user.id;
+
+    card.addEventListener("click", (event) => {
+        if (event.target.closest(".follow-button")) {
+            return;
+        }
+
+        window.location.href = `/users/${targetUserId}/`;
+    });
+
     card.appendChild(image);
     card.appendChild(info);
     card.appendChild(followButton);

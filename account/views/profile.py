@@ -13,6 +13,8 @@ from account.serializers import (
 )
 from account.utils.visibility import visible_profile_q
 
+from django.shortcuts import get_object_or_404
+
 
 class ProfileViewSet(
     mixins.ListModelMixin,
@@ -71,3 +73,21 @@ class ProfileViewSet(
         )
 
         return Response(output_serializer.data, status=status.HTTP_200_OK)
+    
+    @action(
+    detail=False,
+    methods=["get"],
+    url_path=r"user/(?P<user_id>\d+)",
+    )
+    def by_user(self, request, user_id=None):
+        profile = get_object_or_404(
+            self.get_queryset(),
+            user_id=user_id,
+        )
+
+        serializer = ProfileRetrieveSerializer(
+            profile,
+            context=self.get_serializer_context(),
+        )
+
+        return Response(serializer.data)

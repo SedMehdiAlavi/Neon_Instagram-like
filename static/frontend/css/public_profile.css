@@ -1,0 +1,130 @@
+.public-profile-card,
+.posts-section {
+    margin-bottom: 24px;
+    padding: 22px;
+    background: #ffffff;
+    border: 1px solid #dbdbdb;
+    border-radius: 14px;
+}
+
+.profile-header {
+    display: flex;
+    align-items: center;
+    gap: 34px;
+}
+
+.profile-image {
+    width: 152px;
+    height: 152px;
+    border-radius: 50%;
+    object-fit: cover;
+    background: #efefef;
+    border: 1px solid #dbdbdb;
+}
+
+.profile-info h1 {
+    margin: 0;
+    font-size: 28px;
+}
+
+.profile-title-row {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 10px;
+}
+
+.profile-info p {
+    margin: 6px 0;
+    color: #262626;
+    font-size: 14px;
+    line-height: 1.5;
+}
+
+.profile-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px;
+    margin-top: 14px;
+    font-size: 14px;
+    font-weight: 700;
+}
+
+.follow-button {
+    min-width: 96px;
+    height: 34px;
+    padding: 0 14px;
+    border: 0;
+    border-radius: 8px;
+    background: #0095f6;
+    color: #ffffff;
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.follow-button.following {
+    background: #efefef;
+    color: #262626;
+}
+
+.follow-button:disabled {
+    cursor: not-allowed;
+    opacity: 0.55;
+}
+
+.posts-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 4px;
+}
+
+.post-tile {
+    position: relative;
+    aspect-ratio: 1 / 1;
+    overflow: hidden;
+    background: #efefef;
+}
+
+.post-tile img,
+.post-tile video {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.post-overlay {
+    position: absolute;
+    inset: 0;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    gap: 18px;
+    background: rgba(0, 0, 0, 0.45);
+    color: #ffffff;
+    font-weight: 700;
+}
+
+.post-tile:hover .post-overlay {
+    display: flex;
+}
+
+@media (max-width: 640px) {
+    .profile-header {
+        flex-direction: column;
+        text-align: center;
+    }
+
+    .profile-title-row {
+        justify-content: center;
+        flex-wrap: wrap;
+    }
+
+    .profile-image {
+        width: 120px;
+        height: 120px;
+    }
+
+    .posts-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
