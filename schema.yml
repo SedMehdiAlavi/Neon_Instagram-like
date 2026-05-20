@@ -265,6 +265,68 @@ paths:
               schema:
                 $ref: '#/components/schemas/ProfileRetrieve'
           description: ''
+  /account/profiles/me/:
+    get:
+      operationId: account_profiles_me_retrieve
+      tags:
+      - account
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProfileUpdate'
+          description: ''
+    put:
+      operationId: account_profiles_me_update
+      tags:
+      - account
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ProfileUpdateRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ProfileUpdateRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ProfileUpdateRequest'
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProfileUpdate'
+          description: ''
+    patch:
+      operationId: account_profiles_me_partial_update
+      tags:
+      - account
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedProfileUpdateRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedProfileUpdateRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedProfileUpdateRequest'
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProfileUpdate'
+          description: ''
   /account/request-otp/:
     post:
       operationId: account_request_otp_create
@@ -1102,6 +1164,27 @@ paths:
               schema:
                 $ref: '#/components/schemas/DirectMessage'
           description: ''
+    delete:
+      operationId: messages_conversations_messages_destroy
+      parameters:
+      - in: path
+        name: conversation_id
+        schema:
+          type: string
+          pattern: ^\d+$
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+        required: true
+      tags:
+      - messages
+      security:
+      - jwtAuth: []
+      responses:
+        '204':
+          description: No response body
   /messages/conversations/{id}/:
     get:
       operationId: messages_conversations_retrieve
@@ -1755,26 +1838,29 @@ components:
         id:
           type: integer
           readOnly: true
+        user:
+          type: integer
+          readOnly: true
         username:
           type: string
-          readOnly: true
+          pattern: ^(?!\.)(?!.*\.\.)(?!.*\.$)[a-z0-9_.]+$
         full_name:
           type: string
-          readOnly: true
           nullable: true
+          maxLength: 255
         image:
           type: string
           format: uri
-          readOnly: true
+          nullable: true
         is_private:
           type: boolean
+        is_followed_by_me:
+          type: string
           readOnly: true
       required:
-      - full_name
       - id
-      - image
-      - is_private
-      - username
+      - is_followed_by_me
+      - user
     ProfileRetrieve:
       type: object
       properties:
@@ -1784,36 +1870,60 @@ components:
         user:
           type: integer
           readOnly: true
+        phone:
+          type: string
+          readOnly: true
         username:
           type: string
-          readOnly: true
+          pattern: ^(?!\.)(?!.*\.\.)(?!.*\.$)[a-z0-9_.]+$
         full_name:
           type: string
-          readOnly: true
           nullable: true
+          maxLength: 255
         biography:
           type: string
-          readOnly: true
           nullable: true
         image:
           type: string
           format: uri
-          readOnly: true
+          nullable: true
         is_private:
           type: boolean
-          readOnly: true
         is_active:
           type: boolean
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        updated_at:
+          type: string
+          format: date-time
           readOnly: true
       required:
-      - biography
-      - full_name
+      - created_at
       - id
-      - image
-      - is_active
-      - is_private
+      - phone
+      - updated_at
       - user
-      - username
+    ProfileUpdate:
+      type: object
+      properties:
+        username:
+          type: string
+          pattern: ^(?!\.)(?!.*\.\.)(?!.*\.$)[a-z0-9_.]+$
+        full_name:
+          type: string
+          nullable: true
+          maxLength: 255
+        biography:
+          type: string
+          nullable: true
+        image:
+          type: string
+          format: uri
+          nullable: true
+        is_private:
+          type: boolean
     ProfileUpdateRequest:
       type: object
       properties:

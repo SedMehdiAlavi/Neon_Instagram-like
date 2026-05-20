@@ -200,11 +200,13 @@ function renderUser(user) {
     const username = node.querySelector(".user-username");
     const fullName = node.querySelector(".user-full-name");
     const privacy = node.querySelector(".user-privacy");
+    const followButton = node.querySelector(".follow-button");
 
     avatar.src = user.image ? AppApi.toAbsoluteUrl(user.image) : "";
     username.textContent = user.username || "unknown";
     fullName.textContent = user.full_name || "";
     privacy.textContent = user.is_private ? "Private profile" : "Public profile";
+    setupFollowButton(followButton, user);
 
     return node;
 }
@@ -236,3 +238,54 @@ function clearSearch() {
     postsResults.classList.add("hidden");
     resultsSection.classList.add("hidden");
 }
+
+function setupFollowButton(button, user) {
+    const currentUser = AppApi.getUser();
+    const targetUserId = user.user || user.id;
+
+    if (!targetUserId || (currentUser && Number(currentUser.id) === Number(targetUserId))) {
+        button.classList.add("hidden");
+        return;
+    }
+
+    updateFollowButton(button, user);
+
+    button.addEventListener("click", async () => {
+        await toggleFollow(user, button);
+    });
+}
+
+async function toggleFollow(user, button) {
+    const targetUserId = user.user || user.id;
+
+    button.disabled = true;
+
+    try {
+        if (user.is_followed_by_me) {
+            await AppApi.request(AppApi.routes.unfollow(targetUserId), {
+                method: "DELETE",
+            });
+
+            user.is_followed_by_me = false;
+        } else {
+            await AppApi.request(AppApi.routes.follows, {
+                method: "POST",
+                body: JSON.stringify({
+                    to_user: targetUserId,
+                }),
+            });
+
+            user.is_followed_by_me = true;
+        }
+
+        updateFollowButton(button, user);
+    } catch (error) {
+        alert(error.message);
+    } finally {
+        button.disabled = false;
+    }
+}
+
+function updateFollowButton(button, user) {
+    button.textContent = user.is_followed_by_me ? "Following" : "Follow";
+    button.classList.toggle("following", Boolean(user.is_followed_by_me));

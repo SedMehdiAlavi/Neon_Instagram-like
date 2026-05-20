@@ -12,6 +12,8 @@ const AppApi = (() => {
         verifyOtp: `${API_BASE_URL}/account/verify-otp/`,
         logout: `${API_BASE_URL}/account/logout/`,
         myProfile: `${API_BASE_URL}/account/profiles/me/`,
+        follows: `${API_BASE_URL}/account/follows/`,
+        unfollow: (userId) => `${API_BASE_URL}/account/follows/${userId}/`,
 
         feed: `${API_BASE_URL}/content/feed/`,
         storiesFeed: `${API_BASE_URL}/content/stories/feed/`,

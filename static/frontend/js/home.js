@@ -446,13 +446,74 @@ function renderUser(user) {
     image.alt = user.username || "user";
 
     const info = document.createElement("div");
+    info.className = "user-info";
     info.innerHTML = `
         <strong>${AppApi.escapeHtml(user.username || "unknown")}</strong>
         <span>${AppApi.escapeHtml(user.full_name || "")}</span>
     `;
 
+    const followButton = document.createElement("button");
+    followButton.type = "button";
+    followButton.className = "follow-button";
+
+    setupFollowButton(followButton, user);
+
     card.appendChild(image);
     card.appendChild(info);
+    card.appendChild(followButton);
 
     return card;
+}
+
+
+function setupFollowButton(button, user) {
+    const currentUser = AppApi.getUser();
+    const targetUserId = user.user || user.id;
+
+    if (!targetUserId || (currentUser && Number(currentUser.id) === Number(targetUserId))) {
+        button.classList.add("hidden");
+        return;
+    }
+
+    updateFollowButton(button, user);
+
+    button.addEventListener("click", async () => {
+        await toggleFollow(user, button);
+    });
+}
+
+async function toggleFollow(user, button) {
+    const targetUserId = user.user || user.id;
+
+    button.disabled = true;
+
+    try {
+        if (user.is_followed_by_me) {
+            await AppApi.request(AppApi.routes.unfollow(targetUserId), {
+                method: "DELETE",
+            });
+
+            user.is_followed_by_me = false;
+        } else {
+            await AppApi.request(AppApi.routes.follows, {
+                method: "POST",
+                body: JSON.stringify({
+                    to_user: targetUserId,
+                }),
+            });
+
+            user.is_followed_by_me = true;
+        }
+
+        updateFollowButton(button, user);
+    } catch (error) {
+        alert(error.message);
+    } finally {
+        button.disabled = false;
+    }
+}
+
+function updateFollowButton(button, user) {
+    button.textContent = user.is_followed_by_me ? "Following" : "Follow";
+    button.classList.toggle("following", Boolean(user.is_followed_by_me));
 }
