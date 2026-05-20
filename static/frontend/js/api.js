@@ -12,6 +12,7 @@ const AppApi = (() => {
         verifyOtp: `${API_BASE_URL}/account/verify-otp/`,
         logout: `${API_BASE_URL}/account/logout/`,
         myProfile: `${API_BASE_URL}/account/profiles/me/`,
+
         feed: `${API_BASE_URL}/content/feed/`,
         storiesFeed: `${API_BASE_URL}/content/stories/feed/`,
         createPost: `${API_BASE_URL}/content/posts/`,
@@ -22,6 +23,14 @@ const AppApi = (() => {
         searchPosts: `${API_BASE_URL}/content/search/posts/`,
         userPosts: (userId) => `${API_BASE_URL}/content/posts/user/${userId}/`,
         postComments: (postId) => `${API_BASE_URL}/content/posts/${postId}/comments/`,
+
+        conversations: `${API_BASE_URL}/messages/conversations/`,
+        conversationDetail: (conversationId) => (
+            `${API_BASE_URL}/messages/conversations/${conversationId}/`
+        ),
+        conversationMessages: (conversationId) => (
+            `${API_BASE_URL}/messages/conversations/${conversationId}/messages/`
+        ),
     };
 
     function getAccessToken() {

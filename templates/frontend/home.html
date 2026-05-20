@@ -1,159 +1,141 @@
+{% extends "frontend/base.html" %}
 {% load static %}
 
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Instagram Home</title>
+{% block title %}Instagram Home{% endblock %}
 
-    <link rel="stylesheet" href="{% static 'frontend/css/home.css' %}">
-</head>
-<body>
-    <div class="app-shell">
-        <aside class="sidebar">
-            <a href="/home/" class="brand">Instagram</a>
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'frontend/css/home.css' %}">
+{% endblock %}
 
-            <nav class="nav-menu">
-                <a href="/home/" class="nav-link active">Home</a>
-                <a href="/explore/" class="nav-link">Explore</a>
-                <a href="/profile/" class="nav-link">Profile</a>
+{% block sidebar_actions %}
+<button type="button" class="nav-link" id="open-create-post-btn">
+    Create Post
+</button>
 
-                <button type="button" class="nav-link" id="open-create-post-btn">
-                    Create Post
-                </button>
+<button type="button" class="nav-link" id="open-create-story-btn">
+    Create Story
+</button>
+{% endblock %}
 
-                <button type="button" class="nav-link" id="open-create-story-btn">
-                    Create Story
-                </button>
-
-                <button type="button" class="nav-link" id="logout-btn">
-                    Logout
-                </button>
-            </nav>
-        </aside>
-
-        <main class="main-content">
-            <header class="topbar">
-                <div>
-                    <h1>Home</h1>
-                    <p>Posts from you, followed users, and public profiles.</p>
-                </div>
-
-                <form id="search-form" class="search-form">
-                    <input
-                        type="search"
-                        id="search-input"
-                        placeholder="Search users..."
-                        autocomplete="off"
-                    >
-                    <button type="submit">Search</button>
-                </form>
-            </header>
-
-            <section id="search-results" class="search-results hidden">
-                <div class="section-header">
-                    <h2>Search Results</h2>
-                    <button type="button" id="close-search-btn">Close</button>
-                </div>
-                <div id="search-results-list" class="user-list"></div>
-            </section>
-
-            <section class="stories-section">
-                <div class="section-header">
-                    <h2>Stories</h2>
-                    <button type="button" id="refresh-stories-btn">Refresh</button>
-                </div>
-
-                <div id="stories-list" class="stories-list">
-                    <p class="empty-text">Loading stories...</p>
-                </div>
-            </section>
-
-            <section class="create-panel hidden" id="create-post-panel">
-                <div class="section-header">
-                    <h2>Create Post</h2>
-                    <button type="button" id="close-create-post-btn">Close</button>
-                </div>
-
-                <form id="create-post-form" class="create-form">
-                    <input type="file" id="post-media" name="media" accept="image/*,video/*" required>
-                    <textarea id="post-caption" name="caption" placeholder="Write a caption... #django"></textarea>
-                    <button type="submit">Publish Post</button>
-                </form>
-            </section>
-
-            <section class="create-panel hidden" id="create-story-panel">
-                <div class="section-header">
-                    <h2>Create Story</h2>
-                    <button type="button" id="close-create-story-btn">Close</button>
-                </div>
-
-                <form id="create-story-form" class="create-form">
-                    <input type="file" id="story-media" name="media" accept="image/*,video/*" required>
-                    <textarea id="story-text" name="text" placeholder="Optional story text..."></textarea>
-                    <button type="submit">Publish Story</button>
-                </form>
-            </section>
-
-            <section class="feed-section">
-                <div class="section-header">
-                    <h2>Feed</h2>
-
-                    <select id="feed-ordering">
-                        <option value="popular">Popular</option>
-                        <option value="latest">Latest</option>
-                        <option value="discussed">Discussed</option>
-                        <option value="oldest">Oldest</option>
-                    </select>
-                </div>
-
-                <div id="feed-list" class="feed-list">
-                    <p class="empty-text">Loading feed...</p>
-                </div>
-
-                <button type="button" id="load-more-btn" class="load-more hidden">
-                    Load more
-                </button>
-            </section>
-        </main>
+{% block content %}
+<header class="topbar">
+    <div>
+        <h1>Home</h1>
+        <p>Posts from you, followed users, and public profiles.</p>
     </div>
 
-    <template id="post-template">
-        <article class="post-card">
-            <header class="post-header">
-                <div>
-                    <strong class="post-username"></strong>
-                    <p class="post-date"></p>
-                </div>
-            </header>
+    <form id="search-form" class="search-form">
+        <input
+            type="search"
+            id="search-input"
+            placeholder="Search users..."
+            autocomplete="off"
+        >
+        <button type="submit">Search</button>
+    </form>
+</header>
 
-            <div class="post-media-wrap"></div>
+<section id="search-results" class="search-results hidden">
+    <div class="section-header">
+        <h2>Search Results</h2>
+        <button type="button" id="close-search-btn">Close</button>
+    </div>
+    <div id="search-results-list" class="user-list"></div>
+</section>
 
-            <div class="post-body">
-                <div class="post-actions">
-                    <button type="button" class="like-btn"></button>
-                    <button type="button" class="save-btn"></button>
-                    <button type="button" class="comment-toggle-btn">Comments</button>
-                </div>
+<section class="stories-section">
+    <div class="section-header">
+        <h2>Stories</h2>
+        <button type="button" id="refresh-stories-btn">Refresh</button>
+    </div>
 
-                <p class="post-counts"></p>
-                <p class="post-caption"></p>
-                <p class="post-hashtags"></p>
+    <div id="stories-list" class="stories-list">
+        <p class="empty-text">Loading stories...</p>
+    </div>
+</section>
 
-                <div class="comments-box hidden">
-                    <div class="comments-list"></div>
+<section class="create-panel hidden" id="create-post-panel">
+    <div class="section-header">
+        <h2>Create Post</h2>
+        <button type="button" id="close-create-post-btn">Close</button>
+    </div>
 
-                    <form class="comment-form">
-                        <input type="text" class="comment-input" placeholder="Add a comment...">
-                        <button type="submit">Send</button>
-                    </form>
-                </div>
+    <form id="create-post-form" class="create-form">
+        <input type="file" id="post-media" name="media" accept="image/*,video/*" required>
+        <textarea id="post-caption" name="caption" placeholder="Write a caption... #django"></textarea>
+        <button type="submit">Publish Post</button>
+    </form>
+</section>
+
+<section class="create-panel hidden" id="create-story-panel">
+    <div class="section-header">
+        <h2>Create Story</h2>
+        <button type="button" id="close-create-story-btn">Close</button>
+    </div>
+
+    <form id="create-story-form" class="create-form">
+        <input type="file" id="story-media" name="media" accept="image/*,video/*" required>
+        <textarea id="story-text" name="text" placeholder="Optional story text..."></textarea>
+        <button type="submit">Publish Story</button>
+    </form>
+</section>
+
+<section class="feed-section">
+    <div class="section-header">
+        <h2>Feed</h2>
+
+        <select id="feed-ordering">
+            <option value="popular">Popular</option>
+            <option value="latest">Latest</option>
+            <option value="discussed">Discussed</option>
+            <option value="oldest">Oldest</option>
+        </select>
+    </div>
+
+    <div id="feed-list" class="feed-list">
+        <p class="empty-text">Loading feed...</p>
+    </div>
+
+    <button type="button" id="load-more-btn" class="load-more hidden">
+        Load more
+    </button>
+</section>
+
+<template id="post-template">
+    <article class="post-card">
+        <header class="post-header">
+            <div>
+                <strong class="post-username"></strong>
+                <p class="post-date"></p>
             </div>
-        </article>
-    </template>
+        </header>
 
-    <script src="{% static 'frontend/js/api.js' %}"></script>
-    <script src="{% static 'frontend/js/home.js' %}"></script>
-</body>
-</html>
+        <div class="post-media-wrap"></div>
+
+        <div class="post-body">
+            <div class="post-actions">
+                <button type="button" class="like-btn"></button>
+                <button type="button" class="save-btn"></button>
+                <button type="button" class="comment-toggle-btn">Comments</button>
+            </div>
+
+            <p class="post-counts"></p>
+            <p class="post-caption"></p>
+            <p class="post-hashtags"></p>
+
+            <div class="comments-box hidden">
+                <div class="comments-list"></div>
+
+                <form class="comment-form">
+                    <input type="text" class="comment-input" placeholder="Add a comment...">
+                    <button type="submit">Send</button>
+                </form>
+            </div>
+        </div>
+    </article>
+</template>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'frontend/js/home.js' %}"></script>
+{% endblock %}

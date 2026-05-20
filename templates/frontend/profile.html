@@ -1,110 +1,90 @@
+{% extends "frontend/base.html" %}
 {% load static %}
 
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Instagram Profile</title>
+{% block title %}Instagram Profile{% endblock %}
 
-    <link rel="stylesheet" href="{% static 'frontend/css/profile.css' %}">
-</head>
-<body>
-    <div class="app-shell">
-        <aside class="sidebar">
-            <a href="/home/" class="brand">Instagram</a>
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'frontend/css/profile.css' %}">
+{% endblock %}
 
-            <nav class="nav-menu">
-                <a href="/home/" class="nav-link">Home</a>
-                <a href="/explore/" class="nav-link">Explore</a>
-                <a href="/profile/" class="nav-link active">Profile</a>
+{% block content %}
+<section class="profile-card">
+    <div class="profile-header">
+        <img id="profile-image" class="profile-image" alt="Profile image">
 
-                <button type="button" class="nav-link" id="logout-btn">
-                    Logout
-                </button>
-            </nav>
-        </aside>
+        <div class="profile-info">
+            <h1 id="profile-username">Loading...</h1>
+            <p id="profile-full-name"></p>
+            <p id="profile-phone"></p>
+            <p id="profile-biography"></p>
 
-        <main class="main-content">
-            <section class="profile-card">
-                <div class="profile-header">
-                    <img id="profile-image" class="profile-image" alt="Profile image">
+            <div class="profile-meta">
+                <span id="profile-privacy"></span>
+                <span id="profile-posts-count">0 posts</span>
+            </div>
+        </div>
+    </div>
+</section>
 
-                    <div class="profile-info">
-                        <h1 id="profile-username">Loading...</h1>
-                        <p id="profile-full-name"></p>
-                        <p id="profile-phone"></p>
-                        <p id="profile-biography"></p>
-
-                        <div class="profile-meta">
-                            <span id="profile-privacy"></span>
-                            <span id="profile-posts-count">0 posts</span>
-                        </div>
-                    </div>
-                </div>
-            </section>
-
-            <section class="edit-card">
-                <div class="section-header">
-                    <h2>Edit Profile</h2>
-                </div>
-
-                <form id="profile-form" class="profile-form">
-                    <label>
-                        Username
-                        <input type="text" id="username" name="username">
-                    </label>
-
-                    <label>
-                        Full name
-                        <input type="text" id="full-name" name="full_name">
-                    </label>
-
-                    <label>
-                        Biography
-                        <textarea id="biography" name="biography"></textarea>
-                    </label>
-
-                    <label>
-                        Image
-                        <input type="file" id="image" name="image" accept="image/*">
-                    </label>
-
-                    <label class="checkbox-label">
-                        <input type="checkbox" id="is-private" name="is_private">
-                        Private profile
-                    </label>
-
-                    <button type="submit">Save Changes</button>
-                </form>
-
-                <p id="profile-message" class="profile-message"></p>
-            </section>
-
-            <section class="posts-section">
-                <div class="section-header">
-                    <h2>My Posts</h2>
-                    <button type="button" id="refresh-posts-btn">Refresh</button>
-                </div>
-
-                <div id="posts-grid" class="posts-grid">
-                    <p class="empty-text">Loading posts...</p>
-                </div>
-            </section>
-        </main>
+<section class="edit-card">
+    <div class="section-header">
+        <h2>Edit Profile</h2>
     </div>
 
-    <template id="profile-post-template">
-        <article class="post-tile">
-            <div class="post-media-wrap"></div>
-            <div class="post-overlay">
-                <span class="post-likes"></span>
-                <span class="post-comments"></span>
-            </div>
-        </article>
-    </template>
+    <form id="profile-form" class="profile-form">
+        <label>
+            Username
+            <input type="text" id="username" name="username">
+        </label>
 
-    <script src="{% static 'frontend/js/api.js' %}"></script>
-    <script src="{% static 'frontend/js/profile.js' %}"></script>
-</body>
-</html>
+        <label>
+            Full name
+            <input type="text" id="full-name" name="full_name">
+        </label>
+
+        <label>
+            Biography
+            <textarea id="biography" name="biography"></textarea>
+        </label>
+
+        <label>
+            Image
+            <input type="file" id="image" name="image" accept="image/*">
+        </label>
+
+        <label class="checkbox-label">
+            <input type="checkbox" id="is-private" name="is_private">
+            Private profile
+        </label>
+
+        <button type="submit">Save Changes</button>
+    </form>
+
+    <p id="profile-message" class="profile-message"></p>
+</section>
+
+<section class="posts-section">
+    <div class="section-header">
+        <h2>My Posts</h2>
+        <button type="button" id="refresh-posts-btn">Refresh</button>
+    </div>
+
+    <div id="posts-grid" class="posts-grid">
+        <p class="empty-text">Loading posts...</p>
+    </div>
+</section>
+
+<template id="profile-post-template">
+    <article class="post-tile">
+        <div class="post-media-wrap"></div>
+        <div class="post-overlay">
+            <span class="post-likes"></span>
+            <span class="post-comments"></span>
+        </div>
+    </article>
+</template>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'frontend/js/profile.js' %}"></script>
+{% endblock %}

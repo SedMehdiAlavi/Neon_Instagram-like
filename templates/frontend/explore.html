@@ -1,114 +1,95 @@
+{% extends "frontend/base.html" %}
 {% load static %}
 
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Instagram Explore</title>
+{% block title %}Instagram Explore{% endblock %}
 
-    <link rel="stylesheet" href="{% static 'frontend/css/explore.css' %}">
-</head>
-<body>
-    <div class="app-shell">
-        <aside class="sidebar">
-            <a href="/home/" class="brand">Instagram</a>
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'frontend/css/explore.css' %}">
+{% endblock %}
 
-            <nav class="nav-menu">
-                <a href="/home/" class="nav-link">Home</a>
-                <a href="/explore/" class="nav-link active">Explore</a>
-                <a href="/profile/" class="nav-link">Profile</a>
-                <button type="button" class="nav-link" id="logout-btn">
-                    Logout
-                </button>
-            </nav>
-        </aside>
+{% block content %}
+<header class="page-header">
+    <div>
+        <h1>Explore</h1>
+        <p>Search users by username or posts by hashtag.</p>
+    </div>
+</header>
 
-        <main class="main-content">
-            <header class="page-header">
-                <div>
-                    <h1>Explore</h1>
-                    <p>Search users by username or posts by hashtag.</p>
-                </div>
-            </header>
+<section class="search-card">
+    <form id="explore-search-form" class="search-form">
+        <select id="search-type">
+            <option value="posts">Hashtags</option>
+            <option value="users">Users</option>
+        </select>
 
-            <section class="search-card">
-                <form id="explore-search-form" class="search-form">
-                    <select id="search-type">
-                        <option value="posts">Hashtags</option>
-                        <option value="users">Users</option>
-                    </select>
+        <input
+            type="search"
+            id="search-query"
+            placeholder="Search hashtag, e.g. django"
+            autocomplete="off"
+        >
 
-                    <input
-                        type="search"
-                        id="search-query"
-                        placeholder="Search hashtag, e.g. django"
-                        autocomplete="off"
-                    >
+        <button type="submit">Search</button>
+        <button type="button" id="clear-search-btn" class="secondary-button">
+            Clear
+        </button>
+    </form>
+</section>
 
-                    <button type="submit">Search</button>
-                    <button type="button" id="clear-search-btn" class="secondary-button">
-                        Clear
-                    </button>
-                </form>
-            </section>
-
-            <section id="results-section" class="results-section hidden">
-                <div class="section-header">
-                    <h2 id="results-title">Results</h2>
-                </div>
-
-                <div id="users-results" class="users-results hidden"></div>
-                <div id="posts-results" class="posts-grid hidden"></div>
-            </section>
-
-            <section class="popular-section">
-                <div class="section-header">
-                    <h2>Popular Posts</h2>
-                    <button type="button" id="refresh-popular-btn">Refresh</button>
-                </div>
-
-                <div id="popular-posts" class="posts-grid">
-                    <p class="empty-text">Loading popular posts...</p>
-                </div>
-
-                <button type="button" id="load-more-popular-btn" class="load-more hidden">
-                    Load more
-                </button>
-            </section>
-        </main>
+<section id="results-section" class="results-section hidden">
+    <div class="section-header">
+        <h2 id="results-title">Results</h2>
     </div>
 
-    <template id="post-tile-template">
-        <article class="post-tile">
-            <div class="post-media-wrap"></div>
+    <div id="users-results" class="users-results hidden"></div>
+    <div id="posts-results" class="posts-grid hidden"></div>
+</section>
 
-            <div class="post-info">
-                <strong class="post-username"></strong>
-                <p class="post-caption"></p>
-                <p class="post-hashtags"></p>
+<section class="popular-section">
+    <div class="section-header">
+        <h2>Popular Posts</h2>
+        <button type="button" id="refresh-popular-btn">Refresh</button>
+    </div>
 
-                <div class="post-stats">
-                    <span class="post-likes"></span>
-                    <span class="post-comments"></span>
-                </div>
+    <div id="popular-posts" class="posts-grid">
+        <p class="empty-text">Loading popular posts...</p>
+    </div>
+
+    <button type="button" id="load-more-popular-btn" class="load-more hidden">
+        Load more
+    </button>
+</section>
+
+<template id="post-tile-template">
+    <article class="post-tile">
+        <div class="post-media-wrap"></div>
+
+        <div class="post-info">
+            <strong class="post-username"></strong>
+            <p class="post-caption"></p>
+            <p class="post-hashtags"></p>
+
+            <div class="post-stats">
+                <span class="post-likes"></span>
+                <span class="post-comments"></span>
             </div>
-        </article>
-    </template>
+        </div>
+    </article>
+</template>
 
-    <template id="user-card-template">
-        <article class="user-card">
-            <img class="user-avatar" alt="User avatar">
+<template id="user-card-template">
+    <article class="user-card">
+        <img class="user-avatar" alt="User avatar">
 
-            <div class="user-info">
-                <strong class="user-username"></strong>
-                <span class="user-full-name"></span>
-                <span class="user-privacy"></span>
-            </div>
-        </article>
-    </template>
+        <div class="user-info">
+            <strong class="user-username"></strong>
+            <span class="user-full-name"></span>
+            <span class="user-privacy"></span>
+        </div>
+    </article>
+</template>
+{% endblock %}
 
-    <script src="{% static 'frontend/js/api.js' %}"></script>
-    <script src="{% static 'frontend/js/explore.js' %}"></script>
-</body>
-</html>
+{% block extra_js %}
+<script src="{% static 'frontend/js/explore.js' %}"></script>
+{% endblock %}
