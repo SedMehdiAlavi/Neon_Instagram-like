@@ -1,0 +1,27 @@
+<aside class="sidebar">
+    <a href="/home/" class="brand">Instagram</a>
+
+    <nav class="nav-menu">
+        <a href="/home/" class="nav-link {% if page_name == 'home' %}active{% endif %}">
+            Home
+        </a>
+
+        <a href="/explore/" class="nav-link {% if page_name == 'explore' %}active{% endif %}">
+            Explore
+        </a>
+
+        <a href="/direct/" class="nav-link {% if page_name == 'messages' %}active{% endif %}">
+            Messages
+        </a>
+
+        <a href="/profile/" class="nav-link {% if page_name == 'profile' %}active{% endif %}">
+            Profile
+        </a>
+
+        {% block sidebar_actions %}{% endblock %}
+
+        <button type="button" class="nav-link" id="logout-btn">
+            Logout
+        </button>
+    </nav>
+</aside>
