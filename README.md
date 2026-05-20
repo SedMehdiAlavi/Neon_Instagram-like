@@ -1,92 +1,103 @@
-# Instagram-like REST API
+# Instagram Clone API & Frontend
 
-A Django REST Framework backend for an Instagram-like social media application.
+A Django REST Framework Instagram-like project with OTP authentication, JWT auth, profiles, posts, hashtags, likes, comments, saved posts, follows, stories, direct messages, search, feed/explore, Swagger documentation, Docker, PostgreSQL, Redis, and Celery.
 
-The project supports OTP authentication, JWT login, profiles, posts, likes, comments, saved posts, follows, personalized feed, stories, search, direct messages, API documentation, PostgreSQL, Redis, Celery, and Docker.
+The project includes a simple Django-rendered frontend for testing and demonstrating the main flows.
 
 ---
 
-## Features
+## Main Features
 
 ### Authentication
-- OTP-based login with phone number
+- OTP login with phone number
 - JWT access and refresh tokens
-- Refresh token blacklist logout
-- OTP rate limiting
-- Redis cache for OTP storage
-- Celery-based asynchronous OTP sending
-- Debug mode OTP printing
+- Refresh token blacklist on logout
+- Debug OTP provider for development
+- Kavenegar SMS provider for production
+- Async OTP sending with Celery
 
 ### Profiles
-- Auto-created profile after user creation
-- Username validation
-- Public/private profiles
-- Active/inactive profile visibility
-- Profile list, retrieve, and update APIs
+- Auto-created profile for each user
+- Username, full name, biography, image
+- Public/private profile support
+- Active/inactive profile filtering
+- Profile update
+- Public profile page
+- Followers and following counts
+- Follow/unfollow users from search and public profile
 
 ### Posts
 - Create image/video posts
-- Captions
-- Automatic hashtag extraction from captions
-- Post list, retrieve, update, and soft delete
-- List posts by a specific user
+- Caption support
+- Automatic hashtag extraction from caption
+- Post list, retrieve, update, soft delete
+- User posts endpoint
 - Like/unlike posts
 - Save/unsave posts
-- List saved posts
-- Comments and nested replies
+- Saved posts list
+- Comment and nested replies
+- Soft delete comments
+- Like and comment counts
 
-### Follows
-- Follow users
-- Unfollow users
-- List my following users
-- List my followers
-- List any user's followers
-- List any user's following users
-
-### Feed
-- Personalized feed
-- Includes posts from followed users
-- Includes current user's own posts
-- Cursor pagination
-- Custom ordering: latest, oldest, popular, discussed
+### Feed and Explore
+- Feed includes:
+  - Current user's posts
+  - Followed users' posts
+  - Public users' posts
+- Default feed ordering by most liked posts
+- Other ordering options:
+  - latest
+  - oldest
+  - popular
+  - discussed
+- Cursor pagination for feed
+- Explore page with search tabs:
+  - Users
+  - Posts by hashtag
 
 ### Stories
 - Create story with image/video
 - Optional story text
-- Soft delete story
 - Story feed from followed users
-- Stories are visible for 24 hours after creation
+- Stories are visible for 24 hours
+- Soft delete stories
 
 ### Direct Messages
 - Two-person conversations
-- Create or retrieve existing conversation
-- Inbox with latest conversations
-- Send text messages
-- List messages in chronological order
-- Cursor pagination for messages
+- Inbox / latest chats
+- Text messages
+- Messages listed in chronological order
+- Soft delete conversations
+- Soft delete direct messages
+- Simple frontend messages page
 
-### Search
-- Search users by username
-- Search posts by hashtag
+### API Documentation
+- Swagger UI with drf-spectacular
+- ReDoc
+- API schema validation
 
-### Documentation
-- OpenAPI schema with drf-spectacular
-- Swagger UI
-- Redoc
-- Sidecar assets for local Swagger/Redoc static files
+### Admin Panel
+- Admin configuration for main models
+- Search, filters, autocomplete fields
+- Soft delete / restore admin actions for supported models
 
-### Infrastructure
-- Dockerized app
-- PostgreSQL database
-- Redis cache and broker
-- Celery worker
-- Django admin panel
+### Frontend Pages
+The frontend is implemented using Django templates, static CSS, and vanilla JavaScript.
+
+Available pages:
+
+- `/` - Login page
+- `/home/` - Home feed
+- `/explore/` - Explore and search
+- `/profile/` - Current user's profile
+- `/users/<user_id>/` - Public profile page
+- `/direct/` - Direct messages
 
 ---
 
 ## Tech Stack
 
-- Python 3.13
+- Python
 - Django
 - Django REST Framework
 - Simple JWT
@@ -94,8 +105,9 @@ The project supports OTP authentication, JWT login, profiles, posts, likes, comm
 - PostgreSQL
 - Redis
 - Celery
-- Docker
-- Docker Compose
+- Docker / Docker Compose
+- Vanilla JavaScript
+- HTML / CSS
 
 ---
 
@@ -107,49 +119,89 @@ The project supports OTP authentication, JWT login, profiles, posts, likes, comm
 │   ├── models/
 │   ├── serializers/
 │   ├── views/
+│   ├── utils/
 │   ├── admin.py
 │   ├── schema.py
-│   ├── signals.py
 │   └── urls.py
+│
 ├── content/
 │   ├── models/
 │   ├── serializers/
 │   ├── views/
+│   ├── utils/
 │   ├── admin.py
 │   ├── pagination.py
+│   ├── permissions.py
 │   ├── schema.py
 │   └── urls.py
-├── core/
-│   └── models.py
+│
 ├── message/
 │   ├── models/
 │   ├── serializers/
 │   ├── views/
 │   ├── admin.py
 │   ├── pagination.py
+│   ├── permissions.py
 │   ├── schema.py
 │   └── urls.py
+│
+├── core/
+│   └── views.py
+│
 ├── instagram/
 │   ├── settings.py
-│   ├── celery.py
 │   ├── urls.py
+│   ├── celery.py
 │   └── wsgi.py
-├── utils/
-│   ├── otp.py
-│   └── sms.py
+│
+├── templates/
+│   └── frontend/
+│       ├── base.html
+│       ├── includes/
+│       │   └── sidebar.html
+│       ├── login.html
+│       ├── home.html
+│       ├── explore.html
+│       ├── profile.html
+│       ├── public_profile.html
+│       └── messages.html
+│
+├── static/
+│   └── frontend/
+│       ├── css/
+│       │   ├── base.css
+│       │   ├── login.css
+│       │   ├── home.css
+│       │   ├── explore.css
+│       │   ├── profile.css
+│       │   ├── public_profile.css
+│       │   └── messages.css
+│       ├── js/
+│       │   ├── api.js
+│       │   ├── base.js
+│       │   ├── login.js
+│       │   ├── home.js
+│       │   ├── explore.js
+│       │   ├── profile.js
+│       │   ├── public_profile.js
+│       │   └── messages.js
+│       └── assets/
+│           └── images/
+│
+├── media/
 ├── Dockerfile
 ├── docker-compose.yml
 ├── entrypoint.sh
 ├── requirements.txt
-├── .env
-└── manage.py
+├── manage.py
+└── .env
 ```
 
 ---
 
 ## Environment Variables
 
-Create a `.env` file in the project root, next to `manage.py`.
+Create a `.env` file in the project root.
 
 ```env
 SECRET_KEY=django-insecure-change-me
@@ -179,7 +231,7 @@ KAVENEGAR_TIMEOUT=20
 KAVENEGAR_SENDER=
 ```
 
-For local development without Docker, use local Redis/PostgreSQL hosts:
+For local development without Docker, change:
 
 ```env
 POSTGRES_HOST=127.0.0.1
@@ -190,103 +242,101 @@ CELERY_RESULT_BACKEND=redis://127.0.0.1:6379/2
 
 ---
 
-## Run with Docker
+## Running with Docker
 
-### 1. Build and start containers
+Build and start the project:
 
 ```bash
 docker compose up --build
 ```
 
-This starts:
+Run migrations manually if needed:
 
-- Django web app
-- PostgreSQL
-- Redis
-- Celery worker
+```bash
+docker compose exec web python manage.py migrate
+```
 
-### 2. Create a superuser
+Create superuser:
 
 ```bash
 docker compose exec web python manage.py createsuperuser
 ```
 
-### 3. Open the project
+Open the app:
 
 ```text
-Admin:   http://127.0.0.1:8000/admin/
-Swagger: http://127.0.0.1:8000/api/docs/
-Redoc:   http://127.0.0.1:8000/api/redoc/
-Schema:  http://127.0.0.1:8000/api/schema/
+http://127.0.0.1:8000/
 ```
 
----
+Open admin:
 
-## Useful Docker Commands
+```text
+http://127.0.0.1:8000/admin/
+```
+
+Open Swagger docs:
+
+```text
+http://127.0.0.1:8000/api/docs/
+```
+
+Open ReDoc:
+
+```text
+http://127.0.0.1:8000/api/redoc/
+```
+
+Stop containers:
 
 ```bash
-docker compose ps
-docker compose logs web
-docker compose logs celery
-docker compose logs db
-docker compose logs redis
-docker compose exec web python manage.py migrate
-docker compose exec web python manage.py shell
-docker compose exec web python manage.py spectacular --file schema.yml --validate
 docker compose down
+```
+
+Stop and remove volumes:
+
+```bash
 docker compose down -v
 ```
 
-`docker compose down -v` removes PostgreSQL and Redis volumes.
+Warning: `docker compose down -v` deletes PostgreSQL and Redis volumes.
 
 ---
 
-## Run Locally Without Docker
+## Running Locally Without Docker
 
-### 1. Create virtual environment
+Install dependencies:
 
 ```bash
 python -m venv .venv
 source .venv/bin/activate
-```
-
-On Windows:
-
-```bash
-.venv\Scripts\activate
-```
-
-### 2. Install dependencies
-
-```bash
 pip install -r requirements.txt
 ```
 
-### 3. Start PostgreSQL and Redis
+Run Redis locally:
 
-Make sure PostgreSQL and Redis are running locally.
+```bash
+redis-server
+```
 
-### 4. Apply migrations
+Run migrations:
 
 ```bash
 python manage.py migrate
 ```
 
-### 5. Create superuser
+Create superuser:
 
 ```bash
 python manage.py createsuperuser
 ```
 
-### 6. Run Django server
+Start Django:
 
 ```bash
 python manage.py runserver
 ```
 
-### 7. Run Celery worker
-
-Open another terminal:
+Start Celery worker in another terminal:
 
 ```bash
 celery -A instagram worker -l info
@@ -294,7 +344,65 @@ celery -A instagram worker -l info
 
 ---
 
-## Main API Endpoints
+## Useful Commands
+
+Check project:
+
+```bash
+python manage.py check
+```
+
+Create migrations:
+
+```bash
+python manage.py makemigrations
+```
+
+Apply migrations:
+
+```bash
+python manage.py migrate
+```
+
+Validate OpenAPI schema:
+
+```bash
+python manage.py spectacular --file schema.yml --validate
+```
+
+Run Django shell:
+
+```bash
+python manage.py shell
+```
+
+---
+
+## Main Frontend Routes
+
+```text
+GET /
+Login page
+
+GET /home/
+Home feed page
+
+GET /explore/
+Explore and search page
+
+GET /profile/
+Current user's profile page
+
+GET /users/<user_id>/
+Public profile page
+
+GET /direct/
+Direct messages page
+```
+
+---
+
+## Main API Routes
 
 ### Auth
 
@@ -308,9 +416,11 @@ POST /account/logout/
 
 ```http
 GET    /account/profiles/
-GET    /account/profiles/{id}/
-PUT    /account/profiles/{id}/
-PATCH  /account/profiles/{id}/
+GET    /account/profiles/me/
+PATCH  /account/profiles/me/
+GET    /account/profiles/user/<user_id>/
+GET    /account/profiles/<id>/
+PATCH  /account/profiles/<id>/
 ```
 
 ### Follows
@@ -318,11 +428,11 @@ PATCH  /account/profiles/{id}/
 ```http
 GET    /account/follows/
 POST   /account/follows/
-DELETE /account/follows/{to_user_id}/
+DELETE /account/follows/<to_user_id>/
 
 GET /account/follows/followers/
-GET /account/follows/users/{user_id}/followers/
-GET /account/follows/users/{user_id}/following/
+GET /account/follows/users/<user_id>/followers/
+GET /account/follows/users/<user_id>/following/
 ```
 
 ### Posts
@@ -330,19 +440,27 @@ GET /account/follows/users/{user_id}/following/
 ```http
 GET    /content/posts/
 POST   /content/posts/
-GET    /content/posts/{id}/
-PUT    /content/posts/{id}/
-PATCH  /content/posts/{id}/
-DELETE /content/posts/{id}/
+GET    /content/posts/<id>/
+PATCH  /content/posts/<id>/
+DELETE /content/posts/<id>/
 
-GET /content/posts/user/{user_id}/
+GET /content/posts/user/<user_id>/
+```
+
+### Feed
+
+```http
+GET /content/feed/?ordering=popular
+GET /content/feed/?ordering=latest
+GET /content/feed/?ordering=oldest
+GET /content/feed/?ordering=discussed
 ```
 
 ### Likes
 
 ```http
 POST   /content/likes/
-DELETE /content/likes/{post_id}/
+DELETE /content/likes/<post_id>/
 ```
 
 ### Saved Posts
@@ -350,36 +468,17 @@ DELETE /content/likes/{post_id}/
 ```http
 GET    /content/saved-posts/
 POST   /content/saved-posts/
-GET    /content/saved-posts/{post_id}/
-DELETE /content/saved-posts/{post_id}/
+GET    /content/saved-posts/<post_id>/
+DELETE /content/saved-posts/<post_id>/
 ```
 
 ### Comments
 
 ```http
-GET  /content/posts/{post_id}/comments/
-POST /content/posts/{post_id}/comments/
-
-GET    /content/comments/{id}/
-DELETE /content/comments/{id}/
-```
-
-### Feed
-
-```http
-GET /content/feed/
-GET /content/feed/?ordering=latest
-GET /content/feed/?ordering=oldest
-GET /content/feed/?ordering=popular
-GET /content/feed/?ordering=discussed
-```
-
-### Search
-
-```http
-GET /content/search/users/?q=username
-GET /content/search/posts/?q=django
-GET /content/search/posts/?q=%23django
+GET    /content/posts/<post_id>/comments/
+POST   /content/posts/<post_id>/comments/
+GET    /content/comments/<id>/
+DELETE /content/comments/<id>/
 ```
 
 ### Stories
@@ -387,10 +486,16 @@ GET /content/search/posts/?q=%23django
 ```http
 GET    /content/stories/
 POST   /content/stories/
-GET    /content/stories/{id}/
-DELETE /content/stories/{id}/
+GET    /content/stories/<id>/
+DELETE /content/stories/<id>/
+GET    /content/stories/feed/
+```
 
-GET /content/stories/feed/
+### Search
+
+```http
+GET /content/search/users/?q=<username>
+GET /content/search/posts/?q=<hashtag>
 ```
 
 ### Direct Messages
@@ -398,50 +503,39 @@ GET /content/stories/feed/
 ```http
 GET    /messages/conversations/
 POST   /messages/conversations/
-GET    /messages/conversations/{id}/
-DELETE /messages/conversations/{id}/
+GET    /messages/conversations/<id>/
+DELETE /messages/conversations/<id>/
 
-GET  /messages/conversations/{conversation_id}/messages/
-POST /messages/conversations/{conversation_id}/messages/
-GET  /messages/conversations/{conversation_id}/messages/{id}/
+GET    /messages/conversations/<conversation_id>/messages/
+POST   /messages/conversations/<conversation_id>/messages/
+GET    /messages/conversations/<conversation_id>/messages/<id>/
+DELETE /messages/conversations/<conversation_id>/messages/<id>/
 ```
 
 ---
 
 ## Authentication Flow
 
-### 1. Request OTP
+1. User enters phone number.
+2. Frontend calls:
 
 ```http
 POST /account/request-otp/
-Content-Type: application/json
-
-{
-  "phone": "9123456789"
-}
 ```
 
-In `DEBUG=True`, the OTP is printed in the terminal.  
-In `DEBUG=False`, the OTP is sent asynchronously using the configured SMS provider.
-
-### 2. Verify OTP
+3. User enters OTP code.
+4. Frontend calls:
 
 ```http
 POST /account/verify-otp/
-Content-Type: application/json
-
-{
-  "phone": "9123456789",
-  "otp": "123456"
-}
 ```
 
-Successful response:
+5. Backend returns:
 
 ```json
 {
-  "access": "ACCESS_TOKEN",
-  "refresh": "REFRESH_TOKEN",
+  "access": "jwt-access-token",
+  "refresh": "jwt-refresh-token",
   "user": {
     "id": 1,
     "phone": "9123456789"
@@ -449,199 +543,238 @@ Successful response:
 }
 ```
 
-### 3. Use JWT token
+6. Frontend stores tokens in `localStorage`.
+7. Authenticated API calls use:
 
 ```http
-Authorization: Bearer ACCESS_TOKEN
+Authorization: Bearer <access-token>
 ```
 
-### 4. Logout
+8. Logout sends refresh token to:
 
 ```http
 POST /account/logout/
-Authorization: Bearer ACCESS_TOKEN
-Content-Type: application/json
+```
 
-{
-  "refresh": "REFRESH_TOKEN"
-}
+Then frontend clears `localStorage`.
+
+---
+
+## Frontend Notes
+
+The frontend is intentionally simple and uses:
+
+- Django templates
+- Vanilla JavaScript
+- Static CSS
+- JWT tokens stored in `localStorage`
+
+Shared JavaScript files:
+
+```text
+api.js
+Shared API client, token helpers, URLs, logout helper.
+
+base.js
+Shared logout button handler.
+
+login.js
+OTP request and verify.
+
+home.js
+Feed, stories, create post, create story, like, save, comments.
+
+explore.js
+Search page with Users and Posts tabs.
+
+profile.js
+Current user's profile edit page.
+
+public_profile.js
+Public profile page, posts, follow/unfollow.
+
+messages.js
+Inbox, conversations, and direct messages.
 ```
 
 ---
 
-## Media Uploads
+## Soft Delete Status
 
-Posts and stories support image/video uploads using `multipart/form-data`.
+Soft delete is implemented for:
 
-Example post creation:
+- Post
+- Story
+- Comment
+- Conversation
+- DirectMessage
 
-```http
-POST /content/posts/
-Authorization: Bearer ACCESS_TOKEN
-Content-Type: multipart/form-data
+Hard delete is used for:
 
-media=file
-caption=This is my first post with #django and #api
-```
-
-Hashtags are automatically extracted from the caption.
-
----
-
-## Admin Panel
-
-The admin panel includes management for:
-
-- Users
-- Profiles
-- Follows
-- Posts
-- Hashtags
-- Comments
-- Likes
-- Saved posts
-- Stories
-- Conversations
-- Direct messages
-
-Admin URL:
-
-```text
-http://127.0.0.1:8000/admin/
-```
+- Like
+- SavedPost
+- Follow
 
 ---
 
-## Development Notes
+## Privacy Rules
 
-### OTP behavior
+Simple privacy rules are implemented:
 
-- `DEBUG=True`: OTP is printed to the terminal.
-- `DEBUG=False`: OTP is sent asynchronously through Celery.
+- Public profiles are visible to authenticated users.
+- Private profiles are visible to:
+  - The owner
+  - Users who follow that profile
+- Private users' posts are hidden from users who do not follow them.
+- Feed and search respect simple visibility rules.
+- Story visibility is limited to active followed users.
 
-### Celery
-
-Celery uses Redis as the broker.
-
-```bash
-celery -A instagram worker -l info
-```
-
-### Redis usage
-
-Redis is used for:
-
-- OTP cache
-- OTP cooldown
-- DRF throttling cache
-- Celery broker/result backend
-
-### PostgreSQL
-
-PostgreSQL is enabled when:
-
-```env
-USE_POSTGRES=True
-```
-
-If disabled, Django falls back to SQLite.
+Note: Follow requests are not implemented. Following a private user is currently immediate.
 
 ---
 
-## Troubleshooting
+## API Documentation
 
-### Redis port already in use
-
-If Docker fails with:
+Swagger UI:
 
 ```text
-address already in use: 6379
+http://127.0.0.1:8000/api/docs/
 ```
 
-Do not expose Redis port in `docker-compose.yml`, or stop the local Redis service.
-
-### PostgreSQL port already in use
-
-If port `5432` is already in use, remove the `ports` section for the database service or stop the local PostgreSQL service.
-
-### Rebuild containers from scratch
-
-```bash
-docker compose down -v
-docker compose up --build
-```
-
-### Check database connection
-
-```bash
-docker compose exec web python manage.py dbshell
-```
-
-Then run:
-
-```sql
-SELECT current_database();
-```
-
-Expected database:
+ReDoc:
 
 ```text
-instagram_db
+http://127.0.0.1:8000/api/redoc/
 ```
 
-### Check Redis cache
-
-```bash
-docker compose exec web python manage.py shell
-```
-
-```python
-from django.core.cache import cache
-
-cache.set("test", "ok", timeout=60)
-print(cache.get("test"))
-```
-
-Expected output:
+Schema endpoint:
 
 ```text
-ok
+http://127.0.0.1:8000/api/schema/
 ```
 
-### Check Celery worker
+Validate schema:
 
 ```bash
-docker compose exec celery celery -A instagram inspect ping
-```
-
-Expected output includes:
-
-```text
-pong
-```
-
----
-
-## Recommended Final Checks
-
-Before submission:
-
-```bash
-python manage.py check
-python manage.py makemigrations --check
-python manage.py migrate
 python manage.py spectacular --file schema.yml --validate
 ```
 
-With Docker:
+---
 
-```bash
-docker compose exec web python manage.py check
-docker compose exec web python manage.py spectacular --file schema.yml --validate
-```
+## Testing Checklist
+
+Use Swagger or Postman to test:
+
+### Auth
+- Request OTP
+- Verify OTP
+- Logout
+- Invalid OTP
+- Expired OTP
+- OTP max attempts
+
+### Profile
+- View own profile
+- Update username
+- Update image
+- Set private/public
+- View public profile
+- View private profile with/without follow
+
+### Follow
+- Follow user
+- Unfollow user
+- List following
+- List followers
+- Prevent self-follow
+- Prevent duplicate follow
+
+### Posts
+- Create image post
+- Create video post
+- Extract hashtags from caption
+- Update post
+- Soft delete post
+- List user posts
+
+### Likes
+- Like post
+- Unlike post
+- Prevent duplicate like
+
+### Comments
+- Add comment
+- Add nested reply
+- Delete comment by owner
+- Delete comment by post owner
+- Ensure soft-deleted comments are hidden
+
+### Saved Posts
+- Save post
+- Unsave post
+- List saved posts
+- Prevent duplicate save
+
+### Feed / Explore
+- Popular ordering
+- Latest ordering
+- Discussed ordering
+- Cursor pagination
+- Search users
+- Search posts by hashtag
+- Users/Posts tabs
+
+### Stories
+- Create story
+- Story feed
+- 24-hour expiration
+- Soft delete story
+
+### Direct Messages
+- Create conversation
+- Send text message
+- List messages
+- Inbox ordering
+- Soft delete message
+- Soft delete conversation
+- Unauthorized conversation access
+
+### Docker
+- Web container starts
+- PostgreSQL is healthy
+- Redis is healthy
+- Celery worker is running
+- Migrations run successfully
+
+---
+
+## Known Limitations
+
+- No refresh-token auto-renew flow in frontend yet.
+- No real-time chat with WebSocket yet.
+- No group chat.
+- No follow request flow for private accounts.
+- No block user feature.
+- No story replies.
+- No multiple-media post carousel.
+- Frontend is simple and intended for project demonstration.
+
+---
+
+## Optional Improvements
+
+- Add Django Channels for real-time messaging.
+- Add refresh token rotation handling in frontend.
+- Add follow request system for private accounts.
+- Add block user feature.
+- Add story viewers and story replies.
+- Add multiple media files per post.
+- Add ERD image to README.
+- Add automated tests with pytest.
+- Add production deployment with Gunicorn and Nginx.
 
 ---
 
 ## License
 
-This project is created for educational purposes as a final backend project.
+This project is for educational purposes.
