@@ -1,0 +1,270 @@
+const conversationsList = document.getElementById("conversations-list");
+const refreshConversationsButton = document.getElementById("refresh-conversations-btn");
+const startConversationForm = document.getElementById("start-conversation-form");
+const otherUserIdInput = document.getElementById("other-user-id");
+
+const emptyChat = document.getElementById("empty-chat");
+const activeChat = document.getElementById("active-chat");
+const chatUsername = document.getElementById("chat-username");
+const chatSubtitle = document.getElementById("chat-subtitle");
+const deleteConversationButton = document.getElementById("delete-conversation-btn");
+
+const messagesList = document.getElementById("messages-list");
+const loadMoreMessagesButton = document.getElementById("load-more-messages-btn");
+const sendMessageForm = document.getElementById("send-message-form");
+const messageTextInput = document.getElementById("message-text");
+
+const conversationTemplate = document.getElementById("conversation-template");
+const messageTemplate = document.getElementById("message-template");
+const logoutButton = document.getElementById("logout-btn");
+
+let selectedConversation = null;
+let nextMessagesUrl = null;
+
+document.addEventListener("DOMContentLoaded", async () => {
+    AppApi.requireAuth();
+
+    bindEvents();
+
+    await loadConversations();
+});
+
+function bindEvents() {
+    refreshConversationsButton.addEventListener("click", async () => {
+        await loadConversations();
+    });
+
+    startConversationForm.addEventListener("submit", async (event) => {
+        event.preventDefault();
+        await startConversation();
+    });
+
+    sendMessageForm.addEventListener("submit", async (event) => {
+        event.preventDefault();
+        await sendMessage();
+    });
+
+    loadMoreMessagesButton.addEventListener("click", async () => {
+        await loadMessages({ reset: false });
+    });
+
+    deleteConversationButton.addEventListener("click", async () => {
+        await deleteConversation();
+    });
+
+    logoutButton.addEventListener("click", () => {
+        AppApi.clearAuth();
+        window.location.href = "/";
+    });
+}
+
+async function loadConversations() {
+    conversationsList.innerHTML = `<p class="empty-text">Loading conversations...</p>`;
+
+    try {
+        const data = await AppApi.request(AppApi.routes.conversations);
+        const conversations = Array.isArray(data) ? data : data.results || [];
+
+        conversationsList.innerHTML = "";
+
+        if (!conversations.length) {
+            conversationsList.innerHTML = `<p class="empty-text">No conversations yet.</p>`;
+            return;
+        }
+
+        conversations.forEach((conversation) => {
+            conversationsList.appendChild(renderConversation(conversation));
+        });
+    } catch (error) {
+        conversationsList.innerHTML = `<p class="empty-text">${error.message}</p>`;
+    }
+}
+
+function renderConversation(conversation) {
+    const node = conversationTemplate.content.cloneNode(true);
+    const button = node.querySelector(".conversation-item");
+    const avatar = node.querySelector(".conversation-avatar");
+    const username = node.querySelector(".conversation-username");
+    const lastMessage = node.querySelector(".conversation-last-message");
+
+    const otherUser = conversation.other_user || {};
+    const message = conversation.last_message;
+
+    button.dataset.conversationId = conversation.id;
+    avatar.src = otherUser.image ? AppApi.toAbsoluteUrl(otherUser.image) : "";
+    username.textContent = otherUser.username || `User ${otherUser.id || ""}`;
+    lastMessage.textContent = message ? message.text : "No messages yet.";
+
+    button.addEventListener("click", async () => {
+        selectedConversation = conversation;
+        markActiveConversation(conversation.id);
+        openChat(conversation);
+        await loadMessages({ reset: true });
+    });
+
+    return node;
+}
+
+function markActiveConversation(conversationId) {
+    document.querySelectorAll(".conversation-item").forEach((item) => {
+        item.classList.toggle(
+            "active",
+            Number(item.dataset.conversationId) === Number(conversationId)
+        );
+    });
+}
+
+function openChat(conversation) {
+    const otherUser = conversation.other_user || {};
+
+    emptyChat.classList.add("hidden");
+    activeChat.classList.remove("hidden");
+
+    chatUsername.textContent = otherUser.username || `User ${otherUser.id || ""}`;
+    chatSubtitle.textContent = conversation.messages_count
+        ? `${conversation.messages_count} messages`
+        : "No messages yet.";
+}
+
+async function startConversation() {
+    const otherUserId = Number(otherUserIdInput.value);
+
+    if (!otherUserId) {
+        return;
+    }
+
+    try {
+        const conversation = await AppApi.request(AppApi.routes.conversations, {
+            method: "POST",
+            body: JSON.stringify({
+                other_user: otherUserId,
+            }),
+        });
+
+        selectedConversation = conversation;
+        otherUserIdInput.value = "";
+
+        await loadConversations();
+        openChat(conversation);
+        markActiveConversation(conversation.id);
+        await loadMessages({ reset: true });
+    } catch (error) {
+        alert(error.message);
+    }
+}
+
+async function loadMessages({ reset }) {
+    if (!selectedConversation) {
+        return;
+    }
+
+    try {
+        if (reset) {
+            messagesList.innerHTML = `<p class="empty-text">Loading messages...</p>`;
+            nextMessagesUrl = null;
+        }
+
+        const url = reset
+            ? `${AppApi.routes.conversationMessages(selectedConversation.id)}?page_size=30`
+            : nextMessagesUrl;
+
+        if (!url) {
+            return;
+        }
+
+        const data = await AppApi.request(url);
+        const messages = Array.isArray(data) ? data : data.results || [];
+        nextMessagesUrl = data.next || null;
+
+        if (reset) {
+            messagesList.innerHTML = "";
+        }
+
+        if (!messages.length && reset) {
+            messagesList.innerHTML = `<p class="empty-text">No messages yet.</p>`;
+            loadMoreMessagesButton.classList.add("hidden");
+            return;
+        }
+
+        messages.forEach((message) => {
+            messagesList.appendChild(renderMessage(message));
+        });
+
+        loadMoreMessagesButton.classList.toggle("hidden", !nextMessagesUrl);
+        messagesList.scrollTop = messagesList.scrollHeight;
+    } catch (error) {
+        messagesList.innerHTML = `<p class="empty-text">${error.message}</p>`;
+        loadMoreMessagesButton.classList.add("hidden");
+    }
+}
+
+function renderMessage(message) {
+    const node = messageTemplate.content.cloneNode(true);
+    const item = node.querySelector(".message-item");
+    const text = node.querySelector(".message-text");
+    const date = node.querySelector(".message-date");
+
+    const currentUser = AppApi.getUser();
+
+    if (currentUser && Number(currentUser.id) === Number(message.owner)) {
+        item.classList.add("mine");
+    }
+
+    text.textContent = message.text || "";
+    date.textContent = AppApi.formatDate(message.created_at);
+
+    return node;
+}
+
+async function sendMessage() {
+    if (!selectedConversation) {
+        return;
+    }
+
+    const text = messageTextInput.value.trim();
+
+    if (!text) {
+        return;
+    }
+
+    try {
+        await AppApi.request(AppApi.routes.conversationMessages(selectedConversation.id), {
+            method: "POST",
+            body: JSON.stringify({ text }),
+        });
+
+        messageTextInput.value = "";
+        await loadMessages({ reset: true });
+        await loadConversations();
+        markActiveConversation(selectedConversation.id);
+    } catch (error) {
+        alert(error.message);
+    }
+}
+
+async function deleteConversation() {
+    if (!selectedConversation) {
+        return;
+    }
+
+    const isConfirmed = confirm("Delete this conversation?");
+
+    if (!isConfirmed) {
+        return;
+    }
+
+    try {
+        await AppApi.request(AppApi.routes.conversationDetail(selectedConversation.id), {
+            method: "DELETE",
+        });
+
+        selectedConversation = null;
+        activeChat.classList.add("hidden");
+        emptyChat.classList.remove("hidden");
+        messagesList.innerHTML = "";
+
+        await loadConversations();
+    } catch (error) {
+        alert(error.message);
+    }
+}

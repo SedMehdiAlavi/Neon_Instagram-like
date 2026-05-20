@@ -1,0 +1,98 @@
+{% extends "frontend/base.html" %}
+{% load static %}
+
+{% block title %}Instagram Messages{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'frontend/css/messages.css' %}">
+{% endblock %}
+
+{% block content %}
+<header class="messages-header">
+    <div>
+        <h1>Messages</h1>
+        <p>Your direct conversations.</p>
+    </div>
+</header>
+
+<section class="messages-layout">
+    <aside class="inbox-panel">
+        <div class="section-header">
+            <h2>Inbox</h2>
+            <button type="button" id="refresh-conversations-btn">Refresh</button>
+        </div>
+
+        <form id="start-conversation-form" class="start-form">
+            <input
+                type="number"
+                id="other-user-id"
+                placeholder="User ID"
+                min="1"
+                required
+            >
+            <button type="submit">Start</button>
+        </form>
+
+        <div id="conversations-list" class="conversations-list">
+            <p class="empty-text">Loading conversations...</p>
+        </div>
+    </aside>
+
+    <section class="chat-panel">
+        <div id="empty-chat" class="empty-chat">
+            Select a conversation or start a new one.
+        </div>
+
+        <div id="active-chat" class="active-chat hidden">
+            <header class="chat-header">
+                <div>
+                    <h2 id="chat-username"></h2>
+                    <p id="chat-subtitle"></p>
+                </div>
+
+                <button type="button" id="delete-conversation-btn">
+                    Delete Chat
+                </button>
+            </header>
+
+            <div id="messages-list" class="messages-list"></div>
+
+            <button type="button" id="load-more-messages-btn" class="load-more hidden">
+                Load more
+            </button>
+
+            <form id="send-message-form" class="send-form">
+                <input
+                    type="text"
+                    id="message-text"
+                    placeholder="Write a message..."
+                    autocomplete="off"
+                >
+                <button type="submit">Send</button>
+            </form>
+        </div>
+    </section>
+</section>
+
+<template id="conversation-template">
+    <button type="button" class="conversation-item">
+        <img class="conversation-avatar" alt="User avatar">
+
+        <span class="conversation-content">
+            <strong class="conversation-username"></strong>
+            <small class="conversation-last-message"></small>
+        </span>
+    </button>
+</template>
+
+<template id="message-template">
+    <article class="message-item">
+        <p class="message-text"></p>
+        <span class="message-date"></span>
+    </article>
+</template>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'frontend/js/messages.js' %}"></script>
+{% endblock %}
