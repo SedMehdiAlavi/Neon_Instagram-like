@@ -1,10 +1,11 @@
 const searchForm = document.getElementById("explore-search-form");
-const searchType = document.getElementById("search-type");
 const searchQuery = document.getElementById("search-query");
 const clearSearchButton = document.getElementById("clear-search-btn");
 
 const resultsSection = document.getElementById("results-section");
 const resultsTitle = document.getElementById("results-title");
+const usersTab = document.getElementById("users-tab");
+const postsTab = document.getElementById("posts-tab");
 const usersResults = document.getElementById("users-results");
 const postsResults = document.getElementById("posts-results");
 
@@ -24,20 +25,28 @@ document.addEventListener("DOMContentLoaded", async () => {
     bindEvents();
 
     await loadPopularPosts({ reset: true });
+
+    const initialQuery = new URLSearchParams(window.location.search).get("q");
+
+    if (initialQuery) {
+        searchQuery.value = initialQuery;
+        await search();
+    }
 });
 
 function bindEvents() {
-    searchType.addEventListener("change", () => {
-        if (searchType.value === "users") {
-            searchQuery.placeholder = "Search username...";
-        } else {
-            searchQuery.placeholder = "Search hashtag, e.g. django";
-        }
-    });
 
     searchForm.addEventListener("submit", async (event) => {
         event.preventDefault();
         await search();
+    });
+
+    usersTab.addEventListener("click", () => {
+    activateTab("users");
+    });
+
+    postsTab.addEventListener("click", () => {
+        activateTab("posts");
     });
 
     clearSearchButton.addEventListener("click", () => {
@@ -61,23 +70,25 @@ async function search() {
         return;
     }
 
+    const url = new URL(window.location.href);
+    url.searchParams.set("q", query);
+    window.history.replaceState({}, "", url);
+
     resultsSection.classList.remove("hidden");
-    usersResults.classList.add("hidden");
-    postsResults.classList.add("hidden");
-    usersResults.innerHTML = "";
-    postsResults.innerHTML = "";
+    resultsTitle.textContent = `Search results for "${query}"`;
 
-    if (searchType.value === "users") {
-        await searchUsers(query);
-        return;
-    }
+    usersResults.innerHTML = `<p class="empty-text">Searching users...</p>`;
+    postsResults.innerHTML = `<p class="empty-text">Searching posts...</p>`;
 
-    await searchPosts(query);
+    await Promise.all([
+        searchUsers(query),
+        searchPosts(query),
+    ]);
+
+    activateTab("users");
 }
 
 async function searchUsers(query) {
-    resultsTitle.textContent = `Users for "${query}"`;
-    usersResults.classList.remove("hidden");
     usersResults.innerHTML = `<p class="empty-text">Searching users...</p>`;
 
     try {
@@ -103,8 +114,6 @@ async function searchUsers(query) {
 async function searchPosts(query) {
     const cleanQuery = query.replace(/^#/, "");
 
-    resultsTitle.textContent = `Posts for #${cleanQuery}`;
-    postsResults.classList.remove("hidden");
     postsResults.innerHTML = `<p class="empty-text">Searching posts...</p>`;
 
     try {
@@ -240,9 +249,12 @@ function clearSearch() {
     searchQuery.value = "";
     usersResults.innerHTML = "";
     postsResults.innerHTML = "";
-    usersResults.classList.add("hidden");
-    postsResults.classList.add("hidden");
     resultsSection.classList.add("hidden");
+    activateTab("users");
+
+    const url = new URL(window.location.href);
+    url.searchParams.delete("q");
+    window.history.replaceState({}, "", url);
 }
 
 function setupFollowButton(button, user) {
@@ -295,3 +307,14 @@ async function toggleFollow(user, button) {
 function updateFollowButton(button, user) {
     button.textContent = user.is_followed_by_me ? "Following" : "Follow";
     button.classList.toggle("following", Boolean(user.is_followed_by_me));
+}
+
+function activateTab(tabName) {
+    const isUsersTab = tabName === "users";
+
+    usersTab.classList.toggle("active", isUsersTab);
+    postsTab.classList.toggle("active", !isUsersTab);
+
+    usersResults.classList.toggle("hidden", !isUsersTab);
+    postsResults.classList.toggle("hidden", isUsersTab);
+}

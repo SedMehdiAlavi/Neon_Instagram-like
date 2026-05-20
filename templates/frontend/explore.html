@@ -17,15 +17,10 @@
 
 <section class="search-card">
     <form id="explore-search-form" class="search-form">
-        <select id="search-type">
-            <option value="posts">Hashtags</option>
-            <option value="users">Users</option>
-        </select>
-
         <input
             type="search"
             id="search-query"
-            placeholder="Search hashtag, e.g. django"
+            placeholder="Search users or hashtags..."
             autocomplete="off"
         >
 
@@ -41,7 +36,16 @@
         <h2 id="results-title">Results</h2>
     </div>
 
-    <div id="users-results" class="users-results hidden"></div>
+    <div class="tabs">
+        <button type="button" id="users-tab" class="tab-button active">
+            Users
+        </button>
+        <button type="button" id="posts-tab" class="tab-button">
+            Posts
+        </button>
+    </div>
+
+    <div id="users-results" class="users-results"></div>
     <div id="posts-results" class="posts-grid hidden"></div>
 </section>
 

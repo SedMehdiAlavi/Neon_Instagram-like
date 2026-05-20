@@ -411,26 +411,7 @@ async function searchUsers() {
         return;
     }
 
-    searchResults.classList.remove("hidden");
-    searchResultsList.innerHTML = `<p class="empty-text">Searching...</p>`;
-
-    try {
-        const data = await AppApi.request(`${AppApi.routes.searchUsers}?q=${encodeURIComponent(query)}`);
-        const users = Array.isArray(data) ? data : data.results || [];
-
-        searchResultsList.innerHTML = "";
-
-        if (!users.length) {
-            searchResultsList.innerHTML = `<p class="empty-text">No users found.</p>`;
-            return;
-        }
-
-        users.forEach((user) => {
-            searchResultsList.appendChild(renderUser(user));
-        });
-    } catch (error) {
-        searchResultsList.innerHTML = `<p class="empty-text">${error.message}</p>`;
-    }
+    window.location.href = `/explore/?q=${encodeURIComponent(query)}`;
 }
 
 function renderUser(user) {
