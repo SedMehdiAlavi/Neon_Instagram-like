@@ -52,10 +52,6 @@ function bindEvents() {
         await deleteConversation();
     });
 
-    logoutButton.addEventListener("click", () => {
-        AppApi.clearAuth();
-        window.location.href = "/";
-    });
 }
 
 async function loadConversations() {

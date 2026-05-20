@@ -169,6 +169,20 @@ const AppApi = (() => {
             .replaceAll("'", "&#039;");
     }
 
+    async function logout() {
+    const refresh = getRefreshToken();
+
+    if (!refresh) {
+        return {};
+    }
+
+    return request(routes.logout, {
+        method: "POST",
+        body: JSON.stringify({ refresh }),
+    });
+    }
+
+
     return {
         API_BASE_URL,
         STORAGE_KEYS,
@@ -179,6 +193,7 @@ const AppApi = (() => {
         saveAuthData,
         clearAuth,
         requireAuth,
+        logout,
         request,
         publicRequest,
         toAbsoluteUrl,

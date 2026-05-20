@@ -43,10 +43,6 @@ function bindEvents() {
         await loadMyPosts();
     });
 
-    logoutButton.addEventListener("click", () => {
-        AppApi.clearAuth();
-        window.location.href = "/";
-    });
 }
 
 async function loadProfile() {

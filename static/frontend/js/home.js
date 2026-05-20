@@ -84,10 +84,7 @@ function bindEvents() {
         searchInput.value = "";
     });
 
-    logoutButton.addEventListener("click", () => {
-        AppApi.clearAuth();
-        window.location.href = "/";
-    });
+    
 }
 
 async function loadFeed({ reset }) {

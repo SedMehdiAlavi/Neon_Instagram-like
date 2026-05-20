@@ -327,6 +327,27 @@ paths:
               schema:
                 $ref: '#/components/schemas/ProfileUpdate'
           description: ''
+  /account/profiles/user/{user_id}/:
+    get:
+      operationId: account_profiles_user_retrieve
+      parameters:
+      - in: path
+        name: user_id
+        schema:
+          type: string
+          pattern: ^\d+$
+        required: true
+      tags:
+      - account
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProfileRetrieve'
+          description: ''
   /account/request-otp/:
     post:
       operationId: account_request_otp_create
@@ -1857,7 +1878,15 @@ components:
         is_followed_by_me:
           type: string
           readOnly: true
+        followers_count:
+          type: integer
+          readOnly: true
+        following_count:
+          type: integer
+          readOnly: true
       required:
+      - followers_count
+      - following_count
       - id
       - is_followed_by_me
       - user
@@ -1889,6 +1918,15 @@ components:
           nullable: true
         is_private:
           type: boolean
+        is_followed_by_me:
+          type: boolean
+          readOnly: true
+        followers_count:
+          type: integer
+          readOnly: true
+        following_count:
+          type: integer
+          readOnly: true
         is_active:
           type: boolean
         created_at:
@@ -1901,7 +1939,10 @@ components:
           readOnly: true
       required:
       - created_at
+      - followers_count
+      - following_count
       - id
+      - is_followed_by_me
       - phone
       - updated_at
       - user

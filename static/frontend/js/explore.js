@@ -52,10 +52,6 @@ function bindEvents() {
         await loadPopularPosts({ reset: false });
     });
 
-    logoutButton.addEventListener("click", () => {
-        AppApi.clearAuth();
-        window.location.href = "/";
-    });
 }
 
 async function search() {
