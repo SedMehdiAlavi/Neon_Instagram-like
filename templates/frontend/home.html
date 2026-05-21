@@ -7,133 +7,265 @@
 <link rel="stylesheet" href="{% static 'frontend/css/home.css' %}">
 {% endblock %}
 
-{% block sidebar_actions %}
-<button type="button" class="nav-link" id="open-create-post-btn">
-    Create Post
-</button>
+{% block body %}
+<div class="post_page">
+    <div class="nav_menu">
+        <div class="fix_top">
+            <div class="nav">
+                <div class="logo">
+                    <a href="/home/">
+                        <img class="small-logo" src="{% static 'frontend/assets/images/instagram.png' %}" alt="logo">
+                        <img class="big-logo" src="{% static 'frontend/assets/images/logo_menu.png' %}" alt="logo">
+                    </a>
+                </div>
 
-<button type="button" class="nav-link" id="open-create-story-btn">
-    Create Story
-</button>
-{% endblock %}
+                <div class="menu">
+                    <ul>
+                        <li>
+                            <a class="active" href="/home/">
+                                <img src="{% static 'frontend/assets/images/accueil.png' %}" alt="">
+                                <span>Home</span>
+                            </a>
+                        </li>
 
-{% block content %}
-<header class="topbar">
-    <div>
-        <h1>Home</h1>
-        <p>Posts from you, followed users, and public profiles.</p>
-    </div>
+                        <li>
+                            <button type="button" id="open-search-panel">
+                                <img src="{% static 'frontend/assets/images/search.png' %}" alt="">
+                                <span>Search</span>
+                            </button>
+                        </li>
 
-    <form id="search-form" class="search-form">
-        <input
-            type="search"
-            id="search-input"
-            placeholder="Search users..."
-            autocomplete="off"
-        >
-        <button type="submit">Search</button>
-    </form>
-</header>
+                        <li>
+                            <a href="/explore/">
+                                <img src="{% static 'frontend/assets/images/compass.png' %}" alt="">
+                                <span>Explore</span>
+                            </a>
+                        </li>
 
-<section id="search-results" class="search-results hidden">
-    <div class="section-header">
-        <h2>Search Results</h2>
-        <button type="button" id="close-search-btn">Close</button>
-    </div>
-    <div id="search-results-list" class="user-list"></div>
-</section>
+                        <li>
+                            <a href="/direct/">
+                                <img src="{% static 'frontend/assets/images/send.png' %}" alt="">
+                                <span>Messages</span>
+                            </a>
+                        </li>
 
-<section class="stories-section">
-    <div class="section-header">
-        <h2>Stories</h2>
-        <button type="button" id="refresh-stories-btn">Refresh</button>
-    </div>
+                        <li>
+                            <button type="button" id="open-create-modal">
+                                <img src="{% static 'frontend/assets/images/tab.png' %}" alt="">
+                                <span>Create</span>
+                            </button>
+                        </li>
 
-    <div id="stories-list" class="stories-list">
-        <p class="empty-text">Loading stories...</p>
-    </div>
-</section>
+                        <li>
+                            <a href="/profile/">
+                                <img class="circle story" src="{% static 'frontend/assets/images/profile_img.jpg' %}" alt="">
+                                <span>Profile</span>
+                            </a>
+                        </li>
+                    </ul>
+                </div>
 
-<section class="create-panel hidden" id="create-post-panel">
-    <div class="section-header">
-        <h2>Create Post</h2>
-        <button type="button" id="close-create-post-btn">Close</button>
-    </div>
-
-    <form id="create-post-form" class="create-form">
-        <input type="file" id="post-media" name="media" accept="image/*,video/*" required>
-        <textarea id="post-caption" name="caption" placeholder="Write a caption... #django"></textarea>
-        <button type="submit">Publish Post</button>
-    </form>
-</section>
-
-<section class="create-panel hidden" id="create-story-panel">
-    <div class="section-header">
-        <h2>Create Story</h2>
-        <button type="button" id="close-create-story-btn">Close</button>
-    </div>
-
-    <form id="create-story-form" class="create-form">
-        <input type="file" id="story-media" name="media" accept="image/*,video/*" required>
-        <textarea id="story-text" name="text" placeholder="Optional story text..."></textarea>
-        <button type="submit">Publish Story</button>
-    </form>
-</section>
-
-<section class="feed-section">
-    <div class="section-header">
-        <h2>Feed</h2>
-
-        <select id="feed-ordering">
-            <option value="popular">Popular</option>
-            <option value="latest">Latest</option>
-            <option value="discussed">Discussed</option>
-            <option value="oldest">Oldest</option>
-        </select>
-    </div>
-
-    <div id="feed-list" class="feed-list">
-        <p class="empty-text">Loading feed...</p>
-    </div>
-
-    <button type="button" id="load-more-btn" class="load-more hidden">
-        Load more
-    </button>
-</section>
-
-<template id="post-template">
-    <article class="post-card">
-        <header class="post-header">
-            <div>
-                <strong class="post-username"></strong>
-                <p class="post-date"></p>
-            </div>
-        </header>
-
-        <div class="post-media-wrap"></div>
-
-        <div class="post-body">
-            <div class="post-actions">
-                <button type="button" class="like-btn"></button>
-                <button type="button" class="save-btn"></button>
-                <button type="button" class="comment-toggle-btn">Comments</button>
+                <div class="more">
+                    <button type="button" id="logout-btn">
+                        <img src="{% static 'frontend/assets/images/menu.png' %}" alt="">
+                        <span>Logout</span>
+                    </button>
+                </div>
             </div>
 
-            <p class="post-counts"></p>
-            <p class="post-caption"></p>
-            <p class="post-hashtags"></p>
+            <div class="nav_sm">
+                <div class="content">
+                    <a href="/home/">
+                        <img class="logo" src="{% static 'frontend/assets/images/logo_menu.png' %}" alt="">
+                    </a>
 
-            <div class="comments-box hidden">
-                <div class="comments-list"></div>
+                    <form id="mobile-search-form" class="mobile-search-form">
+                        <img src="{% static 'frontend/assets/images/search.png' %}" alt="">
+                        <input type="search" id="mobile-search-input" placeholder="Search">
+                    </form>
 
-                <form class="comment-form">
-                    <input type="text" class="comment-input" placeholder="Add a comment...">
-                    <button type="submit">Send</button>
-                </form>
+                    <a href="/direct/">
+                        <img src="{% static 'frontend/assets/images/send.png' %}" alt="">
+                    </a>
+                </div>
             </div>
         </div>
-    </article>
-</template>
+
+        <div class="nav_bottom">
+            <a href="/home/">
+                <img src="{% static 'frontend/assets/images/accueil.png' %}" alt="">
+            </a>
+            <a href="/explore/">
+                <img src="{% static 'frontend/assets/images/compass.png' %}" alt="">
+            </a>
+            <button type="button" id="open-create-modal-bottom">
+                <img src="{% static 'frontend/assets/images/tab.png' %}" alt="">
+            </button>
+            <a href="/direct/">
+                <img src="{% static 'frontend/assets/images/send.png' %}" alt="">
+            </a>
+            <a href="/profile/">
+                <img class="circle story" src="{% static 'frontend/assets/images/profile_img.jpg' %}" alt="">
+            </a>
+        </div>
+    </div>
+
+    <aside id="search-panel" class="search_section">
+        <div class="panel-header">
+            <h2>Search</h2>
+            <button type="button" id="close-search-panel">×</button>
+        </div>
+
+        <form id="search-form">
+            <input type="text" id="search-input" placeholder="Search users or hashtags">
+        </form>
+
+        <div id="search-results-list" class="find"></div>
+    </aside>
+
+    <div class="second_container">
+        <main class="main_section">
+            <div class="posts_container">
+                <section class="stories">
+                    <div id="stories-list" class="items"></div>
+                </section>
+
+                <section id="feed-list" class="posts">
+                    <p class="empty-text">Loading feed...</p>
+                </section>
+
+                <button type="button" id="load-more-btn" class="load-more hidden">
+                    Load more
+                </button>
+            </div>
+        </main>
+
+        <aside class="followers_container">
+            <div class="profile_summary">
+                <div class="cart">
+                    <div>
+                        <div class="img">
+                            <img src="{% static 'frontend/assets/images/profile_img.jpg' %}" alt="">
+                        </div>
+                        <div class="info">
+                            <p class="name" id="sidebar-username">me</p>
+                            <p class="second_name" id="sidebar-full-name">Instagram user</p>
+                        </div>
+                    </div>
+                    <div class="switch">
+                        <a href="/profile/">Profile</a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="suggestions">
+                <div class="title">
+                    <h4>Suggestions for you</h4>
+                    <a class="dark" href="/explore/">See All</a>
+                </div>
+                <div id="suggestions-list"></div>
+            </div>
+        </aside>
+    </div>
+
+    <div id="create-modal" class="ig-modal hidden">
+        <div class="ig-modal-backdrop" id="close-create-backdrop"></div>
+
+        <div class="ig-modal-card">
+            <div class="ig-modal-header">
+                <h3 id="create-modal-title">Create new post</h3>
+                <button type="button" id="close-create-modal">×</button>
+            </div>
+
+            <div class="create-tabs">
+                <button type="button" id="create-post-tab" class="active">Post</button>
+                <button type="button" id="create-story-tab">Story</button>
+            </div>
+
+            <form id="create-form" class="create-form">
+                <div class="upload-box">
+                    <img src="{% static 'frontend/assets/images/upload.png' %}" alt="">
+                    <p>Select photo or video</p>
+                    <input type="file" id="create-media" accept="image/*,video/*" required>
+                </div>
+
+                <div id="media-preview" class="media-preview hidden"></div>
+
+                <textarea id="create-text" placeholder="Write a caption... #django"></textarea>
+
+                <button type="submit" class="publish-btn">
+                    Publish
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <template id="story-template">
+        <article class="story_item">
+            <div class="img">
+                <img class="story-media" alt="">
+            </div>
+            <p class="story-username"></p>
+        </article>
+    </template>
+
+    <template id="post-template">
+        <article class="post">
+            <div class="info">
+                <div class="person">
+                    <img class="circle story post-avatar" src="{% static 'frontend/assets/images/profile_img.jpg' %}" alt="">
+                    <div>
+                        <p class="name post-username"></p>
+                        <span class="post-date"></span>
+                    </div>
+                </div>
+
+                <button type="button" class="more-btn">
+                    <img src="{% static 'frontend/assets/images/show_more.png' %}" alt="">
+                </button>
+            </div>
+
+            <div class="image post-media-wrap"></div>
+
+            <div class="desc">
+                <div class="icons">
+                    <div class="icon_left">
+                        <button type="button" class="like-btn">
+                            <img class="like-icon" src="{% static 'frontend/assets/images/love.png' %}" alt="">
+                        </button>
+
+                        <button type="button" class="comment-toggle-btn">
+                            <img src="{% static 'frontend/assets/images/message.png' %}" alt="">
+                        </button>
+
+                        <button type="button">
+                            <img src="{% static 'frontend/assets/images/send.png' %}" alt="">
+                        </button>
+                    </div>
+
+                    <button type="button" class="save-btn">
+                        <img class="save-icon" src="{% static 'frontend/assets/images/save-instagram.png' %}" alt="">
+                    </button>
+                </div>
+
+                <p class="likes post-counts"></p>
+                <p class="caption post-caption"></p>
+                <p class="hashtags post-hashtags"></p>
+
+                <button type="button" class="comments_link comment-toggle-text"></button>
+
+                <div class="comments-box hidden">
+                    <div class="comments-list"></div>
+
+                    <form class="comment-form">
+                        <input type="text" class="comment-input" placeholder="Add a comment...">
+                        <button type="submit">Post</button>
+                    </form>
+                </div>
+            </div>
+        </article>
+    </template>
+</div>
 {% endblock %}
 
 {% block extra_js %}
