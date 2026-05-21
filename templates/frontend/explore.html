@@ -7,93 +7,175 @@
 <link rel="stylesheet" href="{% static 'frontend/css/explore.css' %}">
 {% endblock %}
 
-{% block content %}
-<header class="page-header">
-    <div>
-        <h1>Explore</h1>
-        <p>Search users by username or posts by hashtag.</p>
-    </div>
-</header>
+{% block body %}
+<div class="post_page explore_page">
+    <div class="nav_menu">
+        <div class="fix_top">
+            <div class="nav">
+                <div class="logo">
+                    <a href="/home/">
+                        <img class="small-logo" src="{% static 'frontend/assets/images/instagram.png' %}" alt="logo">
+                        <img class="big-logo" src="{% static 'frontend/assets/images/logo_menu.png' %}" alt="logo">
+                    </a>
+                </div>
 
-<section class="search-card">
-    <form id="explore-search-form" class="search-form">
-        <input
-            type="search"
-            id="search-query"
-            placeholder="Search users or hashtags..."
-            autocomplete="off"
-        >
+                <div class="menu">
+                    <ul>
+                        <li>
+                            <a href="/home/">
+                                <img src="{% static 'frontend/assets/images/accueil.png' %}" alt="">
+                                <span>Home</span>
+                            </a>
+                        </li>
 
-        <button type="submit">Search</button>
-        <button type="button" id="clear-search-btn" class="secondary-button">
-            Clear
-        </button>
-    </form>
-</section>
+                        <li>
+                            <a class="active" href="/explore/">
+                                <img src="{% static 'frontend/assets/images/compass.png' %}" alt="">
+                                <span>Explore</span>
+                            </a>
+                        </li>
 
-<section id="results-section" class="results-section hidden">
-    <div class="section-header">
-        <h2 id="results-title">Results</h2>
-    </div>
+                        <li>
+                            <a href="/direct/">
+                                <img src="{% static 'frontend/assets/images/send.png' %}" alt="">
+                                <span>Messages</span>
+                            </a>
+                        </li>
 
-    <div class="tabs">
-        <button type="button" id="users-tab" class="tab-button active">
-            Users
-        </button>
-        <button type="button" id="posts-tab" class="tab-button">
-            Posts
-        </button>
-    </div>
+                        <li>
+                            <a href="/profile/">
+                                <img class="circle story" src="{% static 'frontend/assets/images/profile_img.jpg' %}" alt="">
+                                <span>Profile</span>
+                            </a>
+                        </li>
+                    </ul>
+                </div>
 
-    <div id="users-results" class="users-results"></div>
-    <div id="posts-results" class="posts-grid hidden"></div>
-</section>
+                <div class="more">
+                    <button type="button" id="logout-btn">
+                        <img src="{% static 'frontend/assets/images/menu.png' %}" alt="">
+                        <span>Logout</span>
+                    </button>
+                </div>
+            </div>
 
-<section class="popular-section">
-    <div class="section-header">
-        <h2>Popular Posts</h2>
-        <button type="button" id="refresh-popular-btn">Refresh</button>
-    </div>
+            <div class="nav_sm">
+                <div class="content">
+                    <a href="/home/">
+                        <img class="logo" src="{% static 'frontend/assets/images/logo_menu.png' %}" alt="">
+                    </a>
 
-    <div id="popular-posts" class="posts-grid">
-        <p class="empty-text">Loading popular posts...</p>
-    </div>
+                    <form id="mobile-explore-search-form" class="mobile-search-form">
+                        <img src="{% static 'frontend/assets/images/search.png' %}" alt="">
+                        <input type="search" id="mobile-explore-search-input" placeholder="Search">
+                    </form>
 
-    <button type="button" id="load-more-popular-btn" class="load-more hidden">
-        Load more
-    </button>
-</section>
-
-<template id="post-tile-template">
-    <article class="post-tile">
-        <div class="post-media-wrap"></div>
-
-        <div class="post-info">
-            <strong class="post-username"></strong>
-            <p class="post-caption"></p>
-            <p class="post-hashtags"></p>
-
-            <div class="post-stats">
-                <span class="post-likes"></span>
-                <span class="post-comments"></span>
+                    <a href="/direct/">
+                        <img src="{% static 'frontend/assets/images/send.png' %}" alt="">
+                    </a>
+                </div>
             </div>
         </div>
-    </article>
-</template>
 
-<template id="user-card-template">
-    <article class="user-card">
-        <img class="user-avatar" alt="User avatar">
-
-        <div class="user-info">
-            <strong class="user-username"></strong>
-            <span class="user-full-name"></span>
-            <span class="user-privacy"></span>
+        <div class="nav_bottom">
+            <a href="/home/">
+                <img src="{% static 'frontend/assets/images/accueil.png' %}" alt="">
+            </a>
+            <a href="/explore/">
+                <img src="{% static 'frontend/assets/images/compass.png' %}" alt="">
+            </a>
+            <a href="/direct/">
+                <img src="{% static 'frontend/assets/images/send.png' %}" alt="">
+            </a>
+            <a href="/profile/">
+                <img class="circle story" src="{% static 'frontend/assets/images/profile_img.jpg' %}" alt="">
+            </a>
         </div>
+    </div>
 
-        <button type="button" class="follow-button"></button>
-    </article>
-</template>
+    <main class="explore_container">
+        <section class="explore_header">
+            <h1>Explore</h1>
+
+            <form id="explore-search-form" class="explore_search_form">
+                <img src="{% static 'frontend/assets/images/search.png' %}" alt="">
+                <input
+                    type="search"
+                    id="search-query"
+                    placeholder="Search users or hashtags"
+                    autocomplete="off"
+                >
+                <button type="submit">Search</button>
+            </form>
+        </section>
+
+        <section id="results-section" class="explore_results hidden">
+            <div class="explore_section_header">
+                <h2 id="results-title">Search results</h2>
+                <button type="button" id="clear-search-btn">Clear</button>
+            </div>
+
+            <div class="explore_tabs">
+                <button type="button" id="users-tab" class="active">
+                    Users
+                </button>
+                <button type="button" id="posts-tab">
+                    Posts
+                </button>
+            </div>
+
+            <div id="users-results" class="users_results"></div>
+            <div id="posts-results" class="explore_grid hidden"></div>
+        </section>
+
+        <section class="popular_section">
+            <div class="explore_section_header">
+                <h2>Popular Posts</h2>
+                <button type="button" id="refresh-popular-btn">Refresh</button>
+            </div>
+
+            <div id="popular-posts" class="explore_grid">
+                <p class="empty-text">Loading popular posts...</p>
+            </div>
+
+            <button type="button" id="load-more-popular-btn" class="load-more hidden">
+                Load more
+            </button>
+        </section>
+    </main>
+
+    <template id="post-tile-template">
+        <article class="explore_post">
+            <div class="explore_post_media"></div>
+
+            <div class="explore_post_overlay">
+                <div>
+                    <strong class="post-username"></strong>
+                    <p class="post-caption"></p>
+                    <p class="post-hashtags"></p>
+                    <div class="post-stats">
+                        <span class="post-likes"></span>
+                        <span class="post-comments"></span>
+                    </div>
+                </div>
+            </div>
+        </article>
+    </template>
+
+    <template id="user-card-template">
+        <article class="explore_user_card">
+            <img class="user-avatar" alt="User avatar">
+
+            <div class="user-info">
+                <strong class="user-username"></strong>
+                <span class="user-full-name"></span>
+                <span class="user-privacy"></span>
+            </div>
+
+            <button type="button" class="follow-button"></button>
+        </article>
+    </template>
+</div>
 {% endblock %}
 
 {% block extra_js %}
