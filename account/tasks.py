@@ -1,7 +1,7 @@
 from celery import shared_task
 from django.core.cache import cache
 
-from utils.sms import KavenegarOTPProvider
+from account.utils.sms import KavenegarOTPProvider
 
 
 OTP_CACHE_PREFIX = "otp"
