@@ -7,90 +7,180 @@
 <link rel="stylesheet" href="{% static 'frontend/css/messages.css' %}">
 {% endblock %}
 
-{% block content %}
-<header class="messages-header">
-    <div>
-        <h1>Messages</h1>
-        <p>Your direct conversations.</p>
-    </div>
-</header>
-
-<section class="messages-layout">
-    <aside class="inbox-panel">
-        <div class="section-header">
-            <h2>Inbox</h2>
-            <button type="button" id="refresh-conversations-btn">Refresh</button>
-        </div>
-
-        <form id="start-conversation-form" class="start-form">
-            <input
-                type="number"
-                id="other-user-id"
-                placeholder="User ID"
-                min="1"
-                required
-            >
-            <button type="submit">Start</button>
-        </form>
-
-        <div id="conversations-list" class="conversations-list">
-            <p class="empty-text">Loading conversations...</p>
-        </div>
-    </aside>
-
-    <section class="chat-panel">
-        <div id="empty-chat" class="empty-chat">
-            Select a conversation or start a new one.
-        </div>
-
-        <div id="active-chat" class="active-chat hidden">
-            <header class="chat-header">
-                <div>
-                    <h2 id="chat-username"></h2>
-                    <p id="chat-subtitle"></p>
+{% block body %}
+<div class="post_page messages_page">
+    <div class="nav_menu">
+        <div class="fix_top">
+            <div class="nav">
+                <div class="logo">
+                    <a href="/home/">
+                        <img class="small-logo" src="{% static 'frontend/assets/images/instagram.png' %}" alt="logo">
+                        <img class="big-logo" src="{% static 'frontend/assets/images/logo_menu.png' %}" alt="logo">
+                    </a>
                 </div>
 
-                <button type="button" id="delete-conversation-btn">
-                    Delete Chat
-                </button>
-            </header>
+                <div class="menu">
+                    <ul>
+                        <li>
+                            <a href="/home/">
+                                <img src="{% static 'frontend/assets/images/accueil.png' %}" alt="">
+                                <span>Home</span>
+                            </a>
+                        </li>
 
-            <div id="messages-list" class="messages-list"></div>
+                        <li>
+                            <a href="/explore/">
+                                <img src="{% static 'frontend/assets/images/compass.png' %}" alt="">
+                                <span>Explore</span>
+                            </a>
+                        </li>
 
-            <button type="button" id="load-more-messages-btn" class="load-more hidden">
-                Load more
-            </button>
+                        <li>
+                            <a class="active" href="/direct/">
+                                <img src="{% static 'frontend/assets/images/send.png' %}" alt="">
+                                <span>Messages</span>
+                            </a>
+                        </li>
 
-            <form id="send-message-form" class="send-form">
-                <input
-                    type="text"
-                    id="message-text"
-                    placeholder="Write a message..."
-                    autocomplete="off"
-                >
-                <button type="submit">Send</button>
-            </form>
+                        <li>
+                            <a href="/profile/">
+                                <img class="circle story" src="{% static 'frontend/assets/images/profile_img.jpg' %}" alt="">
+                                <span>Profile</span>
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+
+                <div class="more">
+                    <button type="button" id="logout-btn">
+                        <img src="{% static 'frontend/assets/images/menu.png' %}" alt="">
+                        <span>Logout</span>
+                    </button>
+                </div>
+            </div>
+
+            <div class="nav_sm">
+                <div class="content">
+                    <a href="/home/">
+                        <img class="logo" src="{% static 'frontend/assets/images/logo_menu.png' %}" alt="">
+                    </a>
+
+                    <a href="/direct/">
+                        <img src="{% static 'frontend/assets/images/send.png' %}" alt="">
+                    </a>
+                </div>
+            </div>
         </div>
-    </section>
-</section>
 
-<template id="conversation-template">
-    <button type="button" class="conversation-item">
-        <img class="conversation-avatar" alt="User avatar">
+        <div class="nav_bottom">
+            <a href="/home/">
+                <img src="{% static 'frontend/assets/images/accueil.png' %}" alt="">
+            </a>
+            <a href="/explore/">
+                <img src="{% static 'frontend/assets/images/compass.png' %}" alt="">
+            </a>
+            <a href="/direct/">
+                <img src="{% static 'frontend/assets/images/send.png' %}" alt="">
+            </a>
+            <a href="/profile/">
+                <img class="circle story" src="{% static 'frontend/assets/images/profile_img.jpg' %}" alt="">
+            </a>
+        </div>
+    </div>
 
-        <span class="conversation-content">
-            <strong class="conversation-username"></strong>
-            <small class="conversation-last-message"></small>
-        </span>
-    </button>
-</template>
+    <main class="messages_container">
+        <aside class="inbox_panel">
+            <div class="inbox_header">
+                <div>
+                    <h1>Messages</h1>
+                    <p>Direct conversations</p>
+                </div>
 
-<template id="message-template">
-    <article class="message-item">
-        <p class="message-text"></p>
-        <span class="message-date"></span>
-    </article>
-</template>
+                <button type="button" id="refresh-conversations-btn">
+                    Refresh
+                </button>
+            </div>
+
+            <form id="start-conversation-form" class="start_conversation_form">
+                <input
+                    type="number"
+                    id="other-user-id"
+                    placeholder="User ID"
+                    min="1"
+                    required
+                >
+                <button type="submit">Start</button>
+            </form>
+
+            <div id="conversations-list" class="conversations_list">
+                <p class="empty-text">Loading conversations...</p>
+            </div>
+        </aside>
+
+        <section class="chat_panel">
+            <div id="empty-chat" class="empty_chat">
+                <img src="{% static 'frontend/assets/images/send.png' %}" alt="">
+                <h2>Your messages</h2>
+                <p>Send private messages to another user.</p>
+            </div>
+
+            <div id="active-chat" class="active_chat hidden">
+                <header class="chat_header">
+                    <div class="chat_user">
+                        <img
+                            id="chat-avatar"
+                            src="{% static 'frontend/assets/images/profile_img.jpg' %}"
+                            alt=""
+                        >
+
+                        <div>
+                            <h2 id="chat-username"></h2>
+                            <p id="chat-subtitle"></p>
+                        </div>
+                    </div>
+
+                    <button type="button" id="delete-conversation-btn">
+                        Delete
+                    </button>
+                </header>
+
+                <div id="messages-list" class="messages_list"></div>
+
+                <button type="button" id="load-more-messages-btn" class="load-more hidden">
+                    Load more
+                </button>
+
+                <form id="send-message-form" class="send_message_form">
+                    <input
+                        type="text"
+                        id="message-text"
+                        placeholder="Message..."
+                        autocomplete="off"
+                    >
+                    <button type="submit">Send</button>
+                </form>
+            </div>
+        </section>
+    </main>
+
+    <template id="conversation-template">
+        <button type="button" class="conversation_item">
+            <img class="conversation-avatar" src="{% static 'frontend/assets/images/profile_img.jpg' %}" alt="">
+
+            <span class="conversation_content">
+                <strong class="conversation-username"></strong>
+                <small class="conversation-last-message"></small>
+            </span>
+        </button>
+    </template>
+
+    <template id="message-template">
+        <article class="message_item">
+            <p class="message-text"></p>
+            <span class="message-date"></span>
+        </article>
+    </template>
+</div>
 {% endblock %}
 
 {% block extra_js %}

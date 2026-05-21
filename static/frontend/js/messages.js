@@ -5,6 +5,7 @@ const otherUserIdInput = document.getElementById("other-user-id");
 
 const emptyChat = document.getElementById("empty-chat");
 const activeChat = document.getElementById("active-chat");
+const chatAvatar = document.getElementById("chat-avatar");
 const chatUsername = document.getElementById("chat-username");
 const chatSubtitle = document.getElementById("chat-subtitle");
 const deleteConversationButton = document.getElementById("delete-conversation-btn");
@@ -16,7 +17,6 @@ const messageTextInput = document.getElementById("message-text");
 
 const conversationTemplate = document.getElementById("conversation-template");
 const messageTemplate = document.getElementById("message-template");
-const logoutButton = document.getElementById("logout-btn");
 
 let selectedConversation = null;
 let nextMessagesUrl = null;
@@ -51,14 +51,13 @@ function bindEvents() {
     deleteConversationButton.addEventListener("click", async () => {
         await deleteConversation();
     });
-
 }
 
 async function loadConversations() {
     conversationsList.innerHTML = `<p class="empty-text">Loading conversations...</p>`;
 
     try {
-        const data = await AppApi.request(AppApi.routes.conversations);
+        const data = await AppApi.request(`${AppApi.routes.conversations}?page_size=30`);
         const conversations = Array.isArray(data) ? data : data.results || [];
 
         conversationsList.innerHTML = "";
@@ -78,7 +77,7 @@ async function loadConversations() {
 
 function renderConversation(conversation) {
     const node = conversationTemplate.content.cloneNode(true);
-    const button = node.querySelector(".conversation-item");
+    const button = node.querySelector(".conversation_item");
     const avatar = node.querySelector(".conversation-avatar");
     const username = node.querySelector(".conversation-username");
     const lastMessage = node.querySelector(".conversation-last-message");
@@ -87,7 +86,10 @@ function renderConversation(conversation) {
     const message = conversation.last_message;
 
     button.dataset.conversationId = conversation.id;
-    avatar.src = otherUser.image ? AppApi.toAbsoluteUrl(otherUser.image) : "";
+    avatar.src = otherUser.image
+        ? AppApi.toAbsoluteUrl(otherUser.image)
+        : "/static/frontend/assets/images/profile_img.jpg";
+
     username.textContent = otherUser.username || `User ${otherUser.id || ""}`;
     lastMessage.textContent = message ? message.text : "No messages yet.";
 
@@ -102,7 +104,7 @@ function renderConversation(conversation) {
 }
 
 function markActiveConversation(conversationId) {
-    document.querySelectorAll(".conversation-item").forEach((item) => {
+    document.querySelectorAll(".conversation_item").forEach((item) => {
         item.classList.toggle(
             "active",
             Number(item.dataset.conversationId) === Number(conversationId)
@@ -115,6 +117,10 @@ function openChat(conversation) {
 
     emptyChat.classList.add("hidden");
     activeChat.classList.remove("hidden");
+
+    chatAvatar.src = otherUser.image
+        ? AppApi.toAbsoluteUrl(otherUser.image)
+        : "/static/frontend/assets/images/profile_img.jpg";
 
     chatUsername.textContent = otherUser.username || `User ${otherUser.id || ""}`;
     chatSubtitle.textContent = conversation.messages_count
@@ -196,7 +202,7 @@ async function loadMessages({ reset }) {
 
 function renderMessage(message) {
     const node = messageTemplate.content.cloneNode(true);
-    const item = node.querySelector(".message-item");
+    const item = node.querySelector(".message_item");
     const text = node.querySelector(".message-text");
     const date = node.querySelector(".message-date");
 
