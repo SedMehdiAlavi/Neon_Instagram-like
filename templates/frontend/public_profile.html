@@ -7,50 +7,143 @@
 <link rel="stylesheet" href="{% static 'frontend/css/public_profile.css' %}">
 {% endblock %}
 
-{% block content %}
-<section class="public-profile-card" data-user-id="{{ user_id }}">
-    <div class="profile-header">
-        <img id="public-profile-image" class="profile-image" alt="Profile image">
+{% block body %}
+<div class="post_page public_profile_page">
+    <div class="nav_menu">
+        <div class="fix_top">
+            <div class="nav">
+                <div class="logo">
+                    <a href="/home/">
+                        <img class="small-logo" src="{% static 'frontend/assets/images/instagram.png' %}" alt="logo">
+                        <img class="big-logo" src="{% static 'frontend/assets/images/logo_menu.png' %}" alt="logo">
+                    </a>
+                </div>
 
-        <div class="profile-info">
-            <div class="profile-title-row">
-                <h1 id="public-profile-username">Loading...</h1>
-                <button type="button" id="public-follow-btn" class="follow-button hidden"></button>
+                <div class="menu">
+                    <ul>
+                        <li>
+                            <a href="/home/">
+                                <img src="{% static 'frontend/assets/images/accueil.png' %}" alt="">
+                                <span>Home</span>
+                            </a>
+                        </li>
+
+                        <li>
+                            <a href="/explore/">
+                                <img src="{% static 'frontend/assets/images/compass.png' %}" alt="">
+                                <span>Explore</span>
+                            </a>
+                        </li>
+
+                        <li>
+                            <a href="/direct/">
+                                <img src="{% static 'frontend/assets/images/send.png' %}" alt="">
+                                <span>Messages</span>
+                            </a>
+                        </li>
+
+                        <li>
+                            <a href="/profile/">
+                                <img class="circle story" src="{% static 'frontend/assets/images/profile_img.jpg' %}" alt="">
+                                <span>Profile</span>
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+
+                <div class="more">
+                    <button type="button" id="logout-btn">
+                        <img src="{% static 'frontend/assets/images/menu.png' %}" alt="">
+                        <span>Logout</span>
+                    </button>
+                </div>
             </div>
 
-            <p id="public-profile-full-name"></p>
-            <p id="public-profile-biography"></p>
+            <div class="nav_sm">
+                <div class="content">
+                    <a href="/home/">
+                        <img class="logo" src="{% static 'frontend/assets/images/logo_menu.png' %}" alt="">
+                    </a>
 
-            <div class="profile-meta">
-                <span id="public-profile-privacy"></span>
-                <span id="public-posts-count">0 posts</span>
-                <span id="public-followers-count">0 followers</span>
-                <span id="public-following-count">0 following</span>
+                    <a href="/direct/">
+                        <img src="{% static 'frontend/assets/images/send.png' %}" alt="">
+                    </a>
+                </div>
             </div>
         </div>
-    </div>
-</section>
 
-<section class="posts-section">
-    <div class="section-header">
-        <h2>Posts</h2>
-        <button type="button" id="public-refresh-posts-btn">Refresh</button>
-    </div>
-
-    <div id="public-posts-grid" class="posts-grid">
-        <p class="empty-text">Loading posts...</p>
-    </div>
-</section>
-
-<template id="public-post-template">
-    <article class="post-tile">
-        <div class="post-media-wrap"></div>
-        <div class="post-overlay">
-            <span class="post-likes"></span>
-            <span class="post-comments"></span>
+        <div class="nav_bottom">
+            <a href="/home/">
+                <img src="{% static 'frontend/assets/images/accueil.png' %}" alt="">
+            </a>
+            <a href="/explore/">
+                <img src="{% static 'frontend/assets/images/compass.png' %}" alt="">
+            </a>
+            <a href="/direct/">
+                <img src="{% static 'frontend/assets/images/send.png' %}" alt="">
+            </a>
+            <a href="/profile/">
+                <img class="circle story" src="{% static 'frontend/assets/images/profile_img.jpg' %}" alt="">
+            </a>
         </div>
-    </article>
-</template>
+    </div>
+
+    <main class="public_profile_container" data-user-id="{{ user_id }}">
+        <section class="public_profile_header">
+            <div class="profile_avatar_wrap">
+                <img
+                    id="public-profile-image"
+                    class="profile_avatar"
+                    src="{% static 'frontend/assets/images/profile_img.jpg' %}"
+                    alt="profile"
+                >
+            </div>
+
+            <div class="profile_details">
+                <div class="profile_top">
+                    <h1 id="public-profile-username">Loading...</h1>
+
+                    <button type="button" id="public-follow-btn" class="follow_profile_btn hidden">
+                        Follow
+                    </button>
+                </div>
+
+                <div class="profile_stats">
+                    <span><strong id="public-posts-count">0</strong> posts</span>
+                    <span><strong id="public-followers-count">0</strong> followers</span>
+                    <span><strong id="public-following-count">0</strong> following</span>
+                </div>
+
+                <div class="profile_bio">
+                    <strong id="public-profile-full-name"></strong>
+                    <p id="public-profile-biography"></p>
+                    <span id="public-profile-privacy"></span>
+                </div>
+            </div>
+        </section>
+
+        <section class="profile_tabs">
+            <button type="button" class="active">
+                POSTS
+            </button>
+        </section>
+
+        <section id="public-posts-grid" class="profile_grid">
+            <p class="empty-text">Loading posts...</p>
+        </section>
+    </main>
+
+    <template id="public-post-template">
+        <article class="profile_post_tile">
+            <div class="profile_post_media"></div>
+
+            <div class="profile_post_overlay">
+                <span class="post-likes"></span>
+                <span class="post-comments"></span>
+            </div>
+        </article>
+    </template>
+</div>
 {% endblock %}
 
 {% block extra_js %}

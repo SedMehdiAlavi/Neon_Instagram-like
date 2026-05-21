@@ -1,5 +1,5 @@
-const profileCard = document.querySelector(".public-profile-card");
-const targetUserId = Number(profileCard.dataset.userId);
+const profileContainer = document.querySelector(".public_profile_container");
+const targetUserId = Number(profileContainer.dataset.userId);
 
 const profileImage = document.getElementById("public-profile-image");
 const profileUsername = document.getElementById("public-profile-username");
@@ -12,9 +12,7 @@ const followingCount = document.getElementById("public-following-count");
 const followButton = document.getElementById("public-follow-btn");
 
 const postsGrid = document.getElementById("public-posts-grid");
-const refreshPostsButton = document.getElementById("public-refresh-posts-btn");
 const postTemplate = document.getElementById("public-post-template");
-const logoutButton = document.getElementById("logout-btn");
 
 let currentProfile = null;
 
@@ -28,17 +26,8 @@ document.addEventListener("DOMContentLoaded", async () => {
 });
 
 function bindEvents() {
-    refreshPostsButton.addEventListener("click", async () => {
-        await loadUserPosts();
-    });
-
     followButton.addEventListener("click", async () => {
         await toggleFollow();
-    });
-
-    logoutButton.addEventListener("click", () => {
-        AppApi.clearAuth();
-        window.location.href = "/";
     });
 }
 
@@ -56,13 +45,17 @@ async function loadPublicProfile() {
 function renderProfile(profile) {
     const currentUser = AppApi.getUser();
 
-    profileImage.src = profile.image ? AppApi.toAbsoluteUrl(profile.image) : "";
+    profileImage.src = profile.image
+        ? AppApi.toAbsoluteUrl(profile.image)
+        : "/static/frontend/assets/images/profile_img.jpg";
+
     profileUsername.textContent = profile.username || "unknown";
     profileFullName.textContent = profile.full_name || "";
     profileBiography.textContent = profile.biography || "";
-    profilePrivacy.textContent = profile.is_private ? "Private" : "Public";
-    followersCount.textContent = `${profile.followers_count || 0} followers`;
-    followingCount.textContent = `${profile.following_count || 0} following`;
+    profilePrivacy.textContent = profile.is_private ? "Private account" : "Public account";
+
+    followersCount.textContent = profile.followers_count || 0;
+    followingCount.textContent = profile.following_count || 0;
 
     if (currentUser && Number(currentUser.id) === Number(profile.user)) {
         followButton.classList.add("hidden");
@@ -81,7 +74,7 @@ async function loadUserPosts() {
         const posts = Array.isArray(data) ? data : data.results || [];
 
         postsGrid.innerHTML = "";
-        postsCount.textContent = `${posts.length} posts`;
+        postsCount.textContent = posts.length;
 
         if (!posts.length) {
             postsGrid.innerHTML = `<p class="empty-text">No posts yet.</p>`;
@@ -127,7 +120,7 @@ async function toggleFollow() {
         }
 
         updateFollowButton();
-        followersCount.textContent = `${currentProfile.followers_count || 0} followers`;
+        followersCount.textContent = currentProfile.followers_count || 0;
     } catch (error) {
         alert(error.message);
     } finally {
@@ -142,7 +135,8 @@ function updateFollowButton() {
 
 function renderPostTile(post) {
     const node = postTemplate.content.cloneNode(true);
-    const mediaWrap = node.querySelector(".post-media-wrap");
+
+    const mediaWrap = node.querySelector(".profile_post_media");
     const likes = node.querySelector(".post-likes");
     const comments = node.querySelector(".post-comments");
 
