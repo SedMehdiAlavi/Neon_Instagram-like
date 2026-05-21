@@ -7,84 +7,190 @@
 <link rel="stylesheet" href="{% static 'frontend/css/profile.css' %}">
 {% endblock %}
 
-{% block content %}
-<section class="profile-card">
-    <div class="profile-header">
-        <img id="profile-image" class="profile-image" alt="Profile image">
+{% block body %}
+<div class="post_page profile_page">
+    <div class="nav_menu">
+        <div class="fix_top">
+            <div class="nav">
+                <div class="logo">
+                    <a href="/home/">
+                        <img class="small-logo" src="{% static 'frontend/assets/images/instagram.png' %}" alt="logo">
+                        <img class="big-logo" src="{% static 'frontend/assets/images/logo_menu.png' %}" alt="logo">
+                    </a>
+                </div>
 
-        <div class="profile-info">
-            <h1 id="profile-username">Loading...</h1>
-            <p id="profile-full-name"></p>
-            <p id="profile-phone"></p>
-            <p id="profile-biography"></p>
+                <div class="menu">
+                    <ul>
+                        <li>
+                            <a href="/home/">
+                                <img src="{% static 'frontend/assets/images/accueil.png' %}" alt="">
+                                <span>Home</span>
+                            </a>
+                        </li>
 
-            <div class="profile-meta">
-                <span id="profile-privacy"></span>
-                <span id="profile-posts-count">0 posts</span>
-                <span id="profile-followers-count">0 followers</span>
-                <span id="profile-following-count">0 following</span>
+                        <li>
+                            <a href="/explore/">
+                                <img src="{% static 'frontend/assets/images/compass.png' %}" alt="">
+                                <span>Explore</span>
+                            </a>
+                        </li>
+
+                        <li>
+                            <a href="/direct/">
+                                <img src="{% static 'frontend/assets/images/send.png' %}" alt="">
+                                <span>Messages</span>
+                            </a>
+                        </li>
+
+                        <li>
+                            <a class="active" href="/profile/">
+                                <img class="circle story" src="{% static 'frontend/assets/images/profile_img.jpg' %}" alt="">
+                                <span>Profile</span>
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+
+                <div class="more">
+                    <button type="button" id="logout-btn">
+                        <img src="{% static 'frontend/assets/images/menu.png' %}" alt="">
+                        <span>Logout</span>
+                    </button>
+                </div>
+            </div>
+
+            <div class="nav_sm">
+                <div class="content">
+                    <a href="/home/">
+                        <img class="logo" src="{% static 'frontend/assets/images/logo_menu.png' %}" alt="">
+                    </a>
+
+                    <a href="/direct/">
+                        <img src="{% static 'frontend/assets/images/send.png' %}" alt="">
+                    </a>
+                </div>
             </div>
         </div>
-    </div>
-</section>
 
-<section class="edit-card">
-    <div class="section-header">
-        <h2>Edit Profile</h2>
-    </div>
-
-    <form id="profile-form" class="profile-form">
-        <label>
-            Username
-            <input type="text" id="username" name="username">
-        </label>
-
-        <label>
-            Full name
-            <input type="text" id="full-name" name="full_name">
-        </label>
-
-        <label>
-            Biography
-            <textarea id="biography" name="biography"></textarea>
-        </label>
-
-        <label>
-            Image
-            <input type="file" id="image" name="image" accept="image/*">
-        </label>
-
-        <label class="checkbox-label">
-            <input type="checkbox" id="is-private" name="is_private">
-            Private profile
-        </label>
-
-        <button type="submit">Save Changes</button>
-    </form>
-
-    <p id="profile-message" class="profile-message"></p>
-</section>
-
-<section class="posts-section">
-    <div class="section-header">
-        <h2>My Posts</h2>
-        <button type="button" id="refresh-posts-btn">Refresh</button>
-    </div>
-
-    <div id="posts-grid" class="posts-grid">
-        <p class="empty-text">Loading posts...</p>
-    </div>
-</section>
-
-<template id="profile-post-template">
-    <article class="post-tile">
-        <div class="post-media-wrap"></div>
-        <div class="post-overlay">
-            <span class="post-likes"></span>
-            <span class="post-comments"></span>
+        <div class="nav_bottom">
+            <a href="/home/">
+                <img src="{% static 'frontend/assets/images/accueil.png' %}" alt="">
+            </a>
+            <a href="/explore/">
+                <img src="{% static 'frontend/assets/images/compass.png' %}" alt="">
+            </a>
+            <a href="/direct/">
+                <img src="{% static 'frontend/assets/images/send.png' %}" alt="">
+            </a>
+            <a href="/profile/">
+                <img class="circle story" src="{% static 'frontend/assets/images/profile_img.jpg' %}" alt="">
+            </a>
         </div>
-    </article>
-</template>
+    </div>
+
+    <main class="profile_container">
+        <section class="profile_header">
+            <div class="profile_avatar_wrap">
+                <img id="profile-image" class="profile_avatar" src="{% static 'frontend/assets/images/profile_img.jpg' %}" alt="profile">
+            </div>
+
+            <div class="profile_details">
+                <div class="profile_top">
+                    <h1 id="profile-username">Loading...</h1>
+
+                    <button type="button" id="open-edit-profile-btn" class="edit_profile_btn">
+                        Edit profile
+                    </button>
+                </div>
+
+                <div class="profile_stats">
+                    <span><strong id="profile-posts-count">0</strong> posts</span>
+                    <span><strong id="profile-followers-count">0</strong> followers</span>
+                    <span><strong id="profile-following-count">0</strong> following</span>
+                </div>
+
+                <div class="profile_bio">
+                    <strong id="profile-full-name"></strong>
+                    <p id="profile-biography"></p>
+                    <span id="profile-privacy"></span>
+                </div>
+            </div>
+        </section>
+
+        <section class="profile_tabs">
+            <button type="button" id="posts-tab" class="active">
+                POSTS
+            </button>
+
+            <button type="button" id="saved-tab">
+                SAVED
+            </button>
+        </section>
+
+        <section id="posts-grid" class="profile_grid">
+            <p class="empty-text">Loading posts...</p>
+        </section>
+
+        <section id="saved-grid" class="profile_grid hidden">
+            <p class="empty-text">Loading saved posts...</p>
+        </section>
+    </main>
+
+    <div id="edit-profile-modal" class="ig-modal hidden">
+        <div class="ig-modal-backdrop" id="close-edit-profile-backdrop"></div>
+
+        <div class="ig-modal-card">
+            <div class="ig-modal-header">
+                <h3>Edit profile</h3>
+                <button type="button" id="close-edit-profile-btn">×</button>
+            </div>
+
+            <form id="profile-form" class="profile-form">
+                <label>
+                    Username
+                    <input type="text" id="username" name="username">
+                </label>
+
+                <label>
+                    Full name
+                    <input type="text" id="full-name" name="full_name">
+                </label>
+
+                <label>
+                    Biography
+                    <textarea id="biography" name="biography"></textarea>
+                </label>
+
+                <label>
+                    Profile image
+                    <input type="file" id="image" name="image" accept="image/*">
+                </label>
+
+                <label class="checkbox-label">
+                    <input type="checkbox" id="is-private" name="is_private">
+                    Private profile
+                </label>
+
+                <button type="submit" class="save-profile-btn">
+                    Save changes
+                </button>
+            </form>
+
+            <p id="profile-message" class="profile-message"></p>
+        </div>
+    </div>
+
+    <template id="profile-post-template">
+        <article class="profile_post_tile">
+            <div class="profile_post_media"></div>
+
+            <div class="profile_post_overlay">
+                <span class="post-likes"></span>
+                <span class="post-comments"></span>
+            </div>
+        </article>
+    </template>
+</div>
 {% endblock %}
 
 {% block extra_js %}

@@ -18,7 +18,15 @@
             Profile
         </a>
 
-        {% block sidebar_actions %}{% endblock %}
+        {% if page_name == "home" %}
+            <button type="button" class="nav-link" id="open-create-post-btn">
+                Create Post
+            </button>
+
+            <button type="button" class="nav-link" id="open-create-story-btn">
+                Create Story
+            </button>
+        {% endif %}
 
         <button type="button" class="nav-link" id="logout-btn">
             Logout

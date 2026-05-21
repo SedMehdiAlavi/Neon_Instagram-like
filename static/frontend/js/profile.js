@@ -1,12 +1,21 @@
 const profileImage = document.getElementById("profile-image");
 const profileUsername = document.getElementById("profile-username");
 const profileFullName = document.getElementById("profile-full-name");
-const profilePhone = document.getElementById("profile-phone");
 const profileBiography = document.getElementById("profile-biography");
 const profilePrivacy = document.getElementById("profile-privacy");
 const profilePostsCount = document.getElementById("profile-posts-count");
 const profileFollowersCount = document.getElementById("profile-followers-count");
 const profileFollowingCount = document.getElementById("profile-following-count");
+
+const postsTab = document.getElementById("posts-tab");
+const savedTab = document.getElementById("saved-tab");
+const postsGrid = document.getElementById("posts-grid");
+const savedGrid = document.getElementById("saved-grid");
+
+const openEditProfileButton = document.getElementById("open-edit-profile-btn");
+const editProfileModal = document.getElementById("edit-profile-modal");
+const closeEditProfileButton = document.getElementById("close-edit-profile-btn");
+const closeEditProfileBackdrop = document.getElementById("close-edit-profile-backdrop");
 
 const profileForm = document.getElementById("profile-form");
 const profileMessage = document.getElementById("profile-message");
@@ -17,9 +26,6 @@ const biographyInput = document.getElementById("biography");
 const imageInput = document.getElementById("image");
 const isPrivateInput = document.getElementById("is-private");
 
-const postsGrid = document.getElementById("posts-grid");
-const refreshPostsButton = document.getElementById("refresh-posts-btn");
-const logoutButton = document.getElementById("logout-btn");
 const postTemplate = document.getElementById("profile-post-template");
 
 let currentProfile = null;
@@ -34,39 +40,58 @@ document.addEventListener("DOMContentLoaded", async () => {
 });
 
 function bindEvents() {
+    postsTab.addEventListener("click", async () => {
+        activateTab("posts");
+        await loadMyPosts();
+    });
+
+    savedTab.addEventListener("click", async () => {
+        activateTab("saved");
+        await loadSavedPosts();
+    });
+
+    openEditProfileButton.addEventListener("click", () => {
+        openEditProfileModal();
+    });
+
+    closeEditProfileButton.addEventListener("click", () => {
+        closeEditProfileModal();
+    });
+
+    closeEditProfileBackdrop.addEventListener("click", () => {
+        closeEditProfileModal();
+    });
+
     profileForm.addEventListener("submit", async (event) => {
         event.preventDefault();
         await updateProfile();
     });
-
-    refreshPostsButton.addEventListener("click", async () => {
-        await loadMyPosts();
-    });
-
 }
 
 async function loadProfile() {
     try {
         currentProfile = await AppApi.request(AppApi.routes.myProfile);
+
         renderProfile(currentProfile);
         fillProfileForm(currentProfile);
     } catch (error) {
-        showProfileMessage(error.message, "error");
+        profileUsername.textContent = "Profile unavailable";
+        profileBiography.textContent = error.message;
     }
 }
 
 function renderProfile(profile) {
     profileImage.src = profile.image
         ? AppApi.toAbsoluteUrl(profile.image)
-        : "";
+        : "/static/frontend/assets/images/profile_img.jpg";
 
     profileUsername.textContent = profile.username || "unknown";
     profileFullName.textContent = profile.full_name || "";
-    profilePhone.textContent = profile.phone ? `Phone: ${profile.phone}` : "";
     profileBiography.textContent = profile.biography || "";
-    profilePrivacy.textContent = profile.is_private ? "Private" : "Public";
-    profileFollowersCount.textContent = `${profile.followers_count || 0} followers`;
-    profileFollowingCount.textContent = `${profile.following_count || 0} following`;
+    profilePrivacy.textContent = profile.is_private ? "Private account" : "Public account";
+
+    profileFollowersCount.textContent = profile.followers_count || 0;
+    profileFollowingCount.textContent = profile.following_count || 0;
 }
 
 function fillProfileForm(profile) {
@@ -100,6 +125,10 @@ async function updateProfile() {
         imageInput.value = "";
 
         showProfileMessage("Profile updated successfully.", "success");
+
+        setTimeout(() => {
+            closeEditProfileModal();
+        }, 700);
     } catch (error) {
         showProfileMessage(error.message, "error");
     }
@@ -117,7 +146,7 @@ async function loadMyPosts() {
         const posts = Array.isArray(data) ? data : data.results || [];
 
         postsGrid.innerHTML = "";
-        profilePostsCount.textContent = `${posts.length} posts`;
+        profilePostsCount.textContent = posts.length;
 
         if (!posts.length) {
             postsGrid.innerHTML = `<p class="empty-text">No posts yet.</p>`;
@@ -132,9 +161,31 @@ async function loadMyPosts() {
     }
 }
 
+async function loadSavedPosts() {
+    savedGrid.innerHTML = `<p class="empty-text">Loading saved posts...</p>`;
+
+    try {
+        const data = await AppApi.request(`${AppApi.routes.savedPosts}?page_size=30`);
+        const posts = Array.isArray(data) ? data : data.results || [];
+
+        savedGrid.innerHTML = "";
+
+        if (!posts.length) {
+            savedGrid.innerHTML = `<p class="empty-text">No saved posts yet.</p>`;
+            return;
+        }
+
+        posts.forEach((post) => {
+            savedGrid.appendChild(renderPostTile(post));
+        });
+    } catch (error) {
+        savedGrid.innerHTML = `<p class="empty-text">${error.message}</p>`;
+    }
+}
+
 function renderPostTile(post) {
     const node = postTemplate.content.cloneNode(true);
-    const mediaWrap = node.querySelector(".post-media-wrap");
+    const mediaWrap = node.querySelector(".profile_post_media");
     const likes = node.querySelector(".post-likes");
     const comments = node.querySelector(".post-comments");
 
@@ -161,6 +212,28 @@ function createMediaElement(url) {
     image.src = absoluteUrl;
     image.alt = "post media";
     return image;
+}
+
+function activateTab(tabName) {
+    const isPostsTab = tabName === "posts";
+
+    postsTab.classList.toggle("active", isPostsTab);
+    savedTab.classList.toggle("active", !isPostsTab);
+
+    postsGrid.classList.toggle("hidden", !isPostsTab);
+    savedGrid.classList.toggle("hidden", isPostsTab);
+}
+
+function openEditProfileModal() {
+    profileMessage.textContent = "";
+    profileMessage.className = "profile-message";
+    editProfileModal.classList.remove("hidden");
+}
+
+function closeEditProfileModal() {
+    editProfileModal.classList.add("hidden");
+    profileMessage.textContent = "";
+    profileMessage.className = "profile-message";
 }
 
 function showProfileMessage(message, type) {
