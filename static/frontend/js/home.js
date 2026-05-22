@@ -13,6 +13,10 @@ const closeSearchPanelButton = document.getElementById("close-search-panel");
 const searchForm = document.getElementById("search-form");
 const searchInput = document.getElementById("search-input");
 const searchResultsList = document.getElementById("search-results-list");
+const searchTabs = document.getElementById("search-tabs");
+const searchUsersTab = document.getElementById("search-users-tab");
+const searchPostsTab = document.getElementById("search-posts-tab");
+const searchPostResultsList = document.getElementById("search-post-results-list");
 const mobileSearchForm = document.getElementById("mobile-search-form");
 const mobileSearchInput = document.getElementById("mobile-search-input");
 
@@ -48,8 +52,17 @@ document.addEventListener("DOMContentLoaded", async () => {
 });
 
 function bindEvents() {
-    addSafeEventListener(loadMoreButton, "click", async () => {
-        await loadFeed({ reset: false });
+    addSafeEventListener(searchForm, "submit", async (event) => {
+    event.preventDefault();
+    await searchSidebar();
+    });
+
+    addSafeEventListener(searchUsersTab, "click", () => {
+        activateSearchTab("users");
+    });
+
+    addSafeEventListener(searchPostsTab, "click", () => {
+        activateSearchTab("posts");
     });
 
     addSafeEventListener(openSearchPanelButton, "click", () => {
@@ -389,17 +402,31 @@ function renderComment(comment) {
     return item;
 }
 
-async function searchUsers() {
+async function searchSidebar() {
     const query = searchInput.value.trim();
 
     if (!query) {
         return;
     }
 
-    searchResultsList.innerHTML = `<p class="empty-text">Searching...</p>`;
+    searchTabs.classList.remove("hidden");
+    searchResultsList.innerHTML = `<p class="empty-text">Searching users...</p>`;
+    searchPostResultsList.innerHTML = `<p class="empty-text">Searching posts...</p>`;
 
+    await Promise.all([
+        searchSidebarUsers(query),
+        searchSidebarPosts(query),
+    ]);
+
+    activateSearchTab("users");
+}
+
+async function searchSidebarUsers(query) {
     try {
-        const data = await AppApi.request(`${AppApi.routes.searchUsers}?q=${encodeURIComponent(query)}&page_size=8`);
+        const data = await AppApi.request(
+            `${AppApi.routes.searchUsers}?q=${encodeURIComponent(query)}&page_size=8`
+        );
+
         const users = Array.isArray(data) ? data : data.results || [];
 
         searchResultsList.innerHTML = "";
@@ -414,6 +441,31 @@ async function searchUsers() {
         });
     } catch (error) {
         searchResultsList.innerHTML = `<p class="empty-text">${error.message}</p>`;
+    }
+}
+
+async function searchSidebarPosts(query) {
+    const cleanQuery = query.replace(/^#/, "");
+
+    try {
+        const data = await AppApi.request(
+            `${AppApi.routes.searchPosts}?q=${encodeURIComponent(cleanQuery)}&page_size=8`
+        );
+
+        const posts = Array.isArray(data) ? data : data.results || [];
+
+        searchPostResultsList.innerHTML = "";
+
+        if (!posts.length) {
+            searchPostResultsList.innerHTML = `<p class="empty-text">No posts found.</p>`;
+            return;
+        }
+
+        posts.forEach((post) => {
+            searchPostResultsList.appendChild(renderSearchPost(post));
+        });
+    } catch (error) {
+        searchPostResultsList.innerHTML = `<p class="empty-text">${error.message}</p>`;
     }
 }
 
@@ -449,6 +501,58 @@ function renderSearchUser(user) {
     });
 
     return card;
+}
+
+function renderSearchPost(post) {
+    const card = document.createElement("article");
+    card.className = "search_post_card";
+
+    const hashtags = Array.isArray(post.hashtags)
+        ? post.hashtags.map((tag) => `#${tag}`).join(" ")
+        : "";
+
+    card.innerHTML = `
+        <div class="search_post_media"></div>
+
+        <div class="search_post_info">
+            <strong>${AppApi.escapeHtml(post.username || "unknown")}</strong>
+            <p>${AppApi.escapeHtml(post.caption || "")}</p>
+            <p class="hashtags">${AppApi.escapeHtml(hashtags)}</p>
+            <span>♥ ${post.likes_count || 0} · 💬 ${post.comments_count || 0}</span>
+        </div>
+    `;
+
+    card.querySelector(".search_post_media").appendChild(createSearchPostMedia(post.media));
+
+    return card;
+}
+
+function createSearchPostMedia(url) {
+    const absoluteUrl = AppApi.toAbsoluteUrl(url);
+    const isVideo = /\.(mp4|mov|mkv|webm)$/i.test(absoluteUrl);
+
+    if (isVideo) {
+        const video = document.createElement("video");
+        video.src = absoluteUrl;
+        video.muted = true;
+        video.playsInline = true;
+        return video;
+    }
+
+    const image = document.createElement("img");
+    image.src = absoluteUrl;
+    image.alt = "post media";
+    return image;
+}
+
+function activateSearchTab(tabName) {
+    const isUsersTab = tabName === "users";
+
+    searchUsersTab.classList.toggle("active", isUsersTab);
+    searchPostsTab.classList.toggle("active", !isUsersTab);
+
+    searchResultsList.classList.toggle("hidden", !isUsersTab);
+    searchPostResultsList.classList.toggle("hidden", isUsersTab);
 }
 
 function renderSuggestion(user) {

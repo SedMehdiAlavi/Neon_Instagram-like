@@ -120,7 +120,18 @@
             <input type="text" id="search-input" placeholder="Search users or hashtags">
         </form>
 
-        <div id="search-results-list" class="find"></div>
+        <div id="search-tabs" class="search_tabs hidden">
+            <button type="button" id="search-users-tab" class="active">
+                Users
+            </button>
+
+            <button type="button" id="search-posts-tab">
+                Posts
+            </button>
+        </div>
+
+<div id="search-results-list" class="find"></div>
+<div id="search-post-results-list" class="find search_posts_results hidden"></div>
     </aside>
 
     <div class="second_container">
