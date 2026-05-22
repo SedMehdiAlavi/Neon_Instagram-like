@@ -1,7 +1,10 @@
 const conversationsList = document.getElementById("conversations-list");
 const refreshConversationsButton = document.getElementById("refresh-conversations-btn");
 const startConversationForm = document.getElementById("start-conversation-form");
-const otherUserIdInput = document.getElementById("other-user-id");
+
+const conversationUserSearchInput = document.getElementById("conversation-user-search");
+const conversationUserResults = document.getElementById("conversation-user-results");
+const conversationUserTemplate = document.getElementById("conversation-user-template");
 
 const emptyChat = document.getElementById("empty-chat");
 const activeChat = document.getElementById("active-chat");
@@ -27,6 +30,12 @@ document.addEventListener("DOMContentLoaded", async () => {
     bindEvents();
 
     await loadConversations();
+
+    const initialUserId = new URLSearchParams(window.location.search).get("user_id");
+
+    if (initialUserId) {
+        await createOrOpenConversation(Number(initialUserId));
+}
 });
 
 function bindEvents() {
@@ -129,8 +138,64 @@ function openChat(conversation) {
 }
 
 async function startConversation() {
-    const otherUserId = Number(otherUserIdInput.value);
+    const query = conversationUserSearchInput.value.trim();
 
+    if (!query) {
+        return;
+    }
+
+    conversationUserResults.classList.remove("hidden");
+    conversationUserResults.innerHTML = `<p class="empty-text">Searching users...</p>`;
+
+    try {
+        const data = await AppApi.request(
+            `${AppApi.routes.searchUsers}?q=${encodeURIComponent(query)}&page_size=8`
+        );
+
+        const users = Array.isArray(data) ? data : data.results || [];
+
+        conversationUserResults.innerHTML = "";
+
+        if (!users.length) {
+            conversationUserResults.innerHTML = `<p class="empty-text">No users found.</p>`;
+            return;
+        }
+
+        users.forEach((user) => {
+            conversationUserResults.appendChild(renderConversationUser(user));
+        });
+    } catch (error) {
+        conversationUserResults.innerHTML = `<p class="empty-text">${error.message}</p>`;
+    }
+}
+
+
+function renderConversationUser(user) {
+    const node = conversationUserTemplate.content.cloneNode(true);
+
+    const button = node.querySelector(".conversation_user_item");
+    const avatar = node.querySelector(".conversation-user-avatar");
+    const username = node.querySelector(".conversation-user-username");
+    const fullName = node.querySelector(".conversation-user-full-name");
+
+    const targetUserId = user.user || user.id;
+
+    avatar.src = user.image
+        ? AppApi.toAbsoluteUrl(user.image)
+        : "/static/frontend/assets/images/profile_img.jpg";
+
+    username.textContent = user.username || "unknown";
+    fullName.textContent = user.full_name || "";
+
+    button.addEventListener("click", async () => {
+        await createOrOpenConversation(targetUserId);
+    });
+
+    return node;
+}
+
+
+async function createOrOpenConversation(otherUserId) {
     if (!otherUserId) {
         return;
     }
@@ -144,16 +209,23 @@ async function startConversation() {
         });
 
         selectedConversation = conversation;
-        otherUserIdInput.value = "";
+        conversationUserSearchInput.value = "";
+        conversationUserResults.innerHTML = "";
+        conversationUserResults.classList.add("hidden");
 
         await loadConversations();
         openChat(conversation);
         markActiveConversation(conversation.id);
         await loadMessages({ reset: true });
+
+        const url = new URL(window.location.href);
+        url.searchParams.delete("user_id");
+        window.history.replaceState({}, "", url);
     } catch (error) {
         alert(error.message);
     }
 }
+
 
 async function loadMessages({ reset }) {
     if (!selectedConversation) {

@@ -165,6 +165,59 @@
     font-weight: 700;
 }
 
+.conversation_user_results {
+    display: grid;
+    padding: 0 18px 14px;
+    border-bottom: 1px solid #efefef;
+}
+
+.conversation_user_item {
+    width: 100%;
+    min-height: 58px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 8px 0;
+    border: 0;
+    background: #ffffff;
+    color: #262626;
+    text-align: left;
+}
+
+.conversation_user_item:hover {
+    background: #fafafa;
+}
+
+.conversation-user-avatar {
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    object-fit: cover;
+    background: #efefef;
+}
+
+.conversation-user-content {
+    min-width: 0;
+}
+
+.conversation-user-content strong,
+.conversation-user-content small {
+    display: block;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+
+.conversation-user-content strong {
+    font-size: 14px;
+}
+
+.conversation-user-content small {
+    margin-top: 3px;
+    color: #8e8e8e;
+    font-size: 12px;
+}
+
 .conversations_list {
     display: grid;
 }

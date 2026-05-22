@@ -103,14 +103,16 @@
 
             <form id="start-conversation-form" class="start_conversation_form">
                 <input
-                    type="number"
-                    id="other-user-id"
-                    placeholder="User ID"
-                    min="1"
+                    type="search"
+                    id="conversation-user-search"
+                    placeholder="Search username..."
+                    autocomplete="off"
                     required
                 >
-                <button type="submit">Start</button>
+                <button type="submit">Search</button>
             </form>
+
+            <div id="conversation-user-results" class="conversation_user_results hidden"></div>
 
             <div id="conversations-list" class="conversations_list">
                 <p class="empty-text">Loading conversations...</p>
@@ -170,6 +172,17 @@
             <span class="conversation_content">
                 <strong class="conversation-username"></strong>
                 <small class="conversation-last-message"></small>
+            </span>
+        </button>
+    </template>
+
+    <template id="conversation-user-template">
+        <button type="button" class="conversation_user_item">
+            <img class="conversation-user-avatar" src="{% static 'frontend/assets/images/profile_img.jpg' %}" alt="">
+
+            <span class="conversation-user-content">
+                <strong class="conversation-user-username"></strong>
+                <small class="conversation-user-full-name"></small>
             </span>
         </button>
     </template>
