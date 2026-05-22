@@ -10,6 +10,7 @@ const postsCount = document.getElementById("public-posts-count");
 const followersCount = document.getElementById("public-followers-count");
 const followingCount = document.getElementById("public-following-count");
 const followButton = document.getElementById("public-follow-btn");
+const messageButton = document.getElementById("public-message-btn");
 
 const postsGrid = document.getElementById("public-posts-grid");
 const postTemplate = document.getElementById("public-post-template");
@@ -28,6 +29,14 @@ document.addEventListener("DOMContentLoaded", async () => {
 function bindEvents() {
     followButton.addEventListener("click", async () => {
         await toggleFollow();
+    });
+
+    messageButton.addEventListener("click", () => {
+    if (!currentProfile) {
+        return;
+    }
+
+    window.location.href = `/direct/?user_id=${currentProfile.user}`;
     });
 }
 
@@ -58,13 +67,15 @@ function renderProfile(profile) {
     followingCount.textContent = profile.following_count || 0;
 
     if (currentUser && Number(currentUser.id) === Number(profile.user)) {
-        followButton.classList.add("hidden");
-        return;
+    followButton.classList.add("hidden");
+    messageButton.classList.add("hidden");
+    return;
     }
 
     followButton.classList.remove("hidden");
+    messageButton.classList.remove("hidden");
     updateFollowButton();
-}
+    }
 
 async function loadUserPosts() {
     postsGrid.innerHTML = `<p class="empty-text">Loading posts...</p>`;

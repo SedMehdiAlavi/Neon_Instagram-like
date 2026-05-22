@@ -360,3 +360,19 @@
         gap: 2px;
     }
 }
+
+.message_profile_btn {
+    min-width: 92px;
+    min-height: 32px;
+    padding: 0 16px;
+    border: 1px solid #dbdbdb;
+    border-radius: 8px;
+    background: #ffffff;
+    color: #262626;
+    font-size: 14px;
+    font-weight: 700;
+}
+
+.message_profile_btn:hover {
+    background: #f2f2f2;
+}
