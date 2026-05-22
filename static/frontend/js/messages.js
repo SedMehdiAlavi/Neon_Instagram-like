@@ -23,6 +23,7 @@ const messageTemplate = document.getElementById("message-template");
 
 let selectedConversation = null;
 let nextMessagesUrl = null;
+let searchTimeout = null;
 
 document.addEventListener("DOMContentLoaded", async () => {
     AppApi.requireAuth();
@@ -43,9 +44,16 @@ function bindEvents() {
         await loadConversations();
     });
 
-    startConversationForm.addEventListener("submit", async (event) => {
-        event.preventDefault();
-        await startConversation();
+    startConversationForm.addEventListener("submit", (event) => {
+    event.preventDefault();
+    });
+
+    conversationUserSearchInput.addEventListener("input", () => {
+        clearTimeout(searchTimeout);
+
+        searchTimeout = setTimeout(async () => {
+            await searchConversationUsers();
+        }, 350);
     });
 
     sendMessageForm.addEventListener("submit", async (event) => {
@@ -137,10 +145,12 @@ function openChat(conversation) {
         : "No messages yet.";
 }
 
-async function startConversation() {
+async function searchConversationUsers() {
     const query = conversationUserSearchInput.value.trim();
 
     if (!query) {
+        conversationUserResults.innerHTML = "";
+        conversationUserResults.classList.add("hidden");
         return;
     }
 
@@ -168,6 +178,31 @@ async function startConversation() {
         conversationUserResults.innerHTML = `<p class="empty-text">${error.message}</p>`;
     }
 }
+
+    conversationUserResults.classList.remove("hidden");
+    conversationUserResults.innerHTML = `<p class="empty-text">Searching users...</p>`;
+
+    try {
+        const data = await AppApi.request(
+            `${AppApi.routes.searchUsers}?q=${encodeURIComponent(query)}&page_size=8`
+        );
+
+        const users = Array.isArray(data) ? data : data.results || [];
+
+        conversationUserResults.innerHTML = "";
+
+        if (!users.length) {
+            conversationUserResults.innerHTML = `<p class="empty-text">No users found.</p>`;
+            return;
+        }
+
+        users.forEach((user) => {
+            conversationUserResults.appendChild(renderConversationUser(user));
+        });
+    } catch (error) {
+        conversationUserResults.innerHTML = `<p class="empty-text">${error.message}</p>`;
+    }
+
 
 
 function renderConversationUser(user) {
