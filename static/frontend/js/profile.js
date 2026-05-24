@@ -1,248 +1,489 @@
-const profileImage = document.getElementById("profile-image");
-const profileUsername = document.getElementById("profile-username");
-const profileFullName = document.getElementById("profile-full-name");
-const profileBiography = document.getElementById("profile-biography");
-const profilePrivacy = document.getElementById("profile-privacy");
-const profilePostsCount = document.getElementById("profile-posts-count");
-const profileFollowersCount = document.getElementById("profile-followers-count");
-const profileFollowingCount = document.getElementById("profile-following-count");
+    const API_BASE_URL = window.location.origin;
 
-const postsTab = document.getElementById("posts-tab");
-const savedTab = document.getElementById("saved-tab");
-const postsGrid = document.getElementById("posts-grid");
-const savedGrid = document.getElementById("saved-grid");
+    const STORAGE_KEYS = {
+      access: "access_token",
+      refresh: "refresh_token",
+      user: "user",
+    };
 
-const openEditProfileButton = document.getElementById("open-edit-profile-btn");
-const editProfileModal = document.getElementById("edit-profile-modal");
-const closeEditProfileButton = document.getElementById("close-edit-profile-btn");
-const closeEditProfileBackdrop = document.getElementById("close-edit-profile-backdrop");
+    const routes = {
+      logout: `${API_BASE_URL}/account/logout/`,
+      myProfile: `${API_BASE_URL}/account/profiles/me/`,
+      userPosts: (userId) => `${API_BASE_URL}/content/posts/user/${userId}/`,
+      savedPosts: `${API_BASE_URL}/content/saved-posts/`,
+    };
 
-const profileForm = document.getElementById("profile-form");
-const profileMessage = document.getElementById("profile-message");
+    const tabButtons = Array.from(document.querySelectorAll(".tab-btn"));
+    const postGrids = Array.from(document.querySelectorAll(".post-grid"));
 
-const usernameInput = document.getElementById("username");
-const fullNameInput = document.getElementById("full-name");
-const biographyInput = document.getElementById("biography");
-const imageInput = document.getElementById("image");
-const isPrivateInput = document.getElementById("is-private");
+    const editModal = document.getElementById("editModal");
+    const previewModal = document.getElementById("previewModal");
+    const editProfileBtn = document.getElementById("editProfileBtn");
+    const createBtn = document.getElementById("createBtn");
+    const shareProfileBtn = document.getElementById("shareProfileBtn");
+    const editForm = document.getElementById("editForm");
+    const logoutBtn = document.getElementById("logoutBtn");
+    const topLogoutBtn = document.getElementById("topLogoutBtn");
+    const searchBtn = document.getElementById("searchBtn");
+    const profileMini = document.getElementById("profileMini");
 
-const postTemplate = document.getElementById("profile-post-template");
+    const profileName = document.getElementById("profileName");
+    const profileHandle = document.getElementById("profileHandle");
+    const profileBio = document.getElementById("profileBio");
+    const profileAvatar = document.getElementById("profileAvatar");
+    const miniAvatar = document.getElementById("miniAvatar");
+    const miniName = document.getElementById("miniName");
+    const miniHandle = document.getElementById("miniHandle");
 
-let currentProfile = null;
+    const postsCount = document.getElementById("postsCount");
+    const followersCount = document.getElementById("followersCount");
+    const followingCount = document.getElementById("followingCount");
+    const privacyState = document.getElementById("privacyState");
 
-document.addEventListener("DOMContentLoaded", async () => {
-    AppApi.requireAuth();
+    const postsGrid = document.getElementById("posts");
+    const savedGrid = document.getElementById("saved");
+    const taggedGrid = document.getElementById("tagged");
 
-    bindEvents();
+    const nameInput = document.getElementById("nameInput");
+    const handleInput = document.getElementById("handleInput");
+    const bioInput = document.getElementById("bioInput");
+    const imageInput = document.getElementById("imageInput");
+    const privateInput = document.getElementById("privateInput");
 
-    await loadProfile();
-    await loadMyPosts();
-});
+    const previewTitle = document.getElementById("previewTitle");
+    const previewCard = document.getElementById("previewCard");
 
-function bindEvents() {
-    postsTab.addEventListener("click", async () => {
-        activateTab("posts");
-        await loadMyPosts();
-    });
+    let currentProfile = null;
 
-    savedTab.addEventListener("click", async () => {
-        activateTab("saved");
-        await loadSavedPosts();
-    });
-
-    openEditProfileButton.addEventListener("click", () => {
-        openEditProfileModal();
-    });
-
-    closeEditProfileButton.addEventListener("click", () => {
-        closeEditProfileModal();
-    });
-
-    closeEditProfileBackdrop.addEventListener("click", () => {
-        closeEditProfileModal();
-    });
-
-    profileForm.addEventListener("submit", async (event) => {
-        event.preventDefault();
-        await updateProfile();
-    });
-}
-
-async function loadProfile() {
-    try {
-        currentProfile = await AppApi.request(AppApi.routes.myProfile);
-
-        renderProfile(currentProfile);
-        fillProfileForm(currentProfile);
-    } catch (error) {
-        profileUsername.textContent = "Profile unavailable";
-        profileBiography.textContent = error.message;
+    function getAccessToken() {
+      return localStorage.getItem(STORAGE_KEYS.access);
     }
-}
 
-function renderProfile(profile) {
-    profileImage.src = profile.image
-        ? AppApi.toAbsoluteUrl(profile.image)
-        : "/static/frontend/assets/images/profile_img.jpg";
+    function getRefreshToken() {
+      return localStorage.getItem(STORAGE_KEYS.refresh);
+    }
 
-    profileUsername.textContent = profile.username || "unknown";
-    profileFullName.textContent = profile.full_name || "";
-    profileBiography.textContent = profile.biography || "";
-    profilePrivacy.textContent = profile.is_private ? "Private account" : "Public account";
+    function clearAuth() {
+      localStorage.removeItem(STORAGE_KEYS.access);
+      localStorage.removeItem(STORAGE_KEYS.refresh);
+      localStorage.removeItem(STORAGE_KEYS.user);
+    }
 
-    profileFollowersCount.textContent = profile.followers_count || 0;
-    profileFollowingCount.textContent = profile.following_count || 0;
-}
+    function requireAuth() {
+      if (!getAccessToken()) {
+        window.location.href = "/";
+      }
+    }
 
-function fillProfileForm(profile) {
-    usernameInput.value = profile.username || "";
-    fullNameInput.value = profile.full_name || "";
-    biographyInput.value = profile.biography || "";
-    isPrivateInput.checked = Boolean(profile.is_private);
-}
+    async function apiRequest(url, options = {}) {
+      const token = getAccessToken();
+      const isFormData = options.body instanceof FormData;
 
-async function updateProfile() {
-    const formData = new FormData();
+      const headers = {
+        ...(token ? { Authorization: `Bearer ${token}` } : {}),
+        ...(isFormData ? {} : { "Content-Type": "application/json" }),
+        ...(options.headers || {}),
+      };
 
-    formData.append("username", usernameInput.value.trim());
-    formData.append("full_name", fullNameInput.value.trim());
-    formData.append("biography", biographyInput.value.trim());
-    formData.append("is_private", isPrivateInput.checked ? "true" : "false");
+      const response = await fetch(url, {
+        ...options,
+        headers,
+      });
 
-    if (imageInput.files.length) {
+      if (response.status === 401) {
+        clearAuth();
+        window.location.href = "/";
+        throw new Error("Unauthorized.");
+      }
+
+      if (response.status === 204) {
+        return {};
+      }
+
+      const data = await getJson(response);
+
+      if (!response.ok) {
+        throw new Error(data.detail || "Request failed.");
+      }
+
+      return data;
+    }
+
+    async function getJson(response) {
+      try {
+        return await response.json();
+      } catch {
+        return {};
+      }
+    }
+
+    function escapeHtml(value) {
+      return String(value || "")
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;")
+        .replaceAll("'", "&#039;");
+    }
+
+    function toAbsoluteUrl(url) {
+      if (!url) {
+        return "";
+      }
+
+      if (url.startsWith("http")) {
+        return url;
+      }
+
+      return `${API_BASE_URL}${url}`;
+    }
+
+    function getInitial(value) {
+      const clean = String(value || "N").trim();
+      return clean ? clean[0].toUpperCase() : "N";
+    }
+
+    function normalizeUsername(value) {
+      return String(value || "")
+        .trim()
+        .replace(/^@+/, "")
+        .replace(/\s+/g, "")
+        .replace(/[^a-zA-Z0-9_.]/g, "");
+    }
+
+    function openModal(modal) {
+      modal.classList.add("active");
+    }
+
+    function closeModal(modal) {
+      modal.classList.remove("active");
+    }
+
+    function switchTab(tabId) {
+      tabButtons.forEach((button) => {
+        button.classList.toggle("active", button.dataset.tab === tabId);
+      });
+
+      postGrids.forEach((grid) => {
+        grid.classList.toggle("active", grid.id === tabId);
+      });
+
+      if (tabId === "saved") {
+        loadSavedPosts();
+      }
+
+      if (tabId === "tagged") {
+        taggedGrid.innerHTML = `<div class="empty-tile">Tagged posts are not available in your current API.</div>`;
+      }
+    }
+
+    function bindTabs() {
+      tabButtons.forEach((button) => {
+        button.addEventListener("click", () => {
+          switchTab(button.dataset.tab);
+        });
+      });
+    }
+
+    function bindTileGlow() {
+      Array.from(document.querySelectorAll(".post-tile")).forEach((tile) => {
+        tile.addEventListener("pointermove", (event) => {
+          const rect = tile.getBoundingClientRect();
+          const x = ((event.clientX - rect.left) / rect.width) * 100;
+          const y = ((event.clientY - rect.top) / rect.height) * 100;
+
+          tile.style.setProperty("--x", `${x}%`);
+          tile.style.setProperty("--y", `${y}%`);
+        });
+
+        tile.addEventListener("click", () => {
+          previewTitle.textContent = tile.dataset.title || "Post preview";
+          previewCard.innerHTML = tile.dataset.preview || "";
+          openModal(previewModal);
+        });
+      });
+    }
+
+    function bindModals() {
+      document.querySelectorAll("[data-close]").forEach((button) => {
+        button.addEventListener("click", () => {
+          const modal = document.getElementById(button.dataset.close);
+          closeModal(modal);
+        });
+      });
+
+      [editModal, previewModal].forEach((modal) => {
+        modal.addEventListener("click", (event) => {
+          if (event.target === modal) {
+            closeModal(modal);
+          }
+        });
+      });
+
+      document.addEventListener("keydown", (event) => {
+        if (event.key === "Escape") {
+          closeModal(editModal);
+          closeModal(previewModal);
+        }
+      });
+    }
+
+    async function loadProfile() {
+      currentProfile = await apiRequest(routes.myProfile);
+      renderProfile(currentProfile);
+      fillEditForm(currentProfile);
+      await loadPosts();
+    }
+
+    function renderProfile(profile) {
+      const username = profile.username || "freedom";
+      const fullName = profile.full_name || "Neon User";
+      const bio = profile.biography || "Building a cleaner social space for open expression, design culture and fearless ideas.";
+      const initial = getInitial(username || fullName);
+
+      profileName.textContent = fullName;
+      profileHandle.textContent = `@${username}`;
+      profileBio.textContent = bio;
+      profileAvatar.textContent = initial;
+      miniAvatar.textContent = initial;
+      miniName.textContent = fullName;
+      miniHandle.textContent = `@${username}`;
+
+      postsCount.textContent = "0";
+      followersCount.textContent = profile.followers_count || 0;
+      followingCount.textContent = profile.following_count || 0;
+      privacyState.textContent = profile.is_private ? "Private" : "Public";
+
+      localStorage.setItem(
+        STORAGE_KEYS.user,
+        JSON.stringify({
+          id: profile.user,
+          username,
+        })
+      );
+    }
+
+    function fillEditForm(profile) {
+      nameInput.value = profile.full_name || "";
+      handleInput.value = profile.username || "";
+      bioInput.value = profile.biography || "";
+      privateInput.checked = Boolean(profile.is_private);
+      imageInput.value = "";
+    }
+
+    async function updateProfile() {
+      const username = normalizeUsername(handleInput.value);
+      const fullName = nameInput.value.trim();
+      const biography = bioInput.value.trim();
+
+      if (!username) {
+        alert("Username is required.");
+        return;
+      }
+
+      const formData = new FormData();
+      formData.append("username", username);
+      formData.append("full_name", fullName);
+      formData.append("biography", biography);
+      formData.append("is_private", privateInput.checked ? "true" : "false");
+
+      if (imageInput.files.length) {
         formData.append("image", imageInput.files[0]);
+      }
+
+      const updatedProfile = await apiRequest(routes.myProfile, {
+        method: "PATCH",
+        body: formData,
+      });
+
+      currentProfile = updatedProfile;
+      renderProfile(updatedProfile);
+      fillEditForm(updatedProfile);
+      closeModal(editModal);
     }
 
-    try {
-        const updatedProfile = await AppApi.request(AppApi.routes.myProfile, {
-            method: "PATCH",
-            body: formData,
-        });
-
-        currentProfile = updatedProfile;
-        renderProfile(updatedProfile);
-        fillProfileForm(updatedProfile);
-        imageInput.value = "";
-
-        showProfileMessage("Profile updated successfully.", "success");
-
-        setTimeout(() => {
-            closeEditProfileModal();
-        }, 700);
-    } catch (error) {
-        showProfileMessage(error.message, "error");
-    }
-}
-
-async function loadMyPosts() {
-    if (!currentProfile) {
+    async function loadPosts() {
+      if (!currentProfile) {
         return;
-    }
+      }
 
-    postsGrid.innerHTML = `<p class="empty-text">Loading posts...</p>`;
+      postsGrid.innerHTML = `<div class="empty-tile">Loading posts...</div>`;
 
-    try {
-        const data = await AppApi.request(AppApi.routes.userPosts(currentProfile.user));
+      try {
+        const data = await apiRequest(routes.userPosts(currentProfile.user));
         const posts = Array.isArray(data) ? data : data.results || [];
 
-        postsGrid.innerHTML = "";
-        profilePostsCount.textContent = posts.length;
+        postsCount.textContent = posts.length;
+        renderPostGrid(postsGrid, posts, "Post");
 
         if (!posts.length) {
-            postsGrid.innerHTML = `<p class="empty-text">No posts yet.</p>`;
-            return;
+          postsGrid.innerHTML = `<div class="empty-tile">No posts yet.</div>`;
         }
-
-        posts.forEach((post) => {
-            postsGrid.appendChild(renderPostTile(post));
-        });
-    } catch (error) {
-        postsGrid.innerHTML = `<p class="empty-text">${error.message}</p>`;
+      } catch (error) {
+        postsGrid.innerHTML = `<div class="empty-tile">${escapeHtml(error.message)}</div>`;
+      }
     }
-}
 
-async function loadSavedPosts() {
-    savedGrid.innerHTML = `<p class="empty-text">Loading saved posts...</p>`;
+    async function loadSavedPosts() {
+      savedGrid.innerHTML = `<div class="empty-tile">Loading saved posts...</div>`;
 
-    try {
-        const data = await AppApi.request(`${AppApi.routes.savedPosts}?page_size=30`);
-        const posts = Array.isArray(data) ? data : data.results || [];
+      try {
+        const data = await apiRequest(`${routes.savedPosts}?page_size=30`);
+        const items = Array.isArray(data) ? data : data.results || [];
+        const posts = items.map(normalizeSavedPost).filter(Boolean);
 
-        savedGrid.innerHTML = "";
+        renderPostGrid(savedGrid, posts, "Saved");
 
         if (!posts.length) {
-            savedGrid.innerHTML = `<p class="empty-text">No saved posts yet.</p>`;
-            return;
+          savedGrid.innerHTML = `<div class="empty-tile">No saved posts yet.</div>`;
+        }
+      } catch (error) {
+        savedGrid.innerHTML = `<div class="empty-tile">${escapeHtml(error.message)}</div>`;
+      }
+    }
+
+    function normalizeSavedPost(item) {
+      if (!item) {
+        return null;
+      }
+
+      if (item.post && typeof item.post === "object") {
+        return item.post;
+      }
+
+      return item;
+    }
+
+    function renderPostGrid(container, posts, badge) {
+      container.innerHTML = "";
+
+      posts.forEach((post) => {
+        container.appendChild(createPostTile(post, badge));
+      });
+
+      bindTileGlow();
+    }
+
+    function createPostTile(post, badge) {
+      const tile = document.createElement("article");
+      const username = post.username || currentProfile?.username || "unknown";
+      const title = post.caption || username;
+      const likes = post.likes_count || 0;
+      const comments = post.comments_count || 0;
+      const mediaMarkup = post.media ? renderMediaMarkup(post.media) : "";
+
+      tile.className = `post-tile ${post.media ? "has-media" : ""}`;
+      tile.dataset.title = title || "Post preview";
+      tile.dataset.preview = `
+        <div style="display: grid; gap: 12px;">
+          ${mediaMarkup}
+          <p style="line-height: 1.6;">${escapeHtml(post.caption || "")}</p>
+          <p style="color: var(--muted); font-weight: 800;">♥ ${likes} · 💬 ${comments}</p>
+        </div>
+      `;
+
+      tile.innerHTML = `
+        ${post.media ? `<div class="tile-media">${mediaMarkup}</div>` : ""}
+        <span class="tile-badge">${escapeHtml(badge)}</span>
+        <div class="tile-content">
+          <strong>${escapeHtml(title || "Post")}</strong>
+          <span>${likes} likes · ${comments} comments</span>
+        </div>
+      `;
+
+      return tile;
+    }
+
+    function renderMediaMarkup(url) {
+      const absoluteUrl = toAbsoluteUrl(url);
+      const isVideo = /\.(mp4|mov|mkv|webm)$/i.test(absoluteUrl);
+
+      if (isVideo) {
+        return `<video src="${escapeHtml(absoluteUrl)}" controls playsinline></video>`;
+      }
+
+      return `<img src="${escapeHtml(absoluteUrl)}" alt="post media">`;
+    }
+
+    async function logout() {
+      const refresh = getRefreshToken();
+
+      try {
+        if (refresh) {
+          await apiRequest(routes.logout, {
+            method: "POST",
+            body: JSON.stringify({ refresh }),
+          });
+        }
+      } finally {
+        clearAuth();
+        window.location.href = "/";
+      }
+    }
+
+    function bindEvents() {
+      editProfileBtn.addEventListener("click", () => {
+        fillEditForm(currentProfile || {});
+        openModal(editModal);
+        nameInput.focus({ preventScroll: true });
+      });
+
+      createBtn.addEventListener("click", () => {
+        window.location.href = "/home/";
+      });
+
+      shareProfileBtn.addEventListener("click", async () => {
+        const shareText = `${profileName.textContent.trim()} ${window.location.origin}/profile/`;
+
+        if (navigator.share) {
+          await navigator.share({
+            title: "Neon Profile",
+            text: shareText,
+          });
+          return;
         }
 
-        posts.forEach((post) => {
-            savedGrid.appendChild(renderPostTile(post));
-        });
-    } catch (error) {
-        savedGrid.innerHTML = `<p class="empty-text">${error.message}</p>`;
-    }
-}
+        await navigator.clipboard.writeText(shareText);
+        shareProfileBtn.textContent = "Copied";
+        window.setTimeout(() => {
+          shareProfileBtn.textContent = "Share";
+        }, 1200);
+      });
 
-function renderPostTile(post) {
-    const node = postTemplate.content.cloneNode(true);
-    const mediaWrap = node.querySelector(".profile_post_media");
-    const likes = node.querySelector(".post-likes");
-    const comments = node.querySelector(".post-comments");
+      editForm.addEventListener("submit", async (event) => {
+        event.preventDefault();
 
-    mediaWrap.appendChild(createMediaElement(post.media));
-    likes.textContent = `♥ ${post.likes_count || 0}`;
-    comments.textContent = `💬 ${post.comments_count || 0}`;
+        try {
+          await updateProfile();
+        } catch (error) {
+          alert(error.message);
+        }
+      });
 
-    return node;
-}
+      logoutBtn.addEventListener("click", logout);
+      topLogoutBtn.addEventListener("click", logout);
 
-function createMediaElement(url) {
-    const absoluteUrl = AppApi.toAbsoluteUrl(url);
-    const isVideo = /\.(mp4|mov|mkv|webm)$/i.test(absoluteUrl);
+      searchBtn.addEventListener("click", () => {
+        window.location.href = "/explore/";
+      });
 
-    if (isVideo) {
-        const video = document.createElement("video");
-        video.src = absoluteUrl;
-        video.muted = true;
-        video.playsInline = true;
-        return video;
-    }
+      profileMini.addEventListener("click", () => {
+        window.location.href = "/profile/";
+      });
 
-    const image = document.createElement("img");
-    image.src = absoluteUrl;
-    image.alt = "post media";
-    return image;
-}
-
-function activateTab(tabName) {
-    const isPostsTab = tabName === "posts";
-
-    postsTab.classList.toggle("active", isPostsTab);
-    savedTab.classList.toggle("active", !isPostsTab);
-
-    postsGrid.classList.toggle("hidden", !isPostsTab);
-    savedGrid.classList.toggle("hidden", isPostsTab);
-}
-
-function openEditProfileModal() {
-    profileMessage.textContent = "";
-    profileMessage.className = "profile-message";
-    editProfileModal.classList.remove("hidden");
-}
-
-function closeEditProfileModal() {
-    editProfileModal.classList.add("hidden");
-    profileMessage.textContent = "";
-    profileMessage.className = "profile-message";
-}
-
-function showProfileMessage(message, type) {
-    profileMessage.textContent = message;
-    profileMessage.className = "profile-message";
-
-    if (!message) {
-        return;
+      bindTabs();
+      bindModals();
     }
 
-    profileMessage.classList.add("show", type);
-}
+    async function init() {
+      requireAuth();
+      bindEvents();
+
+      try {
+        await loadProfile();
+      } catch (error) {
+        postsGrid.innerHTML = `<div class="empty-tile">${escapeHtml(error.message)}</div>`;
+      }
+    }
+
+    init();
