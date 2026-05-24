@@ -1,5 +1,4 @@
 {% load static %}
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -54,7 +53,7 @@
           </button>
         </nav>
 
-        <div class="profile-mini" id="profileMini">
+        <div class="profile-mini">
           <div class="avatar" id="profileInitial">N</div>
 
           <div>
@@ -91,7 +90,7 @@
           </div>
 
           <div class="composer-bottom">
-            <div class="chips" aria-label="Post options">
+            <div class="chips" aria-label="Post categories">
               <label class="chip media-chip">
                 ◎ Media
                 <input id="mediaInput" type="file" accept="image/*,video/*" />
@@ -129,7 +128,7 @@
           <h3>Trending now</h3>
 
           <div id="trendList" class="trend-list">
-            <div class="trend">
+            <div class="trend" data-tag="OpenWeb">
               <div>
                 <strong>#OpenWeb</strong>
                 <span>Search posts by hashtag</span>
@@ -137,7 +136,7 @@
               <span class="trend-badge">Hot</span>
             </div>
 
-            <div class="trend">
+            <div class="trend" data-tag="MinimalDesign">
               <div>
                 <strong>#MinimalDesign</strong>
                 <span>Search posts by hashtag</span>
@@ -145,7 +144,7 @@
               <span class="trend-badge">New</span>
             </div>
 
-            <div class="trend">
+            <div class="trend" data-tag="NeonFuture">
               <div>
                 <strong>#NeonFuture</strong>
                 <span>Search posts by hashtag</span>
@@ -197,5 +196,6 @@
   </main>
 
   <script src="{% static 'frontend/js/home.js' %}"></script>
+
 </body>
 </html>

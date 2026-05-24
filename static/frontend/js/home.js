@@ -1,4 +1,4 @@
-const API_BASE_URL = window.location.origin;
+    const API_BASE_URL = window.location.origin;
 
     const STORAGE_KEYS = {
       access: "access_token",
@@ -48,6 +48,7 @@ const API_BASE_URL = window.location.origin;
 
     let nextFeedUrl = null;
     let currentProfile = null;
+    let searchTimeout = null;
 
     function getAccessToken() {
       return localStorage.getItem(STORAGE_KEYS.access);
@@ -158,14 +159,14 @@ const API_BASE_URL = window.location.origin;
       const text = postInput.value.trim();
       const hasMedia = Boolean(mediaInput.files.length);
 
-      publishBtn.disabled = text.length < 1 || !hasMedia;
+      publishBtn.disabled = !text || !hasMedia;
 
       if (!hasMedia) {
         setComposerMessage("Select an image or video before publishing.");
         return;
       }
 
-      if (text.length < 1) {
+      if (!text) {
         setComposerMessage("Write a caption. Hashtags will be extracted from it.");
         return;
       }
@@ -472,6 +473,7 @@ const API_BASE_URL = window.location.origin;
         mediaInput.value = "";
         mediaLabel.textContent = "No file";
         setComposerMessage("Post published successfully.", "success");
+
         await loadFeed({ reset: true });
         await loadMyPostsCount();
       } catch (error) {
@@ -558,7 +560,8 @@ const API_BASE_URL = window.location.origin;
       `;
 
       item.addEventListener("click", () => {
-        window.location.href = `/explore/?q=${encodeURIComponent(hashtags.replace("#", "") || post.caption || "")}`;
+        const searchText = hashtags.replaceAll("#", "").split(" ")[0] || post.caption || "";
+        window.location.href = `/explore/?q=${encodeURIComponent(searchText)}`;
       });
 
       return item;
@@ -652,11 +655,11 @@ const API_BASE_URL = window.location.origin;
         }
       });
 
-      searchInput.addEventListener("input", async () => {
+      searchInput.addEventListener("input", () => {
         const query = searchInput.value.trim();
 
-        window.clearTimeout(searchInput.searchTimeout);
-        searchInput.searchTimeout = window.setTimeout(async () => {
+        window.clearTimeout(searchTimeout);
+        searchTimeout = window.setTimeout(async () => {
           await searchAll(query);
         }, 350);
       });
@@ -684,6 +687,12 @@ const API_BASE_URL = window.location.origin;
           if (route) {
             window.location.href = route;
           }
+        });
+      });
+
+      trendList.querySelectorAll(".trend[data-tag]").forEach((trend) => {
+        trend.addEventListener("click", () => {
+          window.location.href = `/explore/?q=${encodeURIComponent(trend.dataset.tag)}`;
         });
       });
     }
