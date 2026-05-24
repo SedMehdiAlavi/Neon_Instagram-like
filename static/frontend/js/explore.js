@@ -1,335 +1,503 @@
-const searchForm = document.getElementById("explore-search-form");
-const searchQuery = document.getElementById("search-query");
-const clearSearchButton = document.getElementById("clear-search-btn");
+    const API_BASE_URL = window.location.origin;
 
-const mobileSearchForm = document.getElementById("mobile-explore-search-form");
-const mobileSearchInput = document.getElementById("mobile-explore-search-input");
+    const STORAGE_KEYS = {
+      access: "access_token",
+      refresh: "refresh_token",
+      user: "user",
+    };
 
-const resultsSection = document.getElementById("results-section");
-const resultsTitle = document.getElementById("results-title");
-const usersTab = document.getElementById("users-tab");
-const postsTab = document.getElementById("posts-tab");
-const usersResults = document.getElementById("users-results");
-const postsResults = document.getElementById("posts-results");
+    const routes = {
+      logout: `${API_BASE_URL}/account/logout/`,
+      myProfile: `${API_BASE_URL}/account/profiles/me/`,
+      feed: `${API_BASE_URL}/content/feed/`,
+      searchUsers: `${API_BASE_URL}/content/search/users/`,
+      searchPosts: `${API_BASE_URL}/content/search/posts/`,
+      follows: `${API_BASE_URL}/account/follows/`,
+      unfollow: (userId) => `${API_BASE_URL}/account/follows/${userId}/`,
+    };
 
-const popularPosts = document.getElementById("popular-posts");
-const refreshPopularButton = document.getElementById("refresh-popular-btn");
-const loadMorePopularButton = document.getElementById("load-more-popular-btn");
+    const searchInput = document.getElementById("searchInput");
+    const filterButtons = Array.from(document.querySelectorAll(".filter-btn"));
+    const exploreGrid = document.getElementById("exploreGrid");
+    const emptyState = document.getElementById("emptyState");
+    const searchButtons = Array.from(document.querySelectorAll('[data-panel="search"], [aria-label="Search"]'));
+    const loadMoreBtn = document.getElementById("loadMoreBtn");
+    const logoutBtn = document.getElementById("logoutBtn");
+    const profileMini = document.getElementById("profileMini");
+    const profileInitial = document.getElementById("profileInitial");
+    const profileName = document.getElementById("profileName");
+    const profileUsername = document.getElementById("profileUsername");
+    const openMessagesBtn = document.getElementById("openMessagesBtn");
 
-const postTileTemplate = document.getElementById("post-tile-template");
-const userCardTemplate = document.getElementById("user-card-template");
+    let activeFilter = "all";
+    let nextPopularUrl = null;
+    let currentItems = [];
+    let searchTimeout = null;
 
-let nextPopularUrl = null;
-
-document.addEventListener("DOMContentLoaded", async () => {
-    AppApi.requireAuth();
-
-    bindEvents();
-
-    await loadPopularPosts({ reset: true });
-
-    const initialQuery = new URLSearchParams(window.location.search).get("q");
-
-    if (initialQuery) {
-        searchQuery.value = initialQuery;
-        await search();
-    }
-});
-
-function bindEvents() {
-    searchForm.addEventListener("submit", async (event) => {
-        event.preventDefault();
-        await search();
-    });
-
-    mobileSearchForm.addEventListener("submit", async (event) => {
-        event.preventDefault();
-
-        const query = mobileSearchInput.value.trim();
-
-        if (!query) {
-            return;
-        }
-
-        searchQuery.value = query;
-        await search();
-    });
-
-    usersTab.addEventListener("click", () => {
-        activateTab("users");
-    });
-
-    postsTab.addEventListener("click", () => {
-        activateTab("posts");
-    });
-
-    clearSearchButton.addEventListener("click", () => {
-        clearSearch();
-    });
-
-    refreshPopularButton.addEventListener("click", async () => {
-        await loadPopularPosts({ reset: true });
-    });
-
-    loadMorePopularButton.addEventListener("click", async () => {
-        await loadPopularPosts({ reset: false });
-    });
-}
-
-async function search() {
-    const query = searchQuery.value.trim();
-
-    if (!query) {
-        return;
+    function getAccessToken() {
+      return localStorage.getItem(STORAGE_KEYS.access);
     }
 
-    const url = new URL(window.location.href);
-    url.searchParams.set("q", query);
-    window.history.replaceState({}, "", url);
-
-    resultsSection.classList.remove("hidden");
-    resultsTitle.textContent = `Search results for "${query}"`;
-
-    usersResults.innerHTML = `<p class="empty-text">Searching users...</p>`;
-    postsResults.innerHTML = `<p class="empty-text">Searching posts...</p>`;
-
-    await Promise.all([
-        searchUsers(query),
-        searchPosts(query),
-    ]);
-
-    activateTab("users");
-}
-
-async function searchUsers(query) {
-    try {
-        const url = `${AppApi.routes.searchUsers}?q=${encodeURIComponent(query)}&page_size=20`;
-        const data = await AppApi.request(url);
-        const users = Array.isArray(data) ? data : data.results || [];
-
-        usersResults.innerHTML = "";
-
-        if (!users.length) {
-            usersResults.innerHTML = `<p class="empty-text">No users found.</p>`;
-            return;
-        }
-
-        users.forEach((user) => {
-            usersResults.appendChild(renderUser(user));
-        });
-    } catch (error) {
-        usersResults.innerHTML = `<p class="empty-text">${error.message}</p>`;
+    function getRefreshToken() {
+      return localStorage.getItem(STORAGE_KEYS.refresh);
     }
-}
 
-async function searchPosts(query) {
-    const cleanQuery = query.replace(/^#/, "");
-
-    try {
-        const url = `${AppApi.routes.searchPosts}?q=${encodeURIComponent(cleanQuery)}&page_size=18`;
-        const data = await AppApi.request(url);
-        const posts = Array.isArray(data) ? data : data.results || [];
-
-        postsResults.innerHTML = "";
-
-        if (!posts.length) {
-            postsResults.innerHTML = `<p class="empty-text">No posts found.</p>`;
-            return;
-        }
-
-        posts.forEach((post) => {
-            postsResults.appendChild(renderPost(post));
-        });
-    } catch (error) {
-        postsResults.innerHTML = `<p class="empty-text">${error.message}</p>`;
+    function clearAuth() {
+      localStorage.removeItem(STORAGE_KEYS.access);
+      localStorage.removeItem(STORAGE_KEYS.refresh);
+      localStorage.removeItem(STORAGE_KEYS.user);
     }
-}
 
-async function loadPopularPosts({ reset }) {
-    try {
+    function getStoredUser() {
+      const rawUser = localStorage.getItem(STORAGE_KEYS.user);
+
+      if (!rawUser) {
+        return null;
+      }
+
+      try {
+        return JSON.parse(rawUser);
+      } catch {
+        return null;
+      }
+    }
+
+    function requireAuth() {
+      if (!getAccessToken()) {
+        window.location.href = "/";
+      }
+    }
+
+    async function apiRequest(url, options = {}) {
+      const token = getAccessToken();
+      const isFormData = options.body instanceof FormData;
+
+      const headers = {
+        ...(token ? { Authorization: `Bearer ${token}` } : {}),
+        ...(isFormData ? {} : { "Content-Type": "application/json" }),
+        ...(options.headers || {}),
+      };
+
+      const response = await fetch(url, {
+        ...options,
+        headers,
+      });
+
+      if (response.status === 401) {
+        clearAuth();
+        window.location.href = "/";
+        throw new Error("Unauthorized.");
+      }
+
+      if (response.status === 204) {
+        return {};
+      }
+
+      const data = await getJson(response);
+
+      if (!response.ok) {
+        throw new Error(data.detail || "Request failed.");
+      }
+
+      return data;
+    }
+
+    async function getJson(response) {
+      try {
+        return await response.json();
+      } catch {
+        return {};
+      }
+    }
+
+    function escapeHtml(value) {
+      return String(value || "")
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;")
+        .replaceAll("'", "&#039;");
+    }
+
+    function toAbsoluteUrl(url) {
+      if (!url) {
+        return "";
+      }
+
+      if (url.startsWith("http")) {
+        return url;
+      }
+
+      return `${API_BASE_URL}${url}`;
+    }
+
+    function getInitial(value) {
+      const cleaned = String(value || "N").trim();
+      return cleaned ? cleaned[0].toUpperCase() : "N";
+    }
+
+    function normalize(value) {
+      return String(value || "").toLowerCase().trim();
+    }
+
+    async function loadProfile() {
+      try {
+        const profile = await apiRequest(routes.myProfile);
+        const username = profile.username || "neon_user";
+        const fullName = profile.full_name || "Neon User";
+
+        profileInitial.textContent = getInitial(username);
+        profileName.textContent = fullName;
+        profileUsername.textContent = `@${username}`;
+      } catch {
+        const storedUser = getStoredUser();
+        const username = storedUser?.username || "neon_user";
+
+        profileInitial.textContent = getInitial(username);
+        profileName.textContent = "Neon User";
+        profileUsername.textContent = `@${username}`;
+      }
+    }
+
+    async function loadPopularPosts({ reset = false } = {}) {
+      try {
         if (reset) {
-            popularPosts.innerHTML = `<p class="empty-text">Loading popular posts...</p>`;
-            nextPopularUrl = null;
+          nextPopularUrl = null;
+          exploreGrid.innerHTML = `<p class="empty-state active">Loading popular posts...</p>`;
         }
 
         const url = reset
-            ? `${AppApi.routes.feed}?ordering=popular&page_size=18`
-            : nextPopularUrl;
+          ? `${routes.feed}?ordering=popular&page_size=18`
+          : nextPopularUrl;
 
         if (!url) {
-            return;
+          return;
         }
 
-        const data = await AppApi.request(url);
+        const data = await apiRequest(url);
         const posts = Array.isArray(data) ? data : data.results || [];
         nextPopularUrl = data.next || null;
 
+        const items = posts.map((post, index) => ({
+          type: "posts",
+          data: post,
+          size: getCardSize(index),
+        }));
+
         if (reset) {
-            popularPosts.innerHTML = "";
+          currentItems = items;
+        } else {
+          currentItems = [...currentItems, ...items];
         }
 
-        if (!posts.length && reset) {
-            popularPosts.innerHTML = `<p class="empty-text">No popular posts found.</p>`;
-            loadMorePopularButton.classList.add("hidden");
-            return;
-        }
-
-        posts.forEach((post) => {
-            popularPosts.appendChild(renderPost(post));
-        });
-
-        loadMorePopularButton.classList.toggle("hidden", !nextPopularUrl);
-    } catch (error) {
-        popularPosts.innerHTML = `<p class="empty-text">${error.message}</p>`;
-        loadMorePopularButton.classList.add("hidden");
+        renderItems();
+        loadMoreBtn.classList.toggle("hidden", !nextPopularUrl);
+      } catch (error) {
+        exploreGrid.innerHTML = `<div class="empty-state active"><div><strong>${escapeHtml(error.message)}</strong><span>Could not load explore.</span></div></div>`;
+        loadMoreBtn.classList.add("hidden");
+      }
     }
-}
 
-function renderPost(post) {
-    const node = postTileTemplate.content.cloneNode(true);
+    async function searchExplore(query) {
+      if (!query) {
+        await loadPopularPosts({ reset: true });
+        return;
+      }
 
-    const mediaWrap = node.querySelector(".explore_post_media");
-    const username = node.querySelector(".post-username");
-    const caption = node.querySelector(".post-caption");
-    const hashtags = node.querySelector(".post-hashtags");
-    const likes = node.querySelector(".post-likes");
-    const comments = node.querySelector(".post-comments");
+      exploreGrid.innerHTML = `<p class="empty-state active">Searching...</p>`;
+      loadMoreBtn.classList.add("hidden");
 
-    mediaWrap.appendChild(createMediaElement(post.media));
-    username.textContent = post.username || "Unknown";
-    caption.textContent = post.caption || "";
-    hashtags.textContent = Array.isArray(post.hashtags)
+      try {
+        const cleanQuery = query.replace(/^#/, "");
+
+        const [usersData, postsData] = await Promise.all([
+          apiRequest(`${routes.searchUsers}?q=${encodeURIComponent(query)}&page_size=18`),
+          apiRequest(`${routes.searchPosts}?q=${encodeURIComponent(cleanQuery)}&page_size=18`),
+        ]);
+
+        const users = Array.isArray(usersData) ? usersData : usersData.results || [];
+        const posts = Array.isArray(postsData) ? postsData : postsData.results || [];
+
+        currentItems = [
+          ...posts.map((post, index) => ({
+            type: "posts",
+            data: post,
+            size: getCardSize(index),
+          })),
+          ...users.map((user, index) => ({
+            type: "users",
+            data: user,
+            size: getCardSize(index + posts.length),
+          })),
+        ];
+
+        renderItems();
+      } catch (error) {
+        exploreGrid.innerHTML = `<div class="empty-state active"><div><strong>${escapeHtml(error.message)}</strong><span>Search failed.</span></div></div>`;
+      }
+    }
+
+    function renderItems() {
+      exploreGrid.innerHTML = "";
+
+      const filteredItems = currentItems.filter((item) => {
+        return activeFilter === "all" || item.type === activeFilter;
+      });
+
+      if (!filteredItems.length) {
+        emptyState.classList.add("active");
+        return;
+      }
+
+      emptyState.classList.remove("active");
+
+      filteredItems.forEach((item) => {
+        if (item.type === "users") {
+          exploreGrid.appendChild(createUserCard(item.data, item.size));
+          return;
+        }
+
+        exploreGrid.appendChild(createPostCard(item.data, item.size));
+      });
+
+      bindCardMouseGlow();
+    }
+
+    function createPostCard(post, size) {
+      const card = document.createElement("article");
+      const username = post.username || "unknown";
+      const hashtags = Array.isArray(post.hashtags)
         ? post.hashtags.map((tag) => `#${tag}`).join(" ")
         : "";
-    likes.textContent = `♥ ${post.likes_count || 0}`;
-    comments.textContent = `💬 ${post.comments_count || 0}`;
 
-    return node;
-}
+      card.className = `explore-card ${size} ${post.media ? "has-media" : ""}`;
+      card.dataset.category = "posts";
+      card.dataset.title = `${username} ${post.caption || ""} ${hashtags}`;
 
-function renderUser(user) {
-    const node = userCardTemplate.content.cloneNode(true);
+      card.innerHTML = `
+        ${post.media ? `<div class="card-media">${renderMediaMarkup(post.media)}</div>` : ""}
+        <span class="card-meta">♥ ${post.likes_count || 0}</span>
+        <span class="hover-glow"></span>
+        <div class="card-content">
+          <strong>${escapeHtml(username)}</strong>
+          <span>${escapeHtml(hashtags || post.caption || "Post")}</span>
+        </div>
+      `;
 
-    const card = node.querySelector(".explore_user_card");
-    const avatar = node.querySelector(".user-avatar");
-    const username = node.querySelector(".user-username");
-    const fullName = node.querySelector(".user-full-name");
-    const privacy = node.querySelector(".user-privacy");
-    const followButton = node.querySelector(".follow-button");
+      card.addEventListener("click", () => {
+        const firstTag = Array.isArray(post.hashtags) && post.hashtags.length
+          ? post.hashtags[0]
+          : "";
 
-    const targetUserId = user.user || user.id;
-
-    avatar.src = user.image
-        ? AppApi.toAbsoluteUrl(user.image)
-        : "/static/frontend/assets/images/profile_img.jpg";
-
-    username.textContent = user.username || "unknown";
-    fullName.textContent = user.full_name || "";
-    privacy.textContent = user.is_private ? "Private profile" : "Public profile";
-
-    setupFollowButton(followButton, user);
-
-    card.addEventListener("click", (event) => {
-        if (event.target.closest(".follow-button")) {
-            return;
+        if (firstTag) {
+          searchInput.value = firstTag;
+          searchExplore(firstTag);
         }
+      });
 
+      return card;
+    }
+
+    function createUserCard(user, size) {
+      const card = document.createElement("article");
+      const username = user.username || "unknown";
+      const fullName = user.full_name || "";
+      const targetUserId = user.user || user.id;
+
+      card.className = `explore-card ${size} user-card`;
+      card.dataset.category = "users";
+      card.dataset.title = `${username} ${fullName}`;
+
+      card.innerHTML = `
+        <button class="card-action ${user.is_followed_by_me ? "following" : ""}" type="button">
+          ${user.is_followed_by_me ? "Following" : "Follow"}
+        </button>
+        <span class="card-meta">${user.is_private ? "Private" : "Public"}</span>
+        <span class="hover-glow"></span>
+        <div class="card-content">
+          <strong>@${escapeHtml(username)}</strong>
+          <span>${escapeHtml(fullName || "User profile")}</span>
+        </div>
+      `;
+
+      const followButton = card.querySelector(".card-action");
+
+      followButton.addEventListener("click", async (event) => {
+        event.stopPropagation();
+        await toggleFollow(user, followButton);
+      });
+
+      card.addEventListener("click", () => {
         window.location.href = `/users/${targetUserId}/`;
-    });
+      });
 
-    return node;
-}
+      return card;
+    }
 
-function setupFollowButton(button, user) {
-    const currentUser = AppApi.getUser();
-    const targetUserId = user.user || user.id;
+    function renderMediaMarkup(url) {
+      const absoluteUrl = toAbsoluteUrl(url);
+      const isVideo = /\.(mp4|mov|mkv|webm)$/i.test(absoluteUrl);
 
-    if (!targetUserId || (currentUser && Number(currentUser.id) === Number(targetUserId))) {
+      if (isVideo) {
+        return `<video src="${escapeHtml(absoluteUrl)}" muted playsinline></video>`;
+      }
+
+      return `<img src="${escapeHtml(absoluteUrl)}" alt="post media" />`;
+    }
+
+    async function toggleFollow(user, button) {
+      const targetUserId = user.user || user.id;
+      const currentUser = getStoredUser();
+
+      if (currentUser && Number(currentUser.id) === Number(targetUserId)) {
         button.classList.add("hidden");
         return;
-    }
+      }
 
-    updateFollowButton(button, user);
+      button.disabled = true;
 
-    button.addEventListener("click", async () => {
-        await toggleFollow(user, button);
-    });
-}
-
-async function toggleFollow(user, button) {
-    const targetUserId = user.user || user.id;
-
-    button.disabled = true;
-
-    try {
+      try {
         if (user.is_followed_by_me) {
-            await AppApi.request(AppApi.routes.unfollow(targetUserId), {
-                method: "DELETE",
-            });
+          await apiRequest(routes.unfollow(targetUserId), {
+            method: "DELETE",
+          });
 
-            user.is_followed_by_me = false;
+          user.is_followed_by_me = false;
         } else {
-            await AppApi.request(AppApi.routes.follows, {
-                method: "POST",
-                body: JSON.stringify({
-                    to_user: targetUserId,
-                }),
-            });
+          await apiRequest(routes.follows, {
+            method: "POST",
+            body: JSON.stringify({
+              to_user: targetUserId,
+            }),
+          });
 
-            user.is_followed_by_me = true;
+          user.is_followed_by_me = true;
         }
 
-        updateFollowButton(button, user);
-    } catch (error) {
+        button.textContent = user.is_followed_by_me ? "Following" : "Follow";
+        button.classList.toggle("following", Boolean(user.is_followed_by_me));
+      } catch (error) {
         alert(error.message);
-    } finally {
+      } finally {
         button.disabled = false;
-    }
-}
-
-function updateFollowButton(button, user) {
-    button.textContent = user.is_followed_by_me ? "Following" : "Follow";
-    button.classList.toggle("following", Boolean(user.is_followed_by_me));
-}
-
-function createMediaElement(url) {
-    const absoluteUrl = AppApi.toAbsoluteUrl(url);
-    const isVideo = /\.(mp4|mov|mkv|webm)$/i.test(absoluteUrl);
-
-    if (isVideo) {
-        const video = document.createElement("video");
-        video.src = absoluteUrl;
-        video.muted = true;
-        video.playsInline = true;
-        video.controls = true;
-        return video;
+      }
     }
 
-    const image = document.createElement("img");
-    image.src = absoluteUrl;
-    image.alt = "post media";
-    return image;
-}
+    function getCardSize(index) {
+      const sizes = ["large", "small", "small", "tall", "wide", "small", "small", "wide", "small", "tall", "small", "small"];
+      return sizes[index % sizes.length];
+    }
 
-function activateTab(tabName) {
-    const isUsersTab = tabName === "users";
+    function setActiveFilter(button) {
+      activeFilter = button.dataset.filter;
 
-    usersTab.classList.toggle("active", isUsersTab);
-    postsTab.classList.toggle("active", !isUsersTab);
+      filterButtons.forEach((item) => {
+        item.classList.toggle("active", item === button);
+      });
 
-    usersResults.classList.toggle("hidden", !isUsersTab);
-    postsResults.classList.toggle("hidden", isUsersTab);
-}
+      renderItems();
+    }
 
-function clearSearch() {
-    searchQuery.value = "";
-    mobileSearchInput.value = "";
-    usersResults.innerHTML = "";
-    postsResults.innerHTML = "";
-    resultsSection.classList.add("hidden");
-    activateTab("users");
+    function bindFilterButtons() {
+      filterButtons.forEach((button) => {
+        button.addEventListener("click", () => {
+          setActiveFilter(button);
+        });
+      });
+    }
 
-    const url = new URL(window.location.href);
-    url.searchParams.delete("q");
-    window.history.replaceState({}, "", url);
-}
+    function bindSearchFocus() {
+      searchButtons.forEach((button) => {
+        button.addEventListener("click", () => {
+          searchInput.focus({ preventScroll: true });
+        });
+      });
+    }
+
+    function bindCardMouseGlow() {
+      const cards = Array.from(document.querySelectorAll(".explore-card"));
+
+      cards.forEach((card) => {
+        card.addEventListener("pointermove", (event) => {
+          const rect = card.getBoundingClientRect();
+          const x = ((event.clientX - rect.left) / rect.width) * 100;
+          const y = ((event.clientY - rect.top) / rect.height) * 100;
+
+          card.style.setProperty("--x", `${x}%`);
+          card.style.setProperty("--y", `${y}%`);
+        });
+      });
+    }
+
+    async function logout() {
+      const refresh = getRefreshToken();
+
+      try {
+        if (refresh) {
+          await apiRequest(routes.logout, {
+            method: "POST",
+            body: JSON.stringify({ refresh }),
+          });
+        }
+      } finally {
+        clearAuth();
+        window.location.href = "/";
+      }
+    }
+
+    function bindEvents() {
+      searchInput.addEventListener("input", () => {
+        const query = normalize(searchInput.value);
+
+        window.clearTimeout(searchTimeout);
+        searchTimeout = window.setTimeout(async () => {
+          await searchExplore(query);
+        }, 350);
+      });
+
+      searchInput.addEventListener("keydown", (event) => {
+        if (event.key === "Enter") {
+          event.preventDefault();
+
+          const query = normalize(searchInput.value);
+
+          if (query) {
+            window.history.replaceState({}, "", `/explore/?q=${encodeURIComponent(query)}`);
+            searchExplore(query);
+          }
+        }
+      });
+
+      logoutBtn.addEventListener("click", async () => {
+        await logout();
+      });
+
+      profileMini.addEventListener("click", () => {
+        window.location.href = "/profile/";
+      });
+
+      openMessagesBtn.addEventListener("click", () => {
+        window.location.href = "/direct/";
+      });
+
+      bindFilterButtons();
+      bindSearchFocus();
+    }
+
+    async function init() {
+      requireAuth();
+      bindEvents();
+
+      await loadProfile();
+
+      const initialQuery = new URLSearchParams(window.location.search).get("q");
+
+      if (initialQuery) {
+        searchInput.value = initialQuery;
+        await searchExplore(initialQuery);
+      } else {
+        await loadPopularPosts({ reset: true });
+      }
+    }
+
+    init();

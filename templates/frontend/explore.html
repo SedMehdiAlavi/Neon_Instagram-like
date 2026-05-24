@@ -1,183 +1,149 @@
-{% extends "frontend/base.html" %}
 {% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Neon Explore</title>
+  <link rel="stylesheet" href="{% static 'frontend/css/explore.css' %}">
 
-{% block title %}Instagram Explore{% endblock %}
 
-{% block extra_css %}
-<link rel="stylesheet" href="{% static 'frontend/css/explore.css' %}">
-{% endblock %}
+  <style>
 
-{% block body %}
-<div class="post_page explore_page">
-    <div class="nav_menu">
-        <div class="fix_top">
-            <div class="nav">
-                <div class="logo">
-                    <a href="/home/">
-                        <img class="small-logo" src="{% static 'frontend/assets/images/instagram.png' %}" alt="logo">
-                        <img class="big-logo" src="{% static 'frontend/assets/images/logo_menu.png' %}" alt="logo">
-                    </a>
-                </div>
+  </style>
+</head>
 
-                <div class="menu">
-                    <ul>
-                        <li>
-                            <a href="/home/">
-                                <img src="{% static 'frontend/assets/images/accueil.png' %}" alt="">
-                                <span>Home</span>
-                            </a>
-                        </li>
+<body>
+  <main class="page">
+    <div class="animated-bg" aria-hidden="true"></div>
+    <div class="noise" aria-hidden="true"></div>
+    <div class="vignette" aria-hidden="true"></div>
 
-                        <li>
-                            <a class="active" href="/explore/">
-                                <img src="{% static 'frontend/assets/images/compass.png' %}" alt="">
-                                <span>Explore</span>
-                            </a>
-                        </li>
+    <section class="app-shell" aria-label="Neon explore">
+      <aside class="sidebar glass-panel">
+        <a class="brand" href="/home/" aria-label="Go to home">
+          <div class="logo" aria-hidden="true"></div>
 
-                        <li>
-                            <a href="/direct/">
-                                <img src="{% static 'frontend/assets/images/send.png' %}" alt="">
-                                <span>Messages</span>
-                            </a>
-                        </li>
+          <div class="brand-text">
+            <h1>Neon</h1>
+            <span>Open social space</span>
+          </div>
+        </a>
 
-                        <li>
-                            <a href="/profile/">
-                                <img class="circle story" src="{% static 'frontend/assets/images/profile_img.jpg' %}" alt="">
-                                <span>Profile</span>
-                            </a>
-                        </li>
-                    </ul>
-                </div>
+        <nav class="nav" aria-label="Main navigation">
+          <a class="nav-link" href="/home/">
+            <span class="nav-icon">⌂</span>
+            <span class="nav-label">Home</span>
+          </a>
 
-                <div class="more">
-                    <button type="button" id="logout-btn">
-                        <img src="{% static 'frontend/assets/images/menu.png' %}" alt="">
-                        <span>Logout</span>
-                    </button>
-                </div>
-            </div>
+          <button class="nav-link" type="button" data-panel="search">
+            <span class="nav-icon">⌕</span>
+            <span class="nav-label">Search</span>
+          </button>
 
-            <div class="nav_sm">
-                <div class="content">
-                    <a href="/home/">
-                        <img class="logo" src="{% static 'frontend/assets/images/logo_menu.png' %}" alt="">
-                    </a>
+          <a class="nav-link active" href="/explore/">
+            <span class="nav-icon">✦</span>
+            <span class="nav-label">Explore</span>
+          </a>
 
-                    <form id="mobile-explore-search-form" class="mobile-search-form">
-                        <img src="{% static 'frontend/assets/images/search.png' %}" alt="">
-                        <input type="search" id="mobile-explore-search-input" placeholder="Search">
-                    </form>
+          <a class="nav-link" href="/home/">
+            <span class="nav-icon">＋</span>
+            <span class="nav-label">Create</span>
+          </a>
 
-                    <a href="/direct/">
-                        <img src="{% static 'frontend/assets/images/send.png' %}" alt="">
-                    </a>
-                </div>
-            </div>
+          <a class="nav-link" href="/direct/">
+            <span class="nav-icon">✉</span>
+            <span class="nav-label">Messages</span>
+          </a>
+
+          <a class="nav-link" href="/profile/">
+            <span class="nav-icon">●</span>
+            <span class="nav-label">Profile</span>
+          </a>
+
+          <button id="logoutBtn" class="nav-link" type="button">
+            <span class="nav-icon">⚙</span>
+            <span class="nav-label">Logout</span>
+          </button>
+        </nav>
+
+        <div id="profileMini" class="profile-mini">
+          <div id="profileInitial" class="avatar">N</div>
+
+          <div>
+            <strong id="profileName">Neon User</strong>
+            <span id="profileUsername">@freedom</span>
+          </div>
         </div>
+      </aside>
 
-        <div class="nav_bottom">
-            <a href="/home/">
-                <img src="{% static 'frontend/assets/images/accueil.png' %}" alt="">
-            </a>
-            <a href="/explore/">
-                <img src="{% static 'frontend/assets/images/compass.png' %}" alt="">
-            </a>
-            <a href="/direct/">
-                <img src="{% static 'frontend/assets/images/send.png' %}" alt="">
-            </a>
-            <a href="/profile/">
-                <img class="circle story" src="{% static 'frontend/assets/images/profile_img.jpg' %}" alt="">
-            </a>
-        </div>
-    </div>
+      <section class="explore-page">
+        <header class="topbar glass-panel">
+          <div class="page-title">
+            <h2>Explore</h2>
+            <p>Find users and hashtagged posts from your API.</p>
+          </div>
 
-    <main class="explore_container">
-        <section class="explore_header">
-            <h1>Explore</h1>
+          <label class="search-box">
+            <span>⌕</span>
+            <input id="searchInput" type="search" placeholder="Search users or hashtags" autocomplete="off" />
+          </label>
+        </header>
 
-            <form id="explore-search-form" class="explore_search_form">
-                <img src="{% static 'frontend/assets/images/search.png' %}" alt="">
-                <input
-                    type="search"
-                    id="search-query"
-                    placeholder="Search users or hashtags"
-                    autocomplete="off"
-                >
-                <button type="submit">Search</button>
-            </form>
+        <nav class="filter-panel glass-panel" aria-label="Explore filters">
+          <button class="filter-btn active" type="button" data-filter="all">All</button>
+          <button class="filter-btn" type="button" data-filter="posts">Posts</button>
+          <button class="filter-btn" type="button" data-filter="users">Users</button>
+        </nav>
+
+        <section class="explore-container">
+          <section class="spotlight">
+            <div>
+              <h3>Search freely.</h3>
+              <p>Type a username or hashtag. Popular posts are shown by default.</p>
+            </div>
+
+            <button id="openMessagesBtn" class="primary-btn" type="button">Open messages</button>
+          </section>
+
+          <div id="emptyState" class="empty-state">
+            <div>
+              <strong>No sparks found.</strong>
+              <span>Try another keyword or category.</span>
+            </div>
+          </div>
+
+          <section id="exploreGrid" class="explore-grid" aria-label="Explore posts">
+            <p class="empty-state active">Loading explore...</p>
+          </section>
+
+          <button id="loadMoreBtn" class="primary-btn load-more-btn hidden" type="button">
+            Load more
+          </button>
         </section>
+      </section>
 
-        <section id="results-section" class="explore_results hidden">
-            <div class="explore_section_header">
-                <h2 id="results-title">Search results</h2>
-                <button type="button" id="clear-search-btn">Clear</button>
-            </div>
+      <nav class="mobile-bottom-nav" aria-label="Mobile navigation">
+        <a class="nav-link" href="/home/" aria-label="Home">
+          <span class="nav-icon">⌂</span>
+        </a>
 
-            <div class="explore_tabs">
-                <button type="button" id="users-tab" class="active">
-                    Users
-                </button>
-                <button type="button" id="posts-tab">
-                    Posts
-                </button>
-            </div>
+        <button class="nav-link" type="button" aria-label="Search">
+          <span class="nav-icon">⌕</span>
+        </button>
 
-            <div id="users-results" class="users_results"></div>
-            <div id="posts-results" class="explore_grid hidden"></div>
-        </section>
+        <a class="nav-link active" href="/explore/" aria-label="Explore">
+          <span class="nav-icon">✦</span>
+        </a>
 
-        <section class="popular_section">
-            <div class="explore_section_header">
-                <h2>Popular Posts</h2>
-                <button type="button" id="refresh-popular-btn">Refresh</button>
-            </div>
+        <a class="nav-link" href="/direct/" aria-label="Messages">
+          <span class="nav-icon">✉</span>
+        </a>
+      </nav>
+    </section>
+  </main>
 
-            <div id="popular-posts" class="explore_grid">
-                <p class="empty-text">Loading popular posts...</p>
-            </div>
+  <script src="{% static 'frontend/js/explore.js' %}"></script>
 
-            <button type="button" id="load-more-popular-btn" class="load-more hidden">
-                Load more
-            </button>
-        </section>
-    </main>
-
-    <template id="post-tile-template">
-        <article class="explore_post">
-            <div class="explore_post_media"></div>
-
-            <div class="explore_post_overlay">
-                <div>
-                    <strong class="post-username"></strong>
-                    <p class="post-caption"></p>
-                    <p class="post-hashtags"></p>
-                    <div class="post-stats">
-                        <span class="post-likes"></span>
-                        <span class="post-comments"></span>
-                    </div>
-                </div>
-            </div>
-        </article>
-    </template>
-
-    <template id="user-card-template">
-        <article class="explore_user_card">
-            <img class="user-avatar" alt="User avatar">
-
-            <div class="user-info">
-                <strong class="user-username"></strong>
-                <span class="user-full-name"></span>
-                <span class="user-privacy"></span>
-            </div>
-
-            <button type="button" class="follow-button"></button>
-        </article>
-    </template>
-</div>
-{% endblock %}
-
-{% block extra_js %}
-<script src="{% static 'frontend/js/explore.js' %}"></script>
-{% endblock %}
+</body>
+</html>
