@@ -1,708 +1,701 @@
-const feedList = document.getElementById("feed-list");
-const storiesList = document.getElementById("stories-list");
-const suggestionsList = document.getElementById("suggestions-list");
+const API_BASE_URL = window.location.origin;
 
-const postTemplate = document.getElementById("post-template");
-const storyTemplate = document.getElementById("story-template");
+    const STORAGE_KEYS = {
+      access: "access_token",
+      refresh: "refresh_token",
+      user: "user",
+    };
 
-const loadMoreButton = document.getElementById("load-more-btn");
+    const routes = {
+      logout: `${API_BASE_URL}/account/logout/`,
+      myProfile: `${API_BASE_URL}/account/profiles/me/`,
+      feed: `${API_BASE_URL}/content/feed/`,
+      createPost: `${API_BASE_URL}/content/posts/`,
+      likes: `${API_BASE_URL}/content/likes/`,
+      savedPosts: `${API_BASE_URL}/content/saved-posts/`,
+      searchUsers: `${API_BASE_URL}/content/search/users/`,
+      searchPosts: `${API_BASE_URL}/content/search/posts/`,
+      postComments: (postId) => `${API_BASE_URL}/content/posts/${postId}/comments/`,
+      userPosts: (userId) => `${API_BASE_URL}/content/posts/user/${userId}/`,
+    };
 
-const searchPanel = document.getElementById("search-panel");
-const openSearchPanelButton = document.getElementById("open-search-panel");
-const closeSearchPanelButton = document.getElementById("close-search-panel");
-const searchForm = document.getElementById("search-form");
-const searchInput = document.getElementById("search-input");
-const searchResultsList = document.getElementById("search-results-list");
-const searchTabs = document.getElementById("search-tabs");
-const searchUsersTab = document.getElementById("search-users-tab");
-const searchPostsTab = document.getElementById("search-posts-tab");
-const searchPostResultsList = document.getElementById("search-post-results-list");
-const mobileSearchForm = document.getElementById("mobile-search-form");
-const mobileSearchInput = document.getElementById("mobile-search-input");
+    const composerForm = document.getElementById("composerForm");
+    const postInput = document.getElementById("postInput");
+    const mediaInput = document.getElementById("mediaInput");
+    const mediaLabel = document.getElementById("mediaLabel");
+    const publishBtn = document.getElementById("publishBtn");
+    const composerMessage = document.getElementById("composerMessage");
+    const feedStream = document.getElementById("feedStream");
+    const loadMoreBtn = document.getElementById("loadMoreBtn");
 
-const createModal = document.getElementById("create-modal");
-const openCreateModalButton = document.getElementById("open-create-modal");
-const openCreateModalBottomButton = document.getElementById("open-create-modal-bottom");
-const closeCreateModalButton = document.getElementById("close-create-modal");
-const closeCreateBackdrop = document.getElementById("close-create-backdrop");
+    const profileInitial = document.getElementById("profileInitial");
+    const composerInitial = document.getElementById("composerInitial");
+    const profileName = document.getElementById("profileName");
+    const profileUsername = document.getElementById("profileUsername");
+    const goProfileBtn = document.getElementById("goProfileBtn");
+    const followersCount = document.getElementById("followersCount");
+    const postsCount = document.getElementById("postsCount");
 
-const createPostTab = document.getElementById("create-post-tab");
-const createStoryTab = document.getElementById("create-story-tab");
-const createModalTitle = document.getElementById("create-modal-title");
-const createForm = document.getElementById("create-form");
-const createMediaInput = document.getElementById("create-media");
-const createTextInput = document.getElementById("create-text");
-const mediaPreview = document.getElementById("media-preview");
+    const searchForm = document.getElementById("searchForm");
+    const searchInput = document.getElementById("searchInput");
+    const searchResults = document.getElementById("searchResults");
+    const focusSearchBtn = document.getElementById("focusSearchBtn");
+    const messagesShortcutBtn = document.getElementById("messagesShortcutBtn");
+    const trendList = document.getElementById("trendList");
 
-const sidebarUsername = document.getElementById("sidebar-username");
-const sidebarFullName = document.getElementById("sidebar-full-name");
+    const logoutBtn = document.getElementById("logoutBtn");
+    const navButtons = Array.from(document.querySelectorAll(".nav-btn"));
 
-let nextFeedUrl = null;
-let createMode = "post";
+    let nextFeedUrl = null;
+    let currentProfile = null;
 
-document.addEventListener("DOMContentLoaded", async () => {
-    AppApi.requireAuth();
+    function getAccessToken() {
+      return localStorage.getItem(STORAGE_KEYS.access);
+    }
 
-    bindEvents();
+    function getRefreshToken() {
+      return localStorage.getItem(STORAGE_KEYS.refresh);
+    }
 
-    await loadMe();
-    await loadStories();
-    await loadFeed({ reset: true });
-    await loadSuggestions();
-});
+    function clearAuth() {
+      localStorage.removeItem(STORAGE_KEYS.access);
+      localStorage.removeItem(STORAGE_KEYS.refresh);
+      localStorage.removeItem(STORAGE_KEYS.user);
+    }
 
-function bindEvents() {
-    addSafeEventListener(searchForm, "submit", async (event) => {
-    event.preventDefault();
-    await searchSidebar();
-    });
+    function requireAuth() {
+      if (!getAccessToken()) {
+        window.location.href = "/";
+      }
+    }
 
-    addSafeEventListener(searchUsersTab, "click", () => {
-        activateSearchTab("users");
-    });
+    async function apiRequest(url, options = {}) {
+      const token = getAccessToken();
+      const isFormData = options.body instanceof FormData;
 
-    addSafeEventListener(searchPostsTab, "click", () => {
-        activateSearchTab("posts");
-    });
+      const headers = {
+        ...(token ? { Authorization: `Bearer ${token}` } : {}),
+        ...(isFormData ? {} : { "Content-Type": "application/json" }),
+        ...(options.headers || {}),
+      };
 
-    addSafeEventListener(openSearchPanelButton, "click", () => {
-        searchPanel.classList.add("open");
-        searchInput.focus();
-    });
+      const response = await fetch(url, {
+        ...options,
+        headers,
+      });
 
-    addSafeEventListener(closeSearchPanelButton, "click", () => {
-        searchPanel.classList.remove("open");
-    });
+      if (response.status === 401) {
+        clearAuth();
+        window.location.href = "/";
+        throw new Error("Unauthorized.");
+      }
 
-    addSafeEventListener(searchForm, "submit", async (event) => {
-        event.preventDefault();
-        await searchUsers();
-    });
+      if (response.status === 204) {
+        return {};
+      }
 
-    addSafeEventListener(mobileSearchForm, "submit", (event) => {
-        event.preventDefault();
+      const data = await getJson(response);
 
-        const query = mobileSearchInput.value.trim();
+      if (!response.ok) {
+        throw new Error(data.detail || "Request failed.");
+      }
 
-        if (query) {
-            window.location.href = `/explore/?q=${encodeURIComponent(query)}`;
-        }
-    });
+      return data;
+    }
 
-    addSafeEventListener(openCreateModalButton, "click", openCreateModal);
-    addSafeEventListener(openCreateModalBottomButton, "click", openCreateModal);
-    addSafeEventListener(closeCreateModalButton, "click", closeCreateModal);
-    addSafeEventListener(closeCreateBackdrop, "click", closeCreateModal);
+    async function getJson(response) {
+      try {
+        return await response.json();
+      } catch {
+        return {};
+      }
+    }
 
-    addSafeEventListener(createPostTab, "click", () => {
-        setCreateMode("post");
-    });
+    function escapeHtml(value) {
+      return String(value || "")
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;")
+        .replaceAll("'", "&#039;");
+    }
 
-    addSafeEventListener(createStoryTab, "click", () => {
-        setCreateMode("story");
-    });
+    function toAbsoluteUrl(url) {
+      if (!url) {
+        return "";
+      }
 
-    addSafeEventListener(createMediaInput, "change", renderCreatePreview);
+      if (url.startsWith("http")) {
+        return url;
+      }
 
-    addSafeEventListener(createForm, "submit", async (event) => {
-        event.preventDefault();
+      return `${API_BASE_URL}${url}`;
+    }
 
-        if (createMode === "story") {
-            await createStory();
-            return;
-        }
+    function formatDate(value) {
+      if (!value) {
+        return "just now";
+      }
 
-        await createPost();
-    });
-}
+      return new Date(value).toLocaleString();
+    }
 
-function addSafeEventListener(element, eventName, callback) {
-    if (!element) {
+    function getInitial(value) {
+      const cleaned = String(value || "N").trim();
+      return cleaned ? cleaned[0].toUpperCase() : "N";
+    }
+
+    function setComposerMessage(message, type = "") {
+      composerMessage.textContent = message;
+      composerMessage.className = "composer-message";
+
+      if (type) {
+        composerMessage.classList.add(type);
+      }
+    }
+
+    function updatePublishState() {
+      const text = postInput.value.trim();
+      const hasMedia = Boolean(mediaInput.files.length);
+
+      publishBtn.disabled = text.length < 1 || !hasMedia;
+
+      if (!hasMedia) {
+        setComposerMessage("Select an image or video before publishing.");
         return;
+      }
+
+      if (text.length < 1) {
+        setComposerMessage("Write a caption. Hashtags will be extracted from it.");
+        return;
+      }
+
+      setComposerMessage("Ready to publish.", "success");
     }
 
-    element.addEventListener(eventName, callback);
-}
+    async function loadProfile() {
+      try {
+        currentProfile = await apiRequest(routes.myProfile);
 
-async function loadMe() {
-    try {
-        const profile = await AppApi.request(AppApi.routes.myProfile);
+        const username = currentProfile.username || "neon_user";
+        const fullName = currentProfile.full_name || "Neon User";
+        const initial = getInitial(username);
 
-        sidebarUsername.textContent = profile.username || "me";
-        sidebarFullName.textContent = profile.full_name || "Instagram user";
-    } catch {
-        sidebarUsername.textContent = "me";
+        profileName.textContent = fullName;
+        profileUsername.textContent = `@${username}`;
+        profileInitial.textContent = initial;
+        composerInitial.textContent = initial;
+        goProfileBtn.textContent = initial;
+        followersCount.textContent = currentProfile.followers_count || 0;
+      } catch {
+        profileName.textContent = "Neon User";
+        profileUsername.textContent = "@freedom";
+      }
     }
-}
 
-async function loadFeed({ reset }) {
-    try {
+    async function loadMyPostsCount() {
+      if (!currentProfile) {
+        return;
+      }
+
+      try {
+        const data = await apiRequest(routes.userPosts(currentProfile.user));
+        const posts = Array.isArray(data) ? data : data.results || [];
+        postsCount.textContent = posts.length;
+      } catch {
+        postsCount.textContent = "0";
+      }
+    }
+
+    async function loadFeed({ reset = false } = {}) {
+      try {
         if (reset) {
-            feedList.innerHTML = `<p class="empty-text">Loading feed...</p>`;
-            nextFeedUrl = null;
+          nextFeedUrl = null;
+          feedStream.innerHTML = `<p class="composer-message">Loading feed...</p>`;
         }
 
         const url = reset
-            ? `${AppApi.routes.feed}?ordering=popular&page_size=10`
-            : nextFeedUrl;
+          ? `${routes.feed}?ordering=popular&page_size=10`
+          : nextFeedUrl;
 
         if (!url) {
-            return;
+          return;
         }
 
-        const data = await AppApi.request(url);
+        const data = await apiRequest(url);
         const posts = Array.isArray(data) ? data : data.results || [];
         nextFeedUrl = data.next || null;
 
         if (reset) {
-            feedList.innerHTML = "";
+          feedStream.innerHTML = "";
         }
 
         if (!posts.length && reset) {
-            feedList.innerHTML = `<p class="empty-text">No posts found.</p>`;
-            loadMoreButton.classList.add("hidden");
-            return;
+          feedStream.innerHTML = `<p class="composer-message">No posts found.</p>`;
+          loadMoreBtn.classList.add("hidden");
+          return;
         }
 
         posts.forEach((post) => {
-            feedList.appendChild(renderPost(post));
+          feedStream.appendChild(createPostElement(post));
         });
 
-        loadMoreButton.classList.toggle("hidden", !nextFeedUrl);
-    } catch (error) {
-        feedList.innerHTML = `<p class="empty-text">${error.message}</p>`;
-        loadMoreButton.classList.add("hidden");
+        loadMoreBtn.classList.toggle("hidden", !nextFeedUrl);
+        renderTrends(posts);
+      } catch (error) {
+        feedStream.innerHTML = `<p class="composer-message error">${escapeHtml(error.message)}</p>`;
+        loadMoreBtn.classList.add("hidden");
+      }
     }
-}
 
-async function loadStories() {
-    try {
-        storiesList.innerHTML = `<p class="empty-text">Loading stories...</p>`;
+    function createPostElement(post) {
+      const article = document.createElement("article");
+      article.className = "post-card";
 
-        const data = await AppApi.request(`${AppApi.routes.storiesFeed}?page_size=20`);
-        const stories = Array.isArray(data) ? data : data.results || [];
-
-        storiesList.innerHTML = "";
-
-        if (!stories.length) {
-            storiesList.innerHTML = `<p class="empty-text">No active stories.</p>`;
-            return;
-        }
-
-        stories.forEach((story) => {
-            storiesList.appendChild(renderStory(story));
-        });
-    } catch (error) {
-        storiesList.innerHTML = `<p class="empty-text">${error.message}</p>`;
-    }
-}
-
-async function loadSuggestions() {
-    try {
-        const data = await AppApi.request(`${AppApi.routes.searchUsers}?q=9&page_size=4`);
-        const users = Array.isArray(data) ? data : data.results || [];
-
-        suggestionsList.innerHTML = "";
-
-        users.slice(0, 4).forEach((user) => {
-            suggestionsList.appendChild(renderSuggestion(user));
-        });
-    } catch {
-        suggestionsList.innerHTML = "";
-    }
-}
-
-function renderStory(story) {
-    const node = storyTemplate.content.cloneNode(true);
-    const media = node.querySelector(".story-media");
-    const username = node.querySelector(".story-username");
-
-    media.src = story.media ? AppApi.toAbsoluteUrl(story.media) : "";
-    username.textContent = story.username || `User ${story.user}`;
-
-    return node;
-}
-
-function renderPost(post) {
-    const node = postTemplate.content.cloneNode(true);
-
-    const username = node.querySelector(".post-username");
-    const date = node.querySelector(".post-date");
-    const mediaWrap = node.querySelector(".post-media-wrap");
-    const likeButton = node.querySelector(".like-btn");
-    const likeIcon = node.querySelector(".like-icon");
-    const saveButton = node.querySelector(".save-btn");
-    const saveIcon = node.querySelector(".save-icon");
-    const counts = node.querySelector(".post-counts");
-    const caption = node.querySelector(".post-caption");
-    const hashtags = node.querySelector(".post-hashtags");
-    const commentToggleButtons = node.querySelectorAll(".comment-toggle-btn, .comment-toggle-text");
-    const commentToggleText = node.querySelector(".comment-toggle-text");
-    const commentsBox = node.querySelector(".comments-box");
-    const commentsList = node.querySelector(".comments-list");
-    const commentForm = node.querySelector(".comment-form");
-    const commentInput = node.querySelector(".comment-input");
-
-    username.textContent = post.username || "unknown";
-    date.textContent = AppApi.formatDate(post.created_at);
-
-    mediaWrap.appendChild(createMediaElement(post.media));
-
-    updateLikeIcon(likeIcon, post);
-    updateSaveIcon(saveIcon, post);
-
-    counts.textContent = `${post.likes_count || 0} likes`;
-    caption.innerHTML = `<strong>${AppApi.escapeHtml(post.username || "unknown")}</strong> ${AppApi.escapeHtml(post.caption || "")}`;
-    hashtags.textContent = Array.isArray(post.hashtags)
+      const username = post.username || "unknown";
+      const hashtags = Array.isArray(post.hashtags)
         ? post.hashtags.map((tag) => `#${tag}`).join(" ")
         : "";
 
-    commentToggleText.textContent = `View all ${post.comments_count || 0} comments`;
+      article.innerHTML = `
+        <header class="post-head">
+          <div class="post-author">
+            <div class="avatar">${escapeHtml(getInitial(username))}</div>
 
-    likeButton.addEventListener("click", async () => {
-        await toggleLike(post, likeIcon, counts);
-    });
+            <div>
+              <strong>${escapeHtml(username)}</strong>
+              <span>@${escapeHtml(username)} · ${escapeHtml(formatDate(post.created_at))}</span>
+            </div>
+          </div>
 
-    saveButton.addEventListener("click", async () => {
-        await toggleSave(post, saveIcon);
-    });
+          <button class="post-menu" type="button" aria-label="More">⋯</button>
+        </header>
 
-    commentToggleButtons.forEach((button) => {
-        button.addEventListener("click", async () => {
-            commentsBox.classList.toggle("hidden");
+        <p class="post-text">${escapeHtml(post.caption || "")}</p>
 
-            if (!commentsBox.classList.contains("hidden")) {
-                await loadComments(post.id, commentsList);
-            }
-        });
-    });
+        ${hashtags ? `<p class="post-text" style="color: var(--accent);">${escapeHtml(hashtags)}</p>` : ""}
 
-    commentForm.addEventListener("submit", async (event) => {
+        ${post.media ? `
+          <div class="post-media has-real-media">
+            ${renderMediaMarkup(post.media)}
+          </div>
+        ` : ""}
+
+        <footer class="post-actions">
+          <button class="action-btn like-btn ${post.is_liked ? "liked" : ""}" type="button">
+            ${post.is_liked ? "♥" : "♡"} ${post.likes_count || 0}
+          </button>
+
+          <button class="action-btn comment-toggle-btn" type="button">
+            💬 ${post.comments_count || 0}
+          </button>
+
+          <button class="action-btn save-btn ${post.is_saved ? "liked" : ""}" type="button">
+            ${post.is_saved ? "✓ Saved" : "↗ Save"}
+          </button>
+        </footer>
+
+        <div class="comment-panel">
+          <div class="comment-list"></div>
+
+          <form class="comment-form">
+            <input type="text" placeholder="Add a comment..." />
+            <button type="submit">Post</button>
+          </form>
+        </div>
+      `;
+
+      const likeButton = article.querySelector(".like-btn");
+      const saveButton = article.querySelector(".save-btn");
+      const commentToggleButton = article.querySelector(".comment-toggle-btn");
+      const commentPanel = article.querySelector(".comment-panel");
+      const commentList = article.querySelector(".comment-list");
+      const commentForm = article.querySelector(".comment-form");
+      const commentInput = commentForm.querySelector("input");
+
+      likeButton.addEventListener("click", async () => {
+        await toggleLike(post, likeButton);
+      });
+
+      saveButton.addEventListener("click", async () => {
+        await toggleSave(post, saveButton);
+      });
+
+      commentToggleButton.addEventListener("click", async () => {
+        commentPanel.classList.toggle("open");
+
+        if (commentPanel.classList.contains("open")) {
+          await loadComments(post.id, commentList);
+        }
+      });
+
+      commentForm.addEventListener("submit", async (event) => {
         event.preventDefault();
 
         const text = commentInput.value.trim();
 
         if (!text) {
-            return;
+          return;
         }
 
-        await AppApi.request(AppApi.routes.postComments(post.id), {
-            method: "POST",
-            body: JSON.stringify({ text }),
+        await apiRequest(routes.postComments(post.id), {
+          method: "POST",
+          body: JSON.stringify({ text }),
         });
 
         commentInput.value = "";
         post.comments_count = Number(post.comments_count || 0) + 1;
-        commentToggleText.textContent = `View all ${post.comments_count} comments`;
-        await loadComments(post.id, commentsList);
-    });
+        commentToggleButton.textContent = `💬 ${post.comments_count}`;
+        await loadComments(post.id, commentList);
+      });
 
-    return node;
-}
-
-function createMediaElement(url) {
-    const absoluteUrl = AppApi.toAbsoluteUrl(url);
-    const isVideo = /\.(mp4|mov|mkv|webm)$/i.test(absoluteUrl);
-
-    if (isVideo) {
-        const video = document.createElement("video");
-        video.className = "post-video";
-        video.src = absoluteUrl;
-        video.controls = true;
-        video.playsInline = true;
-        return video;
+      return article;
     }
 
-    const image = document.createElement("img");
-    image.className = "post-media";
-    image.src = absoluteUrl;
-    image.alt = "post media";
-    return image;
-}
+    function renderMediaMarkup(url) {
+      const absoluteUrl = toAbsoluteUrl(url);
+      const isVideo = /\.(mp4|mov|mkv|webm)$/i.test(absoluteUrl);
 
-async function toggleLike(post, icon, counts) {
-    if (post.is_liked) {
-        await AppApi.request(`${AppApi.routes.likes}${post.id}/`, {
+      if (isVideo) {
+        return `<video src="${escapeHtml(absoluteUrl)}" controls playsinline></video>`;
+      }
+
+      return `<img src="${escapeHtml(absoluteUrl)}" alt="post media" />`;
+    }
+
+    async function toggleLike(post, button) {
+      button.disabled = true;
+
+      try {
+        if (post.is_liked) {
+          await apiRequest(`${routes.likes}${post.id}/`, {
             method: "DELETE",
-        });
+          });
 
-        post.is_liked = false;
-        post.likes_count = Math.max(Number(post.likes_count || 0) - 1, 0);
-    } else {
-        await AppApi.request(AppApi.routes.likes, {
+          post.is_liked = false;
+          post.likes_count = Math.max(Number(post.likes_count || 0) - 1, 0);
+        } else {
+          await apiRequest(routes.likes, {
             method: "POST",
             body: JSON.stringify({ post: post.id }),
-        });
+          });
 
-        post.is_liked = true;
-        post.likes_count = Number(post.likes_count || 0) + 1;
+          post.is_liked = true;
+          post.likes_count = Number(post.likes_count || 0) + 1;
+        }
+
+        button.textContent = `${post.is_liked ? "♥" : "♡"} ${post.likes_count || 0}`;
+        button.classList.toggle("liked", Boolean(post.is_liked));
+      } catch (error) {
+        alert(error.message);
+      } finally {
+        button.disabled = false;
+      }
     }
 
-    updateLikeIcon(icon, post);
-    counts.textContent = `${post.likes_count || 0} likes`;
-}
+    async function toggleSave(post, button) {
+      button.disabled = true;
 
-async function toggleSave(post, icon) {
-    if (post.is_saved) {
-        await AppApi.request(`${AppApi.routes.savedPosts}${post.id}/`, {
+      try {
+        if (post.is_saved) {
+          await apiRequest(`${routes.savedPosts}${post.id}/`, {
             method: "DELETE",
-        });
+          });
 
-        post.is_saved = false;
-    } else {
-        await AppApi.request(AppApi.routes.savedPosts, {
+          post.is_saved = false;
+        } else {
+          await apiRequest(routes.savedPosts, {
             method: "POST",
             body: JSON.stringify({ post: post.id }),
-        });
+          });
 
-        post.is_saved = true;
+          post.is_saved = true;
+        }
+
+        button.textContent = post.is_saved ? "✓ Saved" : "↗ Save";
+        button.classList.toggle("liked", Boolean(post.is_saved));
+      } catch (error) {
+        alert(error.message);
+      } finally {
+        button.disabled = false;
+      }
     }
 
-    updateSaveIcon(icon, post);
-}
+    async function loadComments(postId, commentList) {
+      commentList.innerHTML = `<p class="comment-item">Loading comments...</p>`;
 
-function updateLikeIcon(icon, post) {
-    icon.src = post.is_liked
-        ? "/static/frontend/assets/images/heart.png"
-        : "/static/frontend/assets/images/love.png";
-}
-
-function updateSaveIcon(icon, post) {
-    icon.src = post.is_saved
-        ? "/static/frontend/assets/images/save_black.png"
-        : "/static/frontend/assets/images/save-instagram.png";
-}
-
-async function loadComments(postId, commentsList) {
-    commentsList.innerHTML = `<p class="empty-text">Loading comments...</p>`;
-
-    try {
-        const data = await AppApi.request(AppApi.routes.postComments(postId));
+      try {
+        const data = await apiRequest(routes.postComments(postId));
         const comments = Array.isArray(data) ? data : data.results || [];
 
-        commentsList.innerHTML = "";
+        commentList.innerHTML = "";
 
         if (!comments.length) {
-            commentsList.innerHTML = `<p class="empty-text">No comments yet.</p>`;
-            return;
+          commentList.innerHTML = `<p class="comment-item">No comments yet.</p>`;
+          return;
         }
 
         comments.forEach((comment) => {
-            commentsList.appendChild(renderComment(comment));
+          const item = document.createElement("p");
+          item.className = "comment-item";
+          item.innerHTML = `<strong>${escapeHtml(comment.username || "User")}</strong>${escapeHtml(comment.text || "")}`;
+          commentList.appendChild(item);
         });
-    } catch (error) {
-        commentsList.innerHTML = `<p class="empty-text">${error.message}</p>`;
+      } catch (error) {
+        commentList.innerHTML = `<p class="comment-item">${escapeHtml(error.message)}</p>`;
+      }
     }
-}
 
-function renderComment(comment) {
-    const item = document.createElement("p");
-    item.className = "comment-item";
-    item.innerHTML = `<strong>${AppApi.escapeHtml(comment.username || "User")}</strong> ${AppApi.escapeHtml(comment.text || "")}`;
-    return item;
-}
+    async function publishPost() {
+      const caption = postInput.value.trim();
+      const file = mediaInput.files[0];
 
-async function searchSidebar() {
-    const query = searchInput.value.trim();
-
-    if (!query) {
+      if (!caption || !file) {
+        updatePublishState();
         return;
+      }
+
+      publishBtn.disabled = true;
+      publishBtn.textContent = "Publishing...";
+
+      const formData = new FormData();
+      formData.append("caption", caption);
+      formData.append("media", file);
+
+      try {
+        await apiRequest(routes.createPost, {
+          method: "POST",
+          body: formData,
+        });
+
+        postInput.value = "";
+        mediaInput.value = "";
+        mediaLabel.textContent = "No file";
+        setComposerMessage("Post published successfully.", "success");
+        await loadFeed({ reset: true });
+        await loadMyPostsCount();
+      } catch (error) {
+        setComposerMessage(error.message || "Could not publish post.", "error");
+      } finally {
+        publishBtn.textContent = "Publish";
+        updatePublishState();
+      }
     }
 
-    searchTabs.classList.remove("hidden");
-    searchResultsList.innerHTML = `<p class="empty-text">Searching users...</p>`;
-    searchPostResultsList.innerHTML = `<p class="empty-text">Searching posts...</p>`;
+    async function searchAll(query) {
+      if (!query) {
+        searchResults.classList.add("hidden");
+        searchResults.innerHTML = "";
+        return;
+      }
 
-    await Promise.all([
-        searchSidebarUsers(query),
-        searchSidebarPosts(query),
-    ]);
+      searchResults.classList.remove("hidden");
+      searchResults.innerHTML = `<p class="composer-message">Searching...</p>`;
 
-    activateSearchTab("users");
-}
+      try {
+        const [usersData, postsData] = await Promise.all([
+          apiRequest(`${routes.searchUsers}?q=${encodeURIComponent(query)}&page_size=4`),
+          apiRequest(`${routes.searchPosts}?q=${encodeURIComponent(query.replace(/^#/, ""))}&page_size=4`),
+        ]);
 
-async function searchSidebarUsers(query) {
-    try {
-        const data = await AppApi.request(
-            `${AppApi.routes.searchUsers}?q=${encodeURIComponent(query)}&page_size=8`
-        );
+        const users = Array.isArray(usersData) ? usersData : usersData.results || [];
+        const posts = Array.isArray(postsData) ? postsData : postsData.results || [];
 
-        const users = Array.isArray(data) ? data : data.results || [];
-
-        searchResultsList.innerHTML = "";
-
-        if (!users.length) {
-            searchResultsList.innerHTML = `<p class="empty-text">No users found.</p>`;
-            return;
-        }
+        searchResults.innerHTML = "";
 
         users.forEach((user) => {
-            searchResultsList.appendChild(renderSearchUser(user));
+          searchResults.appendChild(createUserSearchResult(user));
         });
-    } catch (error) {
-        searchResultsList.innerHTML = `<p class="empty-text">${error.message}</p>`;
-    }
-}
-
-async function searchSidebarPosts(query) {
-    const cleanQuery = query.replace(/^#/, "");
-
-    try {
-        const data = await AppApi.request(
-            `${AppApi.routes.searchPosts}?q=${encodeURIComponent(cleanQuery)}&page_size=8`
-        );
-
-        const posts = Array.isArray(data) ? data : data.results || [];
-
-        searchPostResultsList.innerHTML = "";
-
-        if (!posts.length) {
-            searchPostResultsList.innerHTML = `<p class="empty-text">No posts found.</p>`;
-            return;
-        }
 
         posts.forEach((post) => {
-            searchPostResultsList.appendChild(renderSearchPost(post));
+          searchResults.appendChild(createPostSearchResult(post));
         });
-    } catch (error) {
-        searchPostResultsList.innerHTML = `<p class="empty-text">${error.message}</p>`;
-    }
-}
 
-function renderSearchUser(user) {
-    const card = document.createElement("article");
-    card.className = "user-card";
-
-    const targetUserId = user.user || user.id;
-
-    card.innerHTML = `
-        <img class="user-avatar" src="${user.image ? AppApi.toAbsoluteUrl(user.image) : ""}" alt="">
-        <div class="user-info">
-            <strong>${AppApi.escapeHtml(user.username || "unknown")}</strong>
-            <span>${AppApi.escapeHtml(user.full_name || "")}</span>
-        </div>
-        <button type="button" class="follow-button ${user.is_followed_by_me ? "following" : ""}">
-            ${user.is_followed_by_me ? "Following" : "Follow"}
-        </button>
-    `;
-
-    const followButton = card.querySelector(".follow-button");
-
-    card.addEventListener("click", (event) => {
-        if (event.target.closest(".follow-button")) {
-            return;
+        if (!users.length && !posts.length) {
+          searchResults.innerHTML = `<p class="composer-message">No results found.</p>`;
         }
+      } catch (error) {
+        searchResults.innerHTML = `<p class="composer-message error">${escapeHtml(error.message)}</p>`;
+      }
+    }
 
+    function createUserSearchResult(user) {
+      const targetUserId = user.user || user.id;
+      const username = user.username || "unknown";
+      const item = document.createElement("article");
+      item.className = "search-result";
+
+      item.innerHTML = `
+        <div class="avatar">${escapeHtml(getInitial(username))}</div>
+        <div>
+          <strong>${escapeHtml(username)}</strong>
+          <span>${escapeHtml(user.full_name || "User profile")}</span>
+        </div>
+      `;
+
+      item.addEventListener("click", () => {
         window.location.href = `/users/${targetUserId}/`;
-    });
+      });
 
-    followButton.addEventListener("click", async () => {
-        await toggleFollow(user, followButton);
-    });
+      return item;
+    }
 
-    return card;
-}
+    function createPostSearchResult(post) {
+      const item = document.createElement("article");
+      item.className = "search-result";
 
-function renderSearchPost(post) {
-    const card = document.createElement("article");
-    card.className = "search_post_card";
-
-    const hashtags = Array.isArray(post.hashtags)
+      const username = post.username || "unknown";
+      const hashtags = Array.isArray(post.hashtags)
         ? post.hashtags.map((tag) => `#${tag}`).join(" ")
         : "";
 
-    card.innerHTML = `
-        <div class="search_post_media"></div>
-
-        <div class="search_post_info">
-            <strong>${AppApi.escapeHtml(post.username || "unknown")}</strong>
-            <p>${AppApi.escapeHtml(post.caption || "")}</p>
-            <p class="hashtags">${AppApi.escapeHtml(hashtags)}</p>
-            <span>♥ ${post.likes_count || 0} · 💬 ${post.comments_count || 0}</span>
+      item.innerHTML = `
+        <div class="avatar">${escapeHtml(getInitial(username))}</div>
+        <div>
+          <strong>${escapeHtml(username)}</strong>
+          <span>${escapeHtml(hashtags || post.caption || "Post")}</span>
         </div>
-    `;
+      `;
 
-    card.querySelector(".search_post_media").appendChild(createSearchPostMedia(post.media));
+      item.addEventListener("click", () => {
+        window.location.href = `/explore/?q=${encodeURIComponent(hashtags.replace("#", "") || post.caption || "")}`;
+      });
 
-    return card;
-}
-
-function createSearchPostMedia(url) {
-    const absoluteUrl = AppApi.toAbsoluteUrl(url);
-    const isVideo = /\.(mp4|mov|mkv|webm)$/i.test(absoluteUrl);
-
-    if (isVideo) {
-        const video = document.createElement("video");
-        video.src = absoluteUrl;
-        video.muted = true;
-        video.playsInline = true;
-        return video;
+      return item;
     }
 
-    const image = document.createElement("img");
-    image.src = absoluteUrl;
-    image.alt = "post media";
-    return image;
-}
+    function renderTrends(posts) {
+      const counts = new Map();
 
-function activateSearchTab(tabName) {
-    const isUsersTab = tabName === "users";
-
-    searchUsersTab.classList.toggle("active", isUsersTab);
-    searchPostsTab.classList.toggle("active", !isUsersTab);
-
-    searchResultsList.classList.toggle("hidden", !isUsersTab);
-    searchPostResultsList.classList.toggle("hidden", isUsersTab);
-}
-
-function renderSuggestion(user) {
-    const card = document.createElement("div");
-    card.className = "cart";
-
-    const targetUserId = user.user || user.id;
-
-    card.innerHTML = `
-        <div>
-            <div class="img">
-                <img src="${user.image ? AppApi.toAbsoluteUrl(user.image) : "/static/frontend/assets/images/profile_img.jpg"}" alt="">
-            </div>
-            <div class="info">
-                <p class="name">${AppApi.escapeHtml(user.username || "unknown")}</p>
-                <p class="second_name">${AppApi.escapeHtml(user.full_name || "")}</p>
-            </div>
-        </div>
-        <div class="switch">
-            <button type="button" class="follow_text">${user.is_followed_by_me ? "following" : "follow"}</button>
-        </div>
-    `;
-
-    card.querySelector(".info").addEventListener("click", () => {
-        window.location.href = `/users/${targetUserId}/`;
-    });
-
-    card.querySelector("button").addEventListener("click", async (event) => {
-        await toggleFollow(user, event.target);
-        event.target.textContent = user.is_followed_by_me ? "following" : "follow";
-    });
-
-    return card;
-}
-
-async function toggleFollow(user, button) {
-    const targetUserId = user.user || user.id;
-
-    button.disabled = true;
-
-    try {
-        if (user.is_followed_by_me) {
-            await AppApi.request(AppApi.routes.unfollow(targetUserId), {
-                method: "DELETE",
-            });
-
-            user.is_followed_by_me = false;
-        } else {
-            await AppApi.request(AppApi.routes.follows, {
-                method: "POST",
-                body: JSON.stringify({ to_user: targetUserId }),
-            });
-
-            user.is_followed_by_me = true;
+      posts.forEach((post) => {
+        if (!Array.isArray(post.hashtags)) {
+          return;
         }
 
-        button.textContent = user.is_followed_by_me ? "Following" : "Follow";
-        button.classList.toggle("following", Boolean(user.is_followed_by_me));
-    } catch (error) {
-        alert(error.message);
-    } finally {
-        button.disabled = false;
-    }
-}
+        post.hashtags.forEach((tag) => {
+          counts.set(tag, (counts.get(tag) || 0) + 1);
+        });
+      });
 
-function openCreateModal() {
-    createModal.classList.remove("hidden");
-}
+      const tags = Array.from(counts.entries())
+        .sort((a, b) => b[1] - a[1])
+        .slice(0, 3);
 
-function closeCreateModal() {
-    createModal.classList.add("hidden");
-    createForm.reset();
-    mediaPreview.innerHTML = "";
-    mediaPreview.classList.add("hidden");
-    setCreateMode("post");
-}
-
-function setCreateMode(mode) {
-    createMode = mode;
-
-    createPostTab.classList.toggle("active", mode === "post");
-    createStoryTab.classList.toggle("active", mode === "story");
-    createModalTitle.textContent = mode === "post" ? "Create new post" : "Create new story";
-    createTextInput.placeholder = mode === "post"
-        ? "Write a caption... #django"
-        : "Optional story text...";
-}
-
-function renderCreatePreview() {
-    mediaPreview.innerHTML = "";
-
-    const file = createMediaInput.files[0];
-
-    if (!file) {
-        mediaPreview.classList.add("hidden");
+      if (!tags.length) {
         return;
+      }
+
+      trendList.innerHTML = "";
+
+      tags.forEach(([tag, count], index) => {
+        const trend = document.createElement("div");
+        trend.className = "trend";
+        trend.innerHTML = `
+          <div>
+            <strong>#${escapeHtml(tag)}</strong>
+            <span>${count} posts in this feed</span>
+          </div>
+          <span class="trend-badge">${index === 0 ? "Hot" : "New"}</span>
+        `;
+
+        trend.addEventListener("click", () => {
+          window.location.href = `/explore/?q=${encodeURIComponent(tag)}`;
+        });
+
+        trendList.appendChild(trend);
+      });
     }
 
-    const url = URL.createObjectURL(file);
-    const isVideo = file.type.startsWith("video/");
+    async function logout() {
+      const refresh = getRefreshToken();
 
-    const element = isVideo ? document.createElement("video") : document.createElement("img");
-    element.src = url;
-
-    if (isVideo) {
-        element.controls = true;
+      try {
+        if (refresh) {
+          await apiRequest(routes.logout, {
+            method: "POST",
+            body: JSON.stringify({ refresh }),
+          });
+        }
+      } finally {
+        clearAuth();
+        window.location.href = "/";
+      }
     }
 
-    mediaPreview.appendChild(element);
-    mediaPreview.classList.remove("hidden");
-}
+    function bindEvents() {
+      composerForm.addEventListener("submit", async (event) => {
+        event.preventDefault();
+        await publishPost();
+      });
 
-async function createPost() {
-    const file = createMediaInput.files[0];
+      postInput.addEventListener("input", updatePublishState);
 
-    if (!file) {
-        alert("Please select a file.");
-        return;
+      mediaInput.addEventListener("change", () => {
+        mediaLabel.textContent = mediaInput.files[0]
+          ? mediaInput.files[0].name
+          : "No file";
+
+        updatePublishState();
+      });
+
+      loadMoreBtn.addEventListener("click", async () => {
+        await loadFeed({ reset: false });
+      });
+
+      searchForm.addEventListener("submit", (event) => {
+        event.preventDefault();
+
+        const query = searchInput.value.trim();
+
+        if (query) {
+          window.location.href = `/explore/?q=${encodeURIComponent(query)}`;
+        }
+      });
+
+      searchInput.addEventListener("input", async () => {
+        const query = searchInput.value.trim();
+
+        window.clearTimeout(searchInput.searchTimeout);
+        searchInput.searchTimeout = window.setTimeout(async () => {
+          await searchAll(query);
+        }, 350);
+      });
+
+      focusSearchBtn.addEventListener("click", () => {
+        searchInput.focus({ preventScroll: true });
+      });
+
+      goProfileBtn.addEventListener("click", () => {
+        window.location.href = "/profile/";
+      });
+
+      messagesShortcutBtn.addEventListener("click", () => {
+        window.location.href = "/direct/";
+      });
+
+      logoutBtn.addEventListener("click", async () => {
+        await logout();
+      });
+
+      navButtons.forEach((button) => {
+        button.addEventListener("click", () => {
+          const route = button.dataset.route;
+
+          if (route) {
+            window.location.href = route;
+          }
+        });
+      });
     }
 
-    const formData = new FormData();
-    formData.append("media", file);
-    formData.append("caption", createTextInput.value.trim());
+    async function init() {
+      requireAuth();
+      bindEvents();
+      updatePublishState();
 
-    await AppApi.request(AppApi.routes.createPost, {
-        method: "POST",
-        body: formData,
-    });
-
-    closeCreateModal();
-    await loadFeed({ reset: true });
-}
-
-async function createStory() {
-    const file = createMediaInput.files[0];
-
-    if (!file) {
-        alert("Please select a file.");
-        return;
+      await loadProfile();
+      await loadFeed({ reset: true });
+      await loadMyPostsCount();
     }
 
-    const formData = new FormData();
-    formData.append("media", file);
-    formData.append("text", createTextInput.value.trim());
-
-    await AppApi.request(AppApi.routes.createStory, {
-        method: "POST",
-        body: formData,
-    });
-
-    closeCreateModal();
-    await loadStories();
-}
+    init();

@@ -1,284 +1,201 @@
-{% extends "frontend/base.html" %}
 {% load static %}
 
-{% block title %}Instagram Home{% endblock %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Neon Home</title>
+  <link rel="stylesheet" href="{% static 'frontend/css/home.css' %}">
 
-{% block extra_css %}
-<link rel="stylesheet" href="{% static 'frontend/css/home.css' %}">
-{% endblock %}
+</head>
 
-{% block body %}
-<div class="post_page">
-    <div class="nav_menu">
-        <div class="fix_top">
-            <div class="nav">
-                <div class="logo">
-                    <a href="/home/">
-                        <img class="small-logo" src="{% static 'frontend/assets/images/instagram.png' %}" alt="logo">
-                        <img class="big-logo" src="{% static 'frontend/assets/images/logo_menu.png' %}" alt="logo">
-                    </a>
-                </div>
+<body>
+  <main class="page">
+    <div class="animated-bg" aria-hidden="true"></div>
+    <div class="noise" aria-hidden="true"></div>
+    <div class="vignette" aria-hidden="true"></div>
 
-                <div class="menu">
-                    <ul>
-                        <li>
-                            <a class="active" href="/home/">
-                                <img src="{% static 'frontend/assets/images/accueil.png' %}" alt="">
-                                <span>Home</span>
-                            </a>
-                        </li>
+    <section class="app-shell" aria-label="Neon home">
+      <aside class="sidebar glass-panel">
+        <div class="brand">
+          <div class="logo" aria-hidden="true"></div>
 
-                        <li>
-                            <button type="button" id="open-search-panel">
-                                <img src="{% static 'frontend/assets/images/search.png' %}" alt="">
-                                <span>Search</span>
-                            </button>
-                        </li>
-
-                        <li>
-                            <a href="/explore/">
-                                <img src="{% static 'frontend/assets/images/compass.png' %}" alt="">
-                                <span>Explore</span>
-                            </a>
-                        </li>
-
-                        <li>
-                            <a href="/direct/">
-                                <img src="{% static 'frontend/assets/images/send.png' %}" alt="">
-                                <span>Messages</span>
-                            </a>
-                        </li>
-
-                        <li>
-                            <button type="button" id="open-create-modal">
-                                <img src="{% static 'frontend/assets/images/tab.png' %}" alt="">
-                                <span>Create</span>
-                            </button>
-                        </li>
-
-                        <li>
-                            <a href="/profile/">
-                                <img class="circle story" src="{% static 'frontend/assets/images/profile_img.jpg' %}" alt="">
-                                <span>Profile</span>
-                            </a>
-                        </li>
-                    </ul>
-                </div>
-
-                <div class="more">
-                    <button type="button" id="logout-btn">
-                        <img src="{% static 'frontend/assets/images/menu.png' %}" alt="">
-                        <span>Logout</span>
-                    </button>
-                </div>
-            </div>
-
-            <div class="nav_sm">
-                <div class="content">
-                    <a href="/home/">
-                        <img class="logo" src="{% static 'frontend/assets/images/logo_menu.png' %}" alt="">
-                    </a>
-
-                    <form id="mobile-search-form" class="mobile-search-form">
-                        <img src="{% static 'frontend/assets/images/search.png' %}" alt="">
-                        <input type="search" id="mobile-search-input" placeholder="Search">
-                    </form>
-
-                    <a href="/direct/">
-                        <img src="{% static 'frontend/assets/images/send.png' %}" alt="">
-                    </a>
-                </div>
-            </div>
+          <div class="brand-text">
+            <h1>Neon</h1>
+            <span>Open social space</span>
+          </div>
         </div>
 
-        <div class="nav_bottom">
-            <a href="/home/">
-                <img src="{% static 'frontend/assets/images/accueil.png' %}" alt="">
-            </a>
-            <a href="/explore/">
-                <img src="{% static 'frontend/assets/images/compass.png' %}" alt="">
-            </a>
-            <button type="button" id="open-create-modal-bottom">
-                <img src="{% static 'frontend/assets/images/tab.png' %}" alt="">
+        <nav class="nav" aria-label="Main navigation">
+          <button class="nav-btn active" type="button" data-route="/home/">
+            <span class="nav-icon">⌂</span>
+            <span class="nav-label">Home</span>
+          </button>
+
+          <button class="nav-btn" type="button" data-route="/explore/">
+            <span class="nav-icon">⌕</span>
+            <span class="nav-label">Explore</span>
+          </button>
+
+          <button class="nav-btn" type="button" data-route="/profile/">
+            <span class="nav-icon">✦</span>
+            <span class="nav-label">Profile</span>
+          </button>
+
+          <button class="nav-btn" type="button" data-route="/direct/">
+            <span class="nav-icon">✉</span>
+            <span class="nav-label">Messages</span>
+          </button>
+
+          <button id="logoutBtn" class="nav-btn" type="button">
+            <span class="nav-icon">⚙</span>
+            <span class="nav-label">Logout</span>
+          </button>
+        </nav>
+
+        <div class="profile-mini" id="profileMini">
+          <div class="avatar" id="profileInitial">N</div>
+
+          <div>
+            <strong id="profileName">Neon User</strong>
+            <span id="profileUsername">@freedom</span>
+          </div>
+        </div>
+      </aside>
+
+      <section class="main-column">
+        <header class="topbar glass-panel">
+          <div class="page-title">
+            <h2>Home</h2>
+            <p>Fresh ideas, open voices, zero noise.</p>
+          </div>
+
+          <div class="top-actions">
+            <button id="focusSearchBtn" class="icon-btn" type="button" aria-label="Search">⌕</button>
+            <button class="icon-btn" type="button" aria-label="Notifications">◌</button>
+            <button id="goProfileBtn" class="icon-btn" type="button" aria-label="Profile">N</button>
+          </div>
+        </header>
+
+        <form id="composerForm" class="composer glass-panel" novalidate>
+          <div class="composer-head">
+            <div class="avatar" id="composerInitial">N</div>
+
+            <textarea
+              id="postInput"
+              maxlength="2200"
+              placeholder="Share something bold..."
+              aria-label="Create a new post"
+            ></textarea>
+          </div>
+
+          <div class="composer-bottom">
+            <div class="chips" aria-label="Post options">
+              <label class="chip media-chip">
+                ◎ Media
+                <input id="mediaInput" type="file" accept="image/*,video/*" />
+              </label>
+              <span id="mediaLabel" class="chip">No file</span>
+              <span class="chip"># Hashtags from caption</span>
+            </div>
+
+            <button id="publishBtn" class="primary-btn" type="submit" disabled>
+              Publish
             </button>
-            <a href="/direct/">
-                <img src="{% static 'frontend/assets/images/send.png' %}" alt="">
-            </a>
-            <a href="/profile/">
-                <img class="circle story" src="{% static 'frontend/assets/images/profile_img.jpg' %}" alt="">
-            </a>
-        </div>
-    </div>
+          </div>
 
-    <aside id="search-panel" class="search_section">
-        <div class="panel-header">
-            <h2>Search</h2>
-            <button type="button" id="close-search-panel">×</button>
-        </div>
-
-        <form id="search-form">
-            <input type="text" id="search-input" placeholder="Search users or hashtags">
+          <p id="composerMessage" class="composer-message"></p>
         </form>
 
-        <div id="search-tabs" class="search_tabs hidden">
-            <button type="button" id="search-users-tab" class="active">
-                Users
-            </button>
+        <section id="feedStream" class="feed-stream" aria-label="Feed">
+          <p class="composer-message">Loading feed...</p>
+        </section>
 
-            <button type="button" id="search-posts-tab">
-                Posts
-            </button>
-        </div>
+        <button id="loadMoreBtn" class="primary-btn feed-load-more hidden" type="button">
+          Load more
+        </button>
+      </section>
 
-<div id="search-results-list" class="find"></div>
-<div id="search-post-results-list" class="find search_posts_results hidden"></div>
-    </aside>
+      <aside class="right-rail glass-panel">
+        <form id="searchForm" class="search-box">
+          <span>⌕</span>
+          <input id="searchInput" type="search" placeholder="Search users or hashtags" />
+        </form>
 
-    <div class="second_container">
-        <main class="main_section">
-            <div class="posts_container">
-                <section class="stories">
-                    <div id="stories-list" class="items"></div>
-                </section>
+        <div id="searchResults" class="search-results hidden"></div>
 
-                <section id="feed-list" class="posts">
-                    <p class="empty-text">Loading feed...</p>
-                </section>
+        <section class="rail-card">
+          <h3>Trending now</h3>
 
-                <button type="button" id="load-more-btn" class="load-more hidden">
-                    Load more
-                </button>
-            </div>
-        </main>
-
-        <aside class="followers_container">
-            <div class="profile_summary">
-                <div class="cart">
-                    <div>
-                        <div class="img">
-                            <img src="{% static 'frontend/assets/images/profile_img.jpg' %}" alt="">
-                        </div>
-                        <div class="info">
-                            <p class="name" id="sidebar-username">me</p>
-                            <p class="second_name" id="sidebar-full-name">Instagram user</p>
-                        </div>
-                    </div>
-                    <div class="switch">
-                        <a href="/profile/">Profile</a>
-                    </div>
-                </div>
+          <div id="trendList" class="trend-list">
+            <div class="trend">
+              <div>
+                <strong>#OpenWeb</strong>
+                <span>Search posts by hashtag</span>
+              </div>
+              <span class="trend-badge">Hot</span>
             </div>
 
-            <div class="suggestions">
-                <div class="title">
-                    <h4>Suggestions for you</h4>
-                    <a class="dark" href="/explore/">See All</a>
-                </div>
-                <div id="suggestions-list"></div>
-            </div>
-        </aside>
-    </div>
-
-    <div id="create-modal" class="ig-modal hidden">
-        <div class="ig-modal-backdrop" id="close-create-backdrop"></div>
-
-        <div class="ig-modal-card">
-            <div class="ig-modal-header">
-                <h3 id="create-modal-title">Create new post</h3>
-                <button type="button" id="close-create-modal">×</button>
+            <div class="trend">
+              <div>
+                <strong>#MinimalDesign</strong>
+                <span>Search posts by hashtag</span>
+              </div>
+              <span class="trend-badge">New</span>
             </div>
 
-            <div class="create-tabs">
-                <button type="button" id="create-post-tab" class="active">Post</button>
-                <button type="button" id="create-story-tab">Story</button>
+            <div class="trend">
+              <div>
+                <strong>#NeonFuture</strong>
+                <span>Search posts by hashtag</span>
+              </div>
+              <span class="trend-badge">Live</span>
             </div>
+          </div>
+        </section>
 
-            <form id="create-form" class="create-form">
-                <div class="upload-box">
-                    <img src="{% static 'frontend/assets/images/upload.png' %}" alt="">
-                    <p>Select photo or video</p>
-                    <input type="file" id="create-media" accept="image/*,video/*" required>
-                </div>
+        <section class="room-card">
+          <h3>Live room</h3>
+          <p>
+            Join a clean, fast space for sharp conversations and open expression.
+          </p>
+          <button id="messagesShortcutBtn" class="ghost-btn" type="button">Open messages</button>
+        </section>
 
-                <div id="media-preview" class="media-preview hidden"></div>
+        <section class="stats" aria-label="Profile stats">
+          <div class="stat">
+            <strong id="followersCount">0</strong>
+            <span>Followers</span>
+          </div>
 
-                <textarea id="create-text" placeholder="Write a caption... #django"></textarea>
+          <div class="stat">
+            <strong id="postsCount">0</strong>
+            <span>Posts</span>
+          </div>
+        </section>
+      </aside>
 
-                <button type="submit" class="publish-btn">
-                    Publish
-                </button>
-            </form>
-        </div>
-    </div>
+      <nav class="mobile-bottom-nav" aria-label="Mobile navigation">
+        <button class="nav-btn active" type="button" aria-label="Home" data-route="/home/">
+          <span class="nav-icon">⌂</span>
+        </button>
 
-    <template id="story-template">
-        <article class="story_item">
-            <div class="img">
-                <img class="story-media" alt="">
-            </div>
-            <p class="story-username"></p>
-        </article>
-    </template>
+        <button class="nav-btn" type="button" aria-label="Explore" data-route="/explore/">
+          <span class="nav-icon">⌕</span>
+        </button>
 
-    <template id="post-template">
-        <article class="post">
-            <div class="info">
-                <div class="person">
-                    <img class="circle story post-avatar" src="{% static 'frontend/assets/images/profile_img.jpg' %}" alt="">
-                    <div>
-                        <p class="name post-username"></p>
-                        <span class="post-date"></span>
-                    </div>
-                </div>
+        <button class="nav-btn" type="button" aria-label="Profile" data-route="/profile/">
+          <span class="nav-icon">✦</span>
+        </button>
 
-                <button type="button" class="more-btn">
-                    <img src="{% static 'frontend/assets/images/show_more.png' %}" alt="">
-                </button>
-            </div>
+        <button class="nav-btn" type="button" aria-label="Messages" data-route="/direct/">
+          <span class="nav-icon">✉</span>
+        </button>
+      </nav>
+    </section>
+  </main>
 
-            <div class="image post-media-wrap"></div>
-
-            <div class="desc">
-                <div class="icons">
-                    <div class="icon_left">
-                        <button type="button" class="like-btn">
-                            <img class="like-icon" src="{% static 'frontend/assets/images/love.png' %}" alt="">
-                        </button>
-
-                        <button type="button" class="comment-toggle-btn">
-                            <img src="{% static 'frontend/assets/images/message.png' %}" alt="">
-                        </button>
-
-                        <button type="button">
-                            <img src="{% static 'frontend/assets/images/send.png' %}" alt="">
-                        </button>
-                    </div>
-
-                    <button type="button" class="save-btn">
-                        <img class="save-icon" src="{% static 'frontend/assets/images/save-instagram.png' %}" alt="">
-                    </button>
-                </div>
-
-                <p class="likes post-counts"></p>
-                <p class="caption post-caption"></p>
-                <p class="hashtags post-hashtags"></p>
-
-                <button type="button" class="comments_link comment-toggle-text"></button>
-
-                <div class="comments-box hidden">
-                    <div class="comments-list"></div>
-
-                    <form class="comment-form">
-                        <input type="text" class="comment-input" placeholder="Add a comment...">
-                        <button type="submit">Post</button>
-                    </form>
-                </div>
-            </div>
-        </article>
-    </template>
-</div>
-{% endblock %}
-
-{% block extra_js %}
-<script src="{% static 'frontend/js/home.js' %}"></script>
-{% endblock %}
+  <script src="{% static 'frontend/js/home.js' %}"></script>
+</body>
+</html>
