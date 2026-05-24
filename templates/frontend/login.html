@@ -3,75 +3,94 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Instagram Login</title>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Neon Auth</title>
+  <link rel="stylesheet" href="{% static 'frontend/css/login.css' %}">
 
-    <link rel="stylesheet" href="{% static 'frontend/css/login.css' %}">
+  <style>
+    
+  </style>
 </head>
 <body>
-    <main class="login-page">
-        <section class="login-card">
-            <div class="brand">
-                <img
-                    src="{% static 'frontend/assets/images/logo.png' %}"
-                    alt="Instagram"
-                    class="brand-logo"
-                >
+  <main class="page">
+    <div class="animated-bg" aria-hidden="true"></div>
+    <div class="noise" aria-hidden="true"></div>
+    <div class="vignette" aria-hidden="true"></div>
+
+    <section class="auth-card" aria-label="Authentication">
+      <header class="brand">
+        <div class="logo" aria-hidden="true"></div>
+        <div>
+          <h1>Neon</h1>
+          <p>Speak freely. Connect instantly.</p>
+        </div>
+      </header>
+
+      <form id="authForm" class="panel" novalidate>
+        <div id="phoneScreen" class="screen active">
+          <div class="field-group">
+            <label for="phone">Mobile number</label>
+
+            <div class="phone-row">
+              <select id="countryCode" aria-label="Country code">
+                <option value="+98">+98</option>
+              </select>
+
+              <input
+                id="phone"
+                type="tel"
+                inputmode="tel"
+                autocomplete="tel"
+                placeholder="912 345 6789"
+                maxlength="18"
+                aria-describedby="phoneHint"
+              />
             </div>
 
-            <form id="otp-form" class="login-form" novalidate>
-                <div id="phone-step">
-                    <input
-                        type="tel"
-                        id="phone"
-                        name="phone"
-                        placeholder="Phone number"
-                        autocomplete="tel"
-                        inputmode="numeric"
-                        class="form-input"
-                    >
+            <p id="phoneHint" class="hint">Enter your phone number to receive a 6-digit code.</p>
+          </div>
 
-                    <button type="submit" id="request-otp-btn" class="primary-button">
-                        Send OTP
-                    </button>
-                </div>
+          <button id="sendBtn" class="primary-btn" type="submit" disabled>
+            Continue
+          </button>
+        </div>
 
-                <div id="otp-step" class="hidden">
-                    <p class="help-text">
-                        Enter the 6-digit code sent to your phone.
-                    </p>
+        <div id="otpScreen" class="screen">
+          <div class="field-group">
+            <label>Verification code</label>
 
-                    <input
-                        type="text"
-                        id="otp"
-                        name="otp"
-                        placeholder="OTP code"
-                        autocomplete="one-time-code"
-                        inputmode="numeric"
-                        maxlength="6"
-                        class="form-input"
-                    >
+            <div class="otp-grid" aria-label="6-digit verification code">
+              <input class="otp-input" type="text" inputmode="numeric" maxlength="1" autocomplete="one-time-code" />
+              <input class="otp-input" type="text" inputmode="numeric" maxlength="1" />
+              <input class="otp-input" type="text" inputmode="numeric" maxlength="1" />
+              <input class="otp-input" type="text" inputmode="numeric" maxlength="1" />
+              <input class="otp-input" type="text" inputmode="numeric" maxlength="1" />
+              <input class="otp-input" type="text" inputmode="numeric" maxlength="1" />
+            </div>
 
-                    <button type="submit" id="verify-otp-btn" class="primary-button">
-                        Log in
-                    </button>
+            <p id="otpHint" class="hint">We sent a code to your mobile number.</p>
+          </div>
 
-                    <button type="button" id="change-phone-btn" class="link-button">
-                        Change phone number
-                    </button>
+          <button id="verifyBtn" class="primary-btn" type="submit" disabled>
+            Verify
+          </button>
 
-                    <button type="button" id="resend-otp-btn" class="link-button">
-                        Resend OTP
-                    </button>
-                </div>
-            </form>
+          <div class="meta-row">
+            <button id="changeNumberBtn" class="text-btn" type="button">Change number</button>
+            <button id="resendBtn" class="text-btn" type="button" disabled>Resend in 30s</button>
+          </div>
+        </div>
 
-            <p id="auth-message" class="auth-message"></p>
-        </section>
-    </main>
+        <div class="divider">PASSWORDLESS</div>
 
-    <script src="{% static 'frontend/js/api.js' %}"></script>
-    <script src="{% static 'frontend/js/login.js' %}"></script>
+        <p class="footer-copy">
+          No username. No password. Your account state is handled securely on the backend.
+        </p>
+      </form>
+    </section>
+  </main>
+
+  <script src="{% static 'frontend/js/login.js' %}"></script>
 </body>
 </html>
