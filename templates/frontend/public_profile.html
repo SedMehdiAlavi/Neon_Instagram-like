@@ -1,156 +1,175 @@
-{% extends "frontend/base.html" %}
 {% load static %}
 
-{% block title %}Instagram Profile{% endblock %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Neon Public Profile</title>
+  <link rel="stylesheet" href="{% static 'frontend/css/public_profile.css' %}">
 
-{% block extra_css %}
-<link rel="stylesheet" href="{% static 'frontend/css/public_profile.css' %}">
-{% endblock %}
+</head>
 
-{% block body %}
-<div class="post_page public_profile_page">
-    <div class="nav_menu">
-        <div class="fix_top">
-            <div class="nav">
-                <div class="logo">
-                    <a href="/home/">
-                        <img class="small-logo" src="{% static 'frontend/assets/images/instagram.png' %}" alt="logo">
-                        <img class="big-logo" src="{% static 'frontend/assets/images/logo_menu.png' %}" alt="logo">
-                    </a>
-                </div>
+<body>
+  <main class="page">
+    <div class="animated-bg" aria-hidden="true"></div>
+    <div class="noise" aria-hidden="true"></div>
+    <div class="vignette" aria-hidden="true"></div>
 
-                <div class="menu">
-                    <ul>
-                        <li>
-                            <a href="/home/">
-                                <img src="{% static 'frontend/assets/images/accueil.png' %}" alt="">
-                                <span>Home</span>
-                            </a>
-                        </li>
+    <section class="app-shell" aria-label="Neon public profile">
+      <aside class="sidebar glass-panel">
+        <a class="brand" href="/home/" aria-label="Go to home">
+          <div class="logo" aria-hidden="true"></div>
 
-                        <li>
-                            <a href="/explore/">
-                                <img src="{% static 'frontend/assets/images/compass.png' %}" alt="">
-                                <span>Explore</span>
-                            </a>
-                        </li>
+          <div class="brand-text">
+            <h1>Neon</h1>
+            <span>Open social space</span>
+          </div>
+        </a>
 
-                        <li>
-                            <a href="/direct/">
-                                <img src="{% static 'frontend/assets/images/send.png' %}" alt="">
-                                <span>Messages</span>
-                            </a>
-                        </li>
+        <nav class="nav" aria-label="Main navigation">
+          <a class="nav-link" href="/home/">
+            <span class="nav-icon">⌂</span>
+            <span class="nav-label">Home</span>
+          </a>
 
-                        <li>
-                            <a href="/profile/">
-                                <img class="circle story" src="{% static 'frontend/assets/images/profile_img.jpg' %}" alt="">
-                                <span>Profile</span>
-                            </a>
-                        </li>
-                    </ul>
-                </div>
+          <a class="nav-link" href="/explore/">
+            <span class="nav-icon">✦</span>
+            <span class="nav-label">Explore</span>
+          </a>
 
-                <div class="more">
-                    <button type="button" id="logout-btn">
-                        <img src="{% static 'frontend/assets/images/menu.png' %}" alt="">
-                        <span>Logout</span>
-                    </button>
-                </div>
-            </div>
+          <a class="nav-link" href="/direct/">
+            <span class="nav-icon">✉</span>
+            <span class="nav-label">Messages</span>
+          </a>
 
-            <div class="nav_sm">
-                <div class="content">
-                    <a href="/home/">
-                        <img class="logo" src="{% static 'frontend/assets/images/logo_menu.png' %}" alt="">
-                    </a>
+          <a class="nav-link" href="/profile/">
+            <span class="nav-icon">●</span>
+            <span class="nav-label">Profile</span>
+          </a>
 
-                    <a href="/direct/">
-                        <img src="{% static 'frontend/assets/images/send.png' %}" alt="">
-                    </a>
-                </div>
-            </div>
+          <button class="nav-link danger-btn" type="button" id="logoutBtn">
+            <span class="nav-icon">⚙</span>
+            <span class="nav-label">Logout</span>
+          </button>
+        </nav>
+
+        <div class="profile-mini" id="profileMini">
+          <div class="avatar" id="miniAvatar">
+            <img id="miniImage" src="" alt="" />
+            <span id="miniInitial">N</span>
+          </div>
+
+          <div>
+            <strong id="miniName">Neon User</strong>
+            <span id="miniHandle">@freedom</span>
+          </div>
         </div>
+      </aside>
 
-        <div class="nav_bottom">
-            <a href="/home/">
-                <img src="{% static 'frontend/assets/images/accueil.png' %}" alt="">
-            </a>
-            <a href="/explore/">
-                <img src="{% static 'frontend/assets/images/compass.png' %}" alt="">
-            </a>
-            <a href="/direct/">
-                <img src="{% static 'frontend/assets/images/send.png' %}" alt="">
-            </a>
-            <a href="/profile/">
-                <img class="circle story" src="{% static 'frontend/assets/images/profile_img.jpg' %}" alt="">
-            </a>
-        </div>
-    </div>
+      <section class="public-profile-page" data-user-id="{{ user_id }}">
+        <header class="topbar glass-panel">
+          <div class="page-title">
+            <h2>Public Profile</h2>
+            <p>View profile, posts, follow status and start direct chat.</p>
+          </div>
 
-    <main class="public_profile_container" data-user-id="{{ user_id }}">
-        <section class="public_profile_header">
-            <div class="profile_avatar_wrap">
-                <img
-                    id="public-profile-image"
-                    class="profile_avatar"
-                    src="{% static 'frontend/assets/images/profile_img.jpg' %}"
-                    alt="profile"
-                >
+          <div class="top-actions">
+            <button class="icon-btn" type="button" id="searchBtn" aria-label="Search">⌕</button>
+            <button class="icon-btn" type="button" id="messageTopBtn" aria-label="Message">✉</button>
+            <button class="icon-btn danger-btn" type="button" id="topLogoutBtn" aria-label="Logout">⚙</button>
+          </div>
+        </header>
+
+        <section class="profile-scroll">
+          <section class="profile-hero glass-panel">
+            <div class="cover" aria-hidden="true"></div>
+
+            <div class="profile-info">
+              <div class="profile-avatar" id="publicAvatar">
+                <img id="publicProfileImage" src="" alt="" />
+                <span id="publicAvatarText">N</span>
+              </div>
+
+              <div class="identity">
+                <h1 id="publicFullName">Loading...</h1>
+                <span class="handle" id="publicUsername">@loading</span>
+                <p class="bio" id="publicBio">Loading profile...</p>
+              </div>
+
+              <div class="profile-actions">
+                <button class="primary-btn" type="button" id="followBtn">Follow</button>
+                <button class="ghost-btn" type="button" id="messageBtn">Message</button>
+              </div>
             </div>
 
-            <div class="profile_details">
-                <div class="profile_top">
-                    <h1 id="public-profile-username">Loading...</h1>
+            <div class="stats-row" aria-label="Profile stats">
+              <div class="stat">
+                <strong id="postsCount">0</strong>
+                <span>Posts</span>
+              </div>
 
-                    <button type="button" id="public-follow-btn" class="follow_profile_btn hidden">
-                        Follow
-                    </button>
+              <div class="stat">
+                <strong id="followersCount">0</strong>
+                <span>Followers</span>
+              </div>
 
-                    <button type="button" id="public-message-btn" class="message_profile_btn hidden">
-                        Message
-                    </button>
-                    
-                </div>
+              <div class="stat">
+                <strong id="followingCount">0</strong>
+                <span>Following</span>
+              </div>
 
-                <div class="profile_stats">
-                    <span><strong id="public-posts-count">0</strong> posts</span>
-                    <span><strong id="public-followers-count">0</strong> followers</span>
-                    <span><strong id="public-following-count">0</strong> following</span>
-                </div>
-
-                <div class="profile_bio">
-                    <strong id="public-profile-full-name"></strong>
-                    <p id="public-profile-biography"></p>
-                    <span id="public-profile-privacy"></span>
-                </div>
+              <div class="stat">
+                <strong id="privacyState">Public</strong>
+                <span>Privacy</span>
+              </div>
             </div>
+          </section>
+
+          <section class="content-panel glass-panel">
+            <nav class="tabs" aria-label="Public profile content tabs">
+              <button class="tab-btn active" type="button">POSTS</button>
+            </nav>
+
+            <section id="postsGrid" class="post-grid" aria-label="Public profile posts">
+              <div class="empty-tile">Loading posts...</div>
+            </section>
+          </section>
         </section>
+      </section>
 
-        <section class="profile_tabs">
-            <button type="button" class="active">
-                POSTS
-            </button>
-        </section>
+      <nav class="mobile-bottom-nav" aria-label="Mobile navigation">
+        <a class="nav-link" href="/home/" aria-label="Home">
+          <span class="nav-icon">⌂</span>
+        </a>
 
-        <section id="public-posts-grid" class="profile_grid">
-            <p class="empty-text">Loading posts...</p>
-        </section>
-    </main>
+        <a class="nav-link" href="/explore/" aria-label="Explore">
+          <span class="nav-icon">✦</span>
+        </a>
 
-    <template id="public-post-template">
-        <article class="profile_post_tile">
-            <div class="profile_post_media"></div>
+        <a class="nav-link" href="/direct/" aria-label="Messages">
+          <span class="nav-icon">✉</span>
+        </a>
 
-            <div class="profile_post_overlay">
-                <span class="post-likes"></span>
-                <span class="post-comments"></span>
-            </div>
-        </article>
-    </template>
-</div>
-{% endblock %}
+        <a class="nav-link" href="/profile/" aria-label="Profile">
+          <span class="nav-icon">●</span>
+        </a>
+      </nav>
+    </section>
 
-{% block extra_js %}
-<script src="{% static 'frontend/js/public_profile.js' %}"></script>
-{% endblock %}
+    <section id="previewModal" class="modal-backdrop" aria-label="Post preview modal">
+      <div class="modal preview-modal">
+        <header class="modal-head">
+          <h3 id="previewTitle">Post preview</h3>
+          <button class="close-btn" type="button" data-close="previewModal">×</button>
+        </header>
+
+        <div id="previewCard" class="preview-card" aria-hidden="true"></div>
+      </div>
+    </section>
+  </main>
+
+  <script src="{% static 'frontend/js/public_profile.js' %}"></script>
+
+</body>
+</html>
