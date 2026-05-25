@@ -1,199 +1,187 @@
-{% extends "frontend/base.html" %}
 {% load static %}
 
-{% block title %}Instagram Messages{% endblock %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Neon Messages</title>
+  <link rel="stylesheet" href="{% static 'frontend/css/messages.css' %}">
 
-{% block extra_css %}
-<link rel="stylesheet" href="{% static 'frontend/css/messages.css' %}">
-{% endblock %}
+</head>
 
-{% block body %}
-<div class="post_page messages_page">
-    <div class="nav_menu">
-        <div class="fix_top">
-            <div class="nav">
-                <div class="logo">
-                    <a href="/home/">
-                        <img class="small-logo" src="{% static 'frontend/assets/images/instagram.png' %}" alt="logo">
-                        <img class="big-logo" src="{% static 'frontend/assets/images/logo_menu.png' %}" alt="logo">
-                    </a>
-                </div>
+<body>
+    <main class="page">
+    <div class="animated-bg" aria-hidden="true"></div>
+    <div class="noise" aria-hidden="true"></div>
+    <div class="vignette" aria-hidden="true"></div>
 
-                <div class="menu">
-                    <ul>
-                        <li>
-                            <a href="/home/">
-                                <img src="{% static 'frontend/assets/images/accueil.png' %}" alt="">
-                                <span>Home</span>
-                            </a>
-                        </li>
+    <section id="appShell" class="app-shell" aria-label="Neon messages">
+      <aside class="sidebar glass-panel">
+        <a class="brand" href="/home/" aria-label="Go to home">
+          <div class="logo" aria-hidden="true"></div>
 
-                        <li>
-                            <a href="/explore/">
-                                <img src="{% static 'frontend/assets/images/compass.png' %}" alt="">
-                                <span>Explore</span>
-                            </a>
-                        </li>
+          <div class="brand-text">
+            <h1>Neon</h1>
+            <span>Open social space</span>
+          </div>
+        </a>
 
-                        <li>
-                            <a class="active" href="/direct/">
-                                <img src="{% static 'frontend/assets/images/send.png' %}" alt="">
-                                <span>Messages</span>
-                            </a>
-                        </li>
+        <nav class="nav" aria-label="Main navigation">
+          <a class="nav-link" href="/home/">
+            <span class="nav-icon">⌂</span>
+            <span class="nav-label">Home</span>
+          </a>
 
-                        <li>
-                            <a href="/profile/">
-                                <img class="circle story" src="{% static 'frontend/assets/images/profile_img.jpg' %}" alt="">
-                                <span>Profile</span>
-                            </a>
-                        </li>
-                    </ul>
-                </div>
+          <a class="nav-link" href="/explore/">
+            <span class="nav-icon">✦</span>
+            <span class="nav-label">Explore</span>
+          </a>
 
-                <div class="more">
-                    <button type="button" id="logout-btn">
-                        <img src="{% static 'frontend/assets/images/menu.png' %}" alt="">
-                        <span>Logout</span>
-                    </button>
-                </div>
-            </div>
+          <a class="nav-link" href="/explore/">
+            <span class="nav-icon">▶</span>
+            <span class="nav-label">Reels</span>
+          </a>
 
-            <div class="nav_sm">
-                <div class="content">
-                    <a href="/home/">
-                        <img class="logo" src="{% static 'frontend/assets/images/logo_menu.png' %}" alt="">
-                    </a>
+          <a class="nav-link active" href="/direct/">
+            <span class="nav-icon">✉</span>
+            <span class="nav-label">Messages</span>
+          </a>
 
-                    <a href="/direct/">
-                        <img src="{% static 'frontend/assets/images/send.png' %}" alt="">
-                    </a>
-                </div>
-            </div>
+          <button id="createBtn" class="nav-link" type="button">
+            <span class="nav-icon">＋</span>
+            <span class="nav-label">Create</span>
+          </button>
+
+          <a class="nav-link" href="/profile/">
+            <span class="nav-icon">●</span>
+            <span class="nav-label">Profile</span>
+          </a>
+
+          <button id="logoutBtn" class="nav-link" type="button">
+            <span class="nav-icon">⚙</span>
+            <span class="nav-label">Logout</span>
+          </button>
+        </nav>
+
+        <div id="profileMini" class="profile-mini">
+          <div id="profileInitial" class="avatar">N</div>
+
+          <div>
+            <strong id="profileName">Neon User</strong>
+            <span id="profileUsername">@freedom</span>
+          </div>
         </div>
+      </aside>
 
-        <div class="nav_bottom">
-            <a href="/home/">
-                <img src="{% static 'frontend/assets/images/accueil.png' %}" alt="">
-            </a>
-            <a href="/explore/">
-                <img src="{% static 'frontend/assets/images/compass.png' %}" alt="">
-            </a>
-            <a href="/direct/">
-                <img src="{% static 'frontend/assets/images/send.png' %}" alt="">
-            </a>
-            <a href="/profile/">
-                <img class="circle story" src="{% static 'frontend/assets/images/profile_img.jpg' %}" alt="">
-            </a>
+      <section class="inbox-panel glass-panel" aria-label="Inbox">
+        <header class="inbox-head">
+          <div>
+            <h2>Messages</h2>
+            <p>Private talks. Clean signal.</p>
+          </div>
+
+          <button id="newMessageBtn" class="icon-btn" type="button" aria-label="New message">✎</button>
+        </header>
+
+        <label class="search-box">
+          <span>⌕</span>
+          <input id="searchInput" type="search" placeholder="Search conversations" autocomplete="off" />
+        </label>
+
+        <section id="conversationList" class="conversation-list" aria-label="Conversation list"></section>
+
+        <div id="emptyInbox" class="empty-inbox">
+          <div>
+            <strong>No conversations found.</strong>
+            <span>Try another name or handle.</span>
+          </div>
         </div>
-    </div>
+      </section>
 
-    <main class="messages_container">
-        <aside class="inbox_panel">
-            <div class="inbox_header">
-                <div>
-                    <h1>Messages</h1>
-                    <p>Direct conversations</p>
-                </div>
+      <section class="chat-panel glass-panel" aria-label="Conversation">
+        <header class="chat-head">
+          <div class="chat-user">
+            <button id="backBtn" class="icon-btn back-btn" type="button" aria-label="Back to inbox">←</button>
+            <div id="chatAvatar" class="avatar online">N</div>
 
-                <button type="button" id="refresh-conversations-btn">
-                    Refresh
-                </button>
+            <div class="chat-user-info">
+              <strong id="chatName">No conversation</strong>
+              <span id="chatStatus">Choose someone from inbox</span>
             </div>
+          </div>
 
-            <form id="start-conversation-form" class="start_conversation_form">
-                <input
-                    type="search"
-                    id="conversation-user-search"
-                    placeholder="Search username..."
-                    autocomplete="off"
-                >
-            </form>
+          <div class="chat-actions">
+            <button id="refreshMessagesBtn" class="icon-btn" type="button" aria-label="Refresh messages">↻</button>
+            <button id="deleteConversationBtn" class="icon-btn" type="button" aria-label="Delete conversation">×</button>
+            <button id="chatProfileBtn" class="icon-btn" type="button" aria-label="Open profile">i</button>
+          </div>
+        </header>
 
-            <div id="conversation-user-results" class="conversation_user_results hidden"></div>
+        <section id="chatBody" class="chat-body" aria-label="Messages"></section>
 
-            <div id="conversations-list" class="conversations_list">
-                <p class="empty-text">Loading conversations...</p>
-            </div>
-        </aside>
+        <form id="messageForm" class="composer">
+          <button class="icon-btn" type="button" aria-label="Add media">＋</button>
 
-        <section class="chat_panel">
-            <div id="empty-chat" class="empty_chat">
-                <img src="{% static 'frontend/assets/images/send.png' %}" alt="">
-                <h2>Your messages</h2>
-                <p>Send private messages to another user.</p>
-            </div>
+          <label class="composer-field">
+            <textarea
+              id="messageInput"
+              rows="1"
+              maxlength="420"
+              placeholder="Write a message..."
+              aria-label="Message text"
+            ></textarea>
+          </label>
 
-            <div id="active-chat" class="active_chat hidden">
-                <header class="chat_header">
-                    <div class="chat_user">
-                        <img
-                            id="chat-avatar"
-                            src="{% static 'frontend/assets/images/profile_img.jpg' %}"
-                            alt=""
-                        >
+          <button id="sendBtn" class="send-btn" type="submit" disabled aria-label="Send message">➜</button>
+        </form>
+      </section>
 
-                        <div>
-                            <h2 id="chat-username"></h2>
-                            <p id="chat-subtitle"></p>
-                        </div>
-                    </div>
+      <nav class="mobile-bottom-nav" aria-label="Mobile navigation">
+        <a class="nav-link" href="/home/" aria-label="Home">
+          <span class="nav-icon">⌂</span>
+        </a>
 
-                    <button type="button" id="delete-conversation-btn">
-                        Delete
-                    </button>
-                </header>
+        <a class="nav-link" href="/explore/" aria-label="Explore">
+          <span class="nav-icon">✦</span>
+        </a>
 
-                <div id="messages-list" class="messages_list"></div>
+        <a class="nav-link active" href="/direct/" aria-label="Messages">
+          <span class="nav-icon">✉</span>
+        </a>
 
-                <button type="button" id="load-more-messages-btn" class="load-more hidden">
-                    Load more
-                </button>
+        <a class="nav-link" href="/profile/" aria-label="Profile">
+          <span class="nav-icon">●</span>
+        </a>
+      </nav>
+    </section>
 
-                <form id="send-message-form" class="send_message_form">
-                    <input
-                        type="text"
-                        id="message-text"
-                        placeholder="Message..."
-                        autocomplete="off"
-                    >
-                    <button type="submit">Send</button>
-                </form>
-            </div>
-        </section>
-    </main>
+    <section id="newMessageModal" class="modal-backdrop" aria-label="New message modal">
+      <div class="modal">
+        <header class="modal-head">
+          <h3>New message</h3>
+          <button class="close-btn" type="button" data-close="newMessageModal">×</button>
+        </header>
 
-    <template id="conversation-template">
-        <button type="button" class="conversation_item">
-            <img class="conversation-avatar" src="{% static 'frontend/assets/images/profile_img.jpg' %}" alt="">
+        <form id="newMessageForm" class="form-grid">
+          <div class="field">
+            <label for="recipientInput">Recipient username</label>
+            <input id="recipientInput" type="text" maxlength="80" placeholder="Search username..." autocomplete="off" />
+            <div id="recipientResults" class="recipient-results"></div>
+          </div>
 
-            <span class="conversation_content">
-                <strong class="conversation-username"></strong>
-                <small class="conversation-last-message"></small>
-            </span>
-        </button>
-    </template>
+          <div class="field">
+            <label for="firstMessageInput">Message</label>
+            <textarea id="firstMessageInput" maxlength="240" placeholder="Start with a clean signal..."></textarea>
+          </div>
 
-    <template id="conversation-user-template">
-        <button type="button" class="conversation_user_item">
-            <img class="conversation-user-avatar" src="{% static 'frontend/assets/images/profile_img.jpg' %}" alt="">
+          <button class="primary-btn" type="submit">Start chat</button>
+        </form>
+      </div>
+    </section>
+  </main>
 
-            <span class="conversation-user-content">
-                <strong class="conversation-user-username"></strong>
-                <small class="conversation-user-full-name"></small>
-            </span>
-        </button>
-    </template>
+  <script src="{% static 'frontend/js/messages.js' %}"></script>
 
-    <template id="message-template">
-        <article class="message_item">
-            <p class="message-text"></p>
-            <span class="message-date"></span>
-        </article>
-    </template>
-</div>
-{% endblock %}
-
-{% block extra_js %}
-<script src="{% static 'frontend/js/messages.js' %}"></script>
-{% endblock %}
+</body>
+</html>
