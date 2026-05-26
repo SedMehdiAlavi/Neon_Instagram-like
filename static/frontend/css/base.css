@@ -3,9 +3,10 @@
   Local Bootstrap is loaded before this file; page CSS files now only hold page-specific rules.
 */
 :root {
+  color-scheme: light;
   --bg: #f8fafc;
   --card: rgba(255, 255, 255, 0.72);
-  --card-strong: rgba(255, 255, 255, 0.84);
+  --card-strong: rgba(255, 255, 255, 0.86);
   --card-border: rgba(17, 24, 39, 0.12);
   --text: #111827;
   --muted: rgba(17, 24, 39, 0.62);
@@ -19,6 +20,23 @@
   --success: #22c55e;
   --glass-blur: blur(24px);
 }
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --bg: #020617;
+    --card: rgba(17, 24, 39, 0.58);
+    --card-strong: rgba(17, 24, 39, 0.78);
+    --card-border: rgba(255, 255, 255, 0.12);
+    --text: #f9fafb;
+    --muted: rgba(249, 250, 251, 0.62);
+    --soft: rgba(255, 255, 255, 0.07);
+    --input: rgba(2, 6, 23, 0.54);
+    --input-border: rgba(255, 255, 255, 0.14);
+    --shadow: rgba(0, 0, 0, 0.38);
+  }
+}
+
 * {
       box-sizing: border-box;
       margin: 0;
@@ -346,20 +364,7 @@ button {
       display: none;
     }
 
-@media (prefers-color-scheme: dark) {
-      :root {
-        --bg: #020617;
-        --card: rgba(17, 24, 39, 0.58);
-        --card-strong: rgba(17, 24, 39, 0.78);
-        --card-border: rgba(255, 255, 255, 0.12);
-        --text: #f9fafb;
-        --muted: rgba(249, 250, 251, 0.62);
-        --soft: rgba(255, 255, 255, 0.07);
-        --input: rgba(2, 6, 23, 0.54);
-        --input-border: rgba(255, 255, 255, 0.14);
-        --shadow: rgba(0, 0, 0, 0.38);
-      }
-    }
+
 
 .app-shell {
       width: min(100%, 1280px);
@@ -538,23 +543,6 @@ a {
       min-height: 90px;
       resize: vertical;
       line-height: 1.45;
-    }
-
-:root {
-      --bg: #f8fafc;
-      --card: rgba(255, 255, 255, 0.72);
-      --card-strong: rgba(255, 255, 255, 0.86);
-      --card-border: rgba(17, 24, 39, 0.12);
-      --text: #111827;
-      --muted: rgba(17, 24, 39, 0.62);
-      --soft: rgba(17, 24, 39, 0.06);
-      --input: rgba(255, 255, 255, 0.78);
-      --input-border: rgba(17, 24, 39, 0.16);
-      --accent: #22d3ee;
-      --accent-2: #a3e635;
-      --shadow: rgba(17, 24, 39, 0.18);
-      --danger: #ef4444;
-      --glass-blur: blur(24px);
     }
 
 .top-actions {

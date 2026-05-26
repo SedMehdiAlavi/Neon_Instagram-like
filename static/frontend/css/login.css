@@ -1,33 +1,4 @@
-:root {
-      --bg: #f8fafc;
-      --card: rgba(255, 255, 255, 0.72);
-      --card-border: rgba(17, 24, 39, 0.12);
-      --text: #111827;
-      --muted: rgba(17, 24, 39, 0.62);
-      --input: rgba(255, 255, 255, 0.78);
-      --input-border: rgba(17, 24, 39, 0.16);
-      --accent: #22d3ee;
-      --accent-2: #a3e635;
-      --shadow: rgba(17, 24, 39, 0.18);
-      --danger: #ef4444;
-      --success: #22c55e;
-      --glass-blur: blur(24px);
-    }
-
-    @media (prefers-color-scheme: dark) {
-      :root {
-        --bg: #020617;
-        --card: rgba(17, 24, 39, 0.58);
-        --card-border: rgba(255, 255, 255, 0.12);
-        --text: #f9fafb;
-        --muted: rgba(249, 250, 251, 0.62);
-        --input: rgba(2, 6, 23, 0.54);
-        --input-border: rgba(255, 255, 255, 0.14);
-        --shadow: rgba(0, 0, 0, 0.38);
-      }
-    }
-
-    .auth-card {
+        .auth-card {
       width: min(100%, 386px);
       max-height: calc(100dvh - 24px);
       padding: clamp(18px, 3.6vmin, 34px);

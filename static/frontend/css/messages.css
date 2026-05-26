@@ -1,21 +1,3 @@
-:root {
-      --bg: #f8fafc;
-      --card: rgba(255, 255, 255, 0.72);
-      --card-strong: rgba(255, 255, 255, 0.86);
-      --card-border: rgba(17, 24, 39, 0.12);
-      --text: #111827;
-      --muted: rgba(17, 24, 39, 0.62);
-      --soft: rgba(17, 24, 39, 0.06);
-      --input: rgba(255, 255, 255, 0.78);
-      --input-border: rgba(17, 24, 39, 0.16);
-      --accent: #22d3ee;
-      --accent-2: #a3e635;
-      --shadow: rgba(17, 24, 39, 0.18);
-      --success: #22c55e;
-      --danger: #ef4444;
-      --glass-blur: blur(24px);
-    }
-
     .app-shell {
       width: min(100%, 1280px);
       height: min(100%, 840px);
