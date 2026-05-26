@@ -1,73 +1,13 @@
+{% extends "frontend/base.html" %}
 {% load static %}
 
-<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>Neon Public Profile</title>
-  <link rel="stylesheet" href="{% static 'frontend/css/public_profile.css' %}">
+{% block title %}Neon Public Profile{% endblock %}
+{% block current_page %}public_profile{% endblock %}
+{% block app_label %}Neon public profile{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'frontend/css/public_profile.css' %}" />{% endblock %}
 
-</head>
-
-<body>
-  <main class="page">
-    <div class="animated-bg" aria-hidden="true"></div>
-    <div class="noise" aria-hidden="true"></div>
-    <div class="vignette" aria-hidden="true"></div>
-
-    <section class="app-shell" aria-label="Neon public profile">
-      <aside class="sidebar glass-panel">
-        <a class="brand" href="/home/" aria-label="Go to home">
-          <div class="logo" aria-hidden="true"></div>
-
-          <div class="brand-text">
-            <h1>Neon</h1>
-            <span>Open social space</span>
-          </div>
-        </a>
-
-        <nav class="nav" aria-label="Main navigation">
-          <a class="nav-link" href="/home/">
-            <span class="nav-icon">⌂</span>
-            <span class="nav-label">Home</span>
-          </a>
-
-          <a class="nav-link" href="/explore/">
-            <span class="nav-icon">✦</span>
-            <span class="nav-label">Explore</span>
-          </a>
-
-          <a class="nav-link" href="/direct/">
-            <span class="nav-icon">✉</span>
-            <span class="nav-label">Messages</span>
-          </a>
-
-          <a class="nav-link" href="/profile/">
-            <span class="nav-icon">●</span>
-            <span class="nav-label">Profile</span>
-          </a>
-
-          <button class="nav-link danger-btn" type="button" id="logoutBtn">
-            <span class="nav-icon">⚙</span>
-            <span class="nav-label">Logout</span>
-          </button>
-        </nav>
-
-        <div class="profile-mini" id="profileMini">
-          <div class="avatar" id="miniAvatar">
-            <img id="miniImage" src="" alt="" />
-            <span id="miniInitial">N</span>
-          </div>
-
-          <div>
-            <strong id="miniName">Neon User</strong>
-            <span id="miniHandle">@freedom</span>
-          </div>
-        </div>
-      </aside>
-
-      <section class="public-profile-page" data-user-id="{{ user_id }}">
+{% block content %}
+<section class="public-profile-page" data-user-id="{{ user_id }}">
         <header class="topbar glass-panel">
           <div class="page-title">
             <h2>Public Profile</h2>
@@ -75,9 +15,9 @@
           </div>
 
           <div class="top-actions">
-            <button class="icon-btn" type="button" id="searchBtn" aria-label="Search">⌕</button>
-            <button class="icon-btn" type="button" id="messageTopBtn" aria-label="Message">✉</button>
-            <button class="icon-btn danger-btn" type="button" id="topLogoutBtn" aria-label="Logout">⚙</button>
+            <button class="icon-btn" type="button" id="searchBtn" aria-label="Search"><img class="btn-icon-img" src="{% static 'frontend/assets/images/search.png' %}" alt="" aria-hidden="true" /></button>
+            <button class="icon-btn" type="button" id="messageTopBtn" aria-label="Message"><img class="btn-icon-img" src="{% static 'frontend/assets/images/message.png' %}" alt="" aria-hidden="true" /></button>
+            <button class="icon-btn danger-btn" type="button" id="topLogoutBtn" aria-label="Logout"><img class="btn-icon-img" src="{% static 'frontend/assets/images/reglage.png' %}" alt="" aria-hidden="true" /></button>
           </div>
         </header>
 
@@ -137,27 +77,10 @@
           </section>
         </section>
       </section>
+{% endblock %}
 
-      <nav class="mobile-bottom-nav" aria-label="Mobile navigation">
-        <a class="nav-link" href="/home/" aria-label="Home">
-          <span class="nav-icon">⌂</span>
-        </a>
-
-        <a class="nav-link" href="/explore/" aria-label="Explore">
-          <span class="nav-icon">✦</span>
-        </a>
-
-        <a class="nav-link" href="/direct/" aria-label="Messages">
-          <span class="nav-icon">✉</span>
-        </a>
-
-        <a class="nav-link" href="/profile/" aria-label="Profile">
-          <span class="nav-icon">●</span>
-        </a>
-      </nav>
-    </section>
-
-    <section id="previewModal" class="modal-backdrop" aria-label="Post preview modal">
+{% block modals %}
+<section id="previewModal" class="modal-backdrop" aria-label="Post preview modal">
       <div class="modal preview-modal">
         <header class="modal-head">
           <h3 id="previewTitle">Post preview</h3>
@@ -167,9 +90,6 @@
         <div id="previewCard" class="preview-card" aria-hidden="true"></div>
       </div>
     </section>
-  </main>
+{% endblock %}
 
-  <script src="{% static 'frontend/js/public_profile.js' %}"></script>
-
-</body>
-</html>
+{% block extra_js %}<script src="{% static 'frontend/js/public_profile.js' %}"></script>{% endblock %}

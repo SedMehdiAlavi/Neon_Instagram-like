@@ -1,91 +1,24 @@
+{% extends "frontend/base.html" %}
 {% load static %}
 
-<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>Neon Messages</title>
-  <link rel="stylesheet" href="{% static 'frontend/css/messages.css' %}">
+{% block title %}Neon Messages{% endblock %}
+{% block current_page %}messages{% endblock %}
+{% block app_label %}Neon messages{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'frontend/css/messages.css' %}" />{% endblock %}
 
-</head>
-
-<body>
-    <main class="page">
-    <div class="animated-bg" aria-hidden="true"></div>
-    <div class="noise" aria-hidden="true"></div>
-    <div class="vignette" aria-hidden="true"></div>
-
-    <section id="appShell" class="app-shell" aria-label="Neon messages">
-      <aside class="sidebar glass-panel">
-        <a class="brand" href="/home/" aria-label="Go to home">
-          <div class="logo" aria-hidden="true"></div>
-
-          <div class="brand-text">
-            <h1>Neon</h1>
-            <span>Open social space</span>
-          </div>
-        </a>
-
-        <nav class="nav" aria-label="Main navigation">
-          <a class="nav-link" href="/home/">
-            <span class="nav-icon">⌂</span>
-            <span class="nav-label">Home</span>
-          </a>
-
-          <a class="nav-link" href="/explore/">
-            <span class="nav-icon">✦</span>
-            <span class="nav-label">Explore</span>
-          </a>
-
-          <a class="nav-link" href="/explore/">
-            <span class="nav-icon">▶</span>
-            <span class="nav-label">Reels</span>
-          </a>
-
-          <a class="nav-link active" href="/direct/">
-            <span class="nav-icon">✉</span>
-            <span class="nav-label">Messages</span>
-          </a>
-
-          <button id="createBtn" class="nav-link" type="button">
-            <span class="nav-icon">＋</span>
-            <span class="nav-label">Create</span>
-          </button>
-
-          <a class="nav-link" href="/profile/">
-            <span class="nav-icon">●</span>
-            <span class="nav-label">Profile</span>
-          </a>
-
-          <button id="logoutBtn" class="nav-link" type="button">
-            <span class="nav-icon">⚙</span>
-            <span class="nav-label">Logout</span>
-          </button>
-        </nav>
-
-        <div id="profileMini" class="profile-mini">
-          <div id="profileInitial" class="avatar">N</div>
-
-          <div>
-            <strong id="profileName">Neon User</strong>
-            <span id="profileUsername">@freedom</span>
-          </div>
-        </div>
-      </aside>
-
-      <section class="inbox-panel glass-panel" aria-label="Inbox">
+{% block content %}
+<section class="inbox-panel glass-panel" aria-label="Inbox">
         <header class="inbox-head">
           <div>
             <h2>Messages</h2>
             <p>Private talks. Clean signal.</p>
           </div>
 
-          <button id="newMessageBtn" class="icon-btn" type="button" aria-label="New message">✎</button>
+          <button id="newMessageBtn" class="icon-btn" type="button" aria-label="New message"><img class="btn-icon-img" src="{% static 'frontend/assets/images/edit.png' %}" alt="" aria-hidden="true" /></button>
         </header>
 
         <label class="search-box">
-          <span>⌕</span>
+          <img class="inline-icon" src="{% static 'frontend/assets/images/search.png' %}" alt="" aria-hidden="true" />
           <input id="searchInput" type="search" placeholder="Search conversations" autocomplete="off" />
         </label>
 
@@ -102,7 +35,7 @@
       <section class="chat-panel glass-panel" aria-label="Conversation">
         <header class="chat-head">
           <div class="chat-user">
-            <button id="backBtn" class="icon-btn back-btn" type="button" aria-label="Back to inbox">←</button>
+            <button id="backBtn" class="icon-btn back-btn" type="button" aria-label="Back to inbox"><img class="btn-icon-img" src="{% static 'frontend/assets/images/show_more.png' %}" alt="" aria-hidden="true" /></button>
             <div id="chatAvatar" class="avatar online">N</div>
 
             <div class="chat-user-info">
@@ -112,8 +45,8 @@
           </div>
 
           <div class="chat-actions">
-            <button id="refreshMessagesBtn" class="icon-btn" type="button" aria-label="Refresh messages">↻</button>
-            <button id="deleteConversationBtn" class="icon-btn" type="button" aria-label="Delete conversation">×</button>
+            <button id="refreshMessagesBtn" class="icon-btn" type="button" aria-label="Refresh messages"><img class="btn-icon-img" src="{% static 'frontend/assets/images/history.png' %}" alt="" aria-hidden="true" /></button>
+            <button id="deleteConversationBtn" class="icon-btn" type="button" aria-label="Delete conversation"><img class="btn-icon-img" src="{% static 'frontend/assets/images/problem.png' %}" alt="" aria-hidden="true" /></button>
             <button id="chatProfileBtn" class="icon-btn" type="button" aria-label="Open profile">i</button>
           </div>
         </header>
@@ -121,7 +54,7 @@
         <section id="chatBody" class="chat-body" aria-label="Messages"></section>
 
         <form id="messageForm" class="composer">
-          <button class="icon-btn" type="button" aria-label="Add media">＋</button>
+          <button class="icon-btn" type="button" aria-label="Add media"><img class="btn-icon-img" src="{% static 'frontend/assets/images/plus.png' %}" alt="" aria-hidden="true" /></button>
 
           <label class="composer-field">
             <textarea
@@ -133,34 +66,17 @@
             ></textarea>
           </label>
 
-          <button id="sendBtn" class="send-btn" type="submit" disabled aria-label="Send message">➜</button>
+          <button id="sendBtn" class="send-btn" type="submit" disabled aria-label="Send message"><img class="btn-icon-img" src="{% static 'frontend/assets/images/send.png' %}" alt="" aria-hidden="true" /></button>
         </form>
       </section>
+{% endblock %}
 
-      <nav class="mobile-bottom-nav" aria-label="Mobile navigation">
-        <a class="nav-link" href="/home/" aria-label="Home">
-          <span class="nav-icon">⌂</span>
-        </a>
-
-        <a class="nav-link" href="/explore/" aria-label="Explore">
-          <span class="nav-icon">✦</span>
-        </a>
-
-        <a class="nav-link active" href="/direct/" aria-label="Messages">
-          <span class="nav-icon">✉</span>
-        </a>
-
-        <a class="nav-link" href="/profile/" aria-label="Profile">
-          <span class="nav-icon">●</span>
-        </a>
-      </nav>
-    </section>
-
-    <section id="newMessageModal" class="modal-backdrop" aria-label="New message modal">
+{% block modals %}
+<section id="newMessageModal" class="modal-backdrop" aria-label="New message modal">
       <div class="modal">
         <header class="modal-head">
           <h3>New message</h3>
-          <button class="close-btn" type="button" data-close="newMessageModal">×</button>
+          <button class="close-btn" type="button" data-close="newMessageModal"><img class="btn-icon-img" src="{% static 'frontend/assets/images/problem.png' %}" alt="" aria-hidden="true" /></button>
         </header>
 
         <form id="newMessageForm" class="form-grid">
@@ -179,9 +95,6 @@
         </form>
       </div>
     </section>
-  </main>
+{% endblock %}
 
-  <script src="{% static 'frontend/js/messages.js' %}"></script>
-
-</body>
-</html>
+{% block extra_js %}<script src="{% static 'frontend/js/messages.js' %}"></script>{% endblock %}

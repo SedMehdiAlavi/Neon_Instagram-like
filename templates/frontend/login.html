@@ -1,24 +1,12 @@
+{% extends "frontend/base.html" %}
 {% load static %}
 
-<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>Neon Auth</title>
-  <link rel="stylesheet" href="{% static 'frontend/css/login.css' %}">
+{% block title %}Neon Auth{% endblock %}
+{% block current_page %}auth{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'frontend/css/login.css' %}" />{% endblock %}
 
-  <style>
-    
-  </style>
-</head>
-<body>
-  <main class="page">
-    <div class="animated-bg" aria-hidden="true"></div>
-    <div class="noise" aria-hidden="true"></div>
-    <div class="vignette" aria-hidden="true"></div>
-
-    <section class="auth-card" aria-label="Authentication">
+{% block shell %}
+<section class="auth-card" aria-label="Authentication">
       <header class="brand">
         <div class="logo" aria-hidden="true"></div>
         <div>
@@ -89,8 +77,6 @@
         </p>
       </form>
     </section>
-  </main>
+{% endblock %}
 
-  <script src="{% static 'frontend/js/login.js' %}"></script>
-</body>
-</html>
+{% block extra_js %}<script src="{% static 'frontend/js/login.js' %}"></script>{% endblock %}

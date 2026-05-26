@@ -1,69 +1,13 @@
+{% extends "frontend/base.html" %}
 {% load static %}
-<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>Neon Home</title>
-  <link rel="stylesheet" href="{% static 'frontend/css/home.css' %}">
 
-</head>
+{% block title %}Neon Home{% endblock %}
+{% block current_page %}home{% endblock %}
+{% block app_label %}Neon home{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'frontend/css/home.css' %}" />{% endblock %}
 
-<body>
-  <main class="page">
-    <div class="animated-bg" aria-hidden="true"></div>
-    <div class="noise" aria-hidden="true"></div>
-    <div class="vignette" aria-hidden="true"></div>
-
-    <section class="app-shell" aria-label="Neon home">
-      <aside class="sidebar glass-panel">
-        <div class="brand">
-          <div class="logo" aria-hidden="true"></div>
-
-          <div class="brand-text">
-            <h1>Neon</h1>
-            <span>Open social space</span>
-          </div>
-        </div>
-
-        <nav class="nav" aria-label="Main navigation">
-          <button class="nav-btn active" type="button" data-route="/home/">
-            <span class="nav-icon">⌂</span>
-            <span class="nav-label">Home</span>
-          </button>
-
-          <button class="nav-btn" type="button" data-route="/explore/">
-            <span class="nav-icon">⌕</span>
-            <span class="nav-label">Explore</span>
-          </button>
-
-          <button class="nav-btn" type="button" data-route="/profile/">
-            <span class="nav-icon">✦</span>
-            <span class="nav-label">Profile</span>
-          </button>
-
-          <button class="nav-btn" type="button" data-route="/direct/">
-            <span class="nav-icon">✉</span>
-            <span class="nav-label">Messages</span>
-          </button>
-
-          <button id="logoutBtn" class="nav-btn" type="button">
-            <span class="nav-icon">⚙</span>
-            <span class="nav-label">Logout</span>
-          </button>
-        </nav>
-
-        <div class="profile-mini">
-          <div class="avatar" id="profileInitial">N</div>
-
-          <div>
-            <strong id="profileName">Neon User</strong>
-            <span id="profileUsername">@freedom</span>
-          </div>
-        </div>
-      </aside>
-
-      <section class="main-column">
+{% block content %}
+<section class="main-column">
         <header class="topbar glass-panel">
           <div class="page-title">
             <h2>Home</h2>
@@ -71,8 +15,8 @@
           </div>
 
           <div class="top-actions">
-            <button id="focusSearchBtn" class="icon-btn" type="button" aria-label="Search">⌕</button>
-            <button class="icon-btn" type="button" aria-label="Notifications">◌</button>
+            <button id="focusSearchBtn" class="icon-btn" type="button" aria-label="Search"><img class="btn-icon-img" src="{% static 'frontend/assets/images/search.png' %}" alt="" aria-hidden="true" /></button>
+            <button class="icon-btn" type="button" aria-label="Notifications"><img class="btn-icon-img" src="{% static 'frontend/assets/images/heart.png' %}" alt="" aria-hidden="true" /></button>
             <button id="goProfileBtn" class="icon-btn" type="button" aria-label="Profile">N</button>
           </div>
         </header>
@@ -92,7 +36,7 @@
           <div class="composer-bottom">
             <div class="chips" aria-label="Post categories">
               <label class="chip media-chip">
-                ◎ Media
+                <img class="inline-icon" src="{% static 'frontend/assets/images/upload.png' %}" alt="" aria-hidden="true" /> Media
                 <input id="mediaInput" type="file" accept="image/*,video/*" />
               </label>
               <span id="mediaLabel" class="chip">No file</span>
@@ -118,7 +62,7 @@
 
       <aside class="right-rail glass-panel">
         <form id="searchForm" class="search-box">
-          <span>⌕</span>
+          <img class="inline-icon" src="{% static 'frontend/assets/images/search.png' %}" alt="" aria-hidden="true" />
           <input id="searchInput" type="search" placeholder="Search users or hashtags" />
         </form>
 
@@ -174,28 +118,6 @@
           </div>
         </section>
       </aside>
+{% endblock %}
 
-      <nav class="mobile-bottom-nav" aria-label="Mobile navigation">
-        <button class="nav-btn active" type="button" aria-label="Home" data-route="/home/">
-          <span class="nav-icon">⌂</span>
-        </button>
-
-        <button class="nav-btn" type="button" aria-label="Explore" data-route="/explore/">
-          <span class="nav-icon">⌕</span>
-        </button>
-
-        <button class="nav-btn" type="button" aria-label="Profile" data-route="/profile/">
-          <span class="nav-icon">✦</span>
-        </button>
-
-        <button class="nav-btn" type="button" aria-label="Messages" data-route="/direct/">
-          <span class="nav-icon">✉</span>
-        </button>
-      </nav>
-    </section>
-  </main>
-
-  <script src="{% static 'frontend/js/home.js' %}"></script>
-
-</body>
-</html>
+{% block extra_js %}<script src="{% static 'frontend/js/home.js' %}"></script>{% endblock %}

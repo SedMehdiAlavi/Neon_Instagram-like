@@ -1,19 +1,9 @@
-    const API_BASE_URL = window.location.origin;
+(function ($, Neon) {
+  "use strict";
 
-    const STORAGE_KEYS = {
-      access: "access_token",
-      refresh: "refresh_token",
-      user: "user",
-    };
+const { routes, STORAGE_KEYS, apiRequest, clearAuth, getAccessToken, getRefreshToken, requireAuth, escapeHtml, toAbsoluteUrl, getInitial, logout } = Neon;
 
-    const routes = {
-      logout: `${API_BASE_URL}/account/logout/`,
-      myProfile: `${API_BASE_URL}/account/profiles/me/`,
-      userPosts: (userId) => `${API_BASE_URL}/content/posts/user/${userId}/`,
-      savedPosts: `${API_BASE_URL}/content/saved-posts/`,
-    };
-
-    const tabButtons = Array.from(document.querySelectorAll(".tab-btn"));
+const tabButtons = Array.from(document.querySelectorAll(".tab-btn"));
     const postGrids = Array.from(document.querySelectorAll(".post-grid"));
 
     const editModal = document.getElementById("editModal");
@@ -31,9 +21,9 @@
     const profileHandle = document.getElementById("profileHandle");
     const profileBio = document.getElementById("profileBio");
     const profileAvatar = document.getElementById("profileAvatar");
-    const miniAvatar = document.getElementById("miniAvatar");
-    const miniName = document.getElementById("miniName");
-    const miniHandle = document.getElementById("miniHandle");
+    const profileInitial = document.getElementById("profileInitial");
+    const profileMiniName = document.getElementById("profileMiniName");
+    const profileMiniUsername = document.getElementById("profileMiniUsername");
 
     const postsCount = document.getElementById("postsCount");
     const followersCount = document.getElementById("followersCount");
@@ -54,94 +44,6 @@
     const previewCard = document.getElementById("previewCard");
 
     let currentProfile = null;
-
-    function getAccessToken() {
-      return localStorage.getItem(STORAGE_KEYS.access);
-    }
-
-    function getRefreshToken() {
-      return localStorage.getItem(STORAGE_KEYS.refresh);
-    }
-
-    function clearAuth() {
-      localStorage.removeItem(STORAGE_KEYS.access);
-      localStorage.removeItem(STORAGE_KEYS.refresh);
-      localStorage.removeItem(STORAGE_KEYS.user);
-    }
-
-    function requireAuth() {
-      if (!getAccessToken()) {
-        window.location.href = "/";
-      }
-    }
-
-    async function apiRequest(url, options = {}) {
-      const token = getAccessToken();
-      const isFormData = options.body instanceof FormData;
-
-      const headers = {
-        ...(token ? { Authorization: `Bearer ${token}` } : {}),
-        ...(isFormData ? {} : { "Content-Type": "application/json" }),
-        ...(options.headers || {}),
-      };
-
-      const response = await fetch(url, {
-        ...options,
-        headers,
-      });
-
-      if (response.status === 401) {
-        clearAuth();
-        window.location.href = "/";
-        throw new Error("Unauthorized.");
-      }
-
-      if (response.status === 204) {
-        return {};
-      }
-
-      const data = await getJson(response);
-
-      if (!response.ok) {
-        throw new Error(data.detail || "Request failed.");
-      }
-
-      return data;
-    }
-
-    async function getJson(response) {
-      try {
-        return await response.json();
-      } catch {
-        return {};
-      }
-    }
-
-    function escapeHtml(value) {
-      return String(value || "")
-        .replaceAll("&", "&amp;")
-        .replaceAll("<", "&lt;")
-        .replaceAll(">", "&gt;")
-        .replaceAll('"', "&quot;")
-        .replaceAll("'", "&#039;");
-    }
-
-    function toAbsoluteUrl(url) {
-      if (!url) {
-        return "";
-      }
-
-      if (url.startsWith("http")) {
-        return url;
-      }
-
-      return `${API_BASE_URL}${url}`;
-    }
-
-    function getInitial(value) {
-      const clean = String(value || "N").trim();
-      return clean ? clean[0].toUpperCase() : "N";
-    }
 
     function normalizeUsername(value) {
       return String(value || "")
@@ -245,9 +147,9 @@
       profileHandle.textContent = `@${username}`;
       profileBio.textContent = bio;
       profileAvatar.textContent = initial;
-      miniAvatar.textContent = initial;
-      miniName.textContent = fullName;
-      miniHandle.textContent = `@${username}`;
+      profileInitial.textContent = initial;
+      profileMiniName.textContent = fullName;
+      profileMiniUsername.textContent = `@${username}`;
 
       postsCount.textContent = "0";
       followersCount.textContent = profile.followers_count || 0;
@@ -378,7 +280,7 @@
         <div style="display: grid; gap: 12px;">
           ${mediaMarkup}
           <p style="line-height: 1.6;">${escapeHtml(post.caption || "")}</p>
-          <p style="color: var(--muted); font-weight: 800;">♥ ${likes} · 💬 ${comments}</p>
+          <p style="color: var(--muted); font-weight: 800;">${Neon.iconHtml("heart.png")} ${likes} · ${Neon.iconHtml("bubble-chat.png")} ${comments}</p>
         </div>
       `;
 
@@ -403,25 +305,7 @@
       }
 
       return `<img src="${escapeHtml(absoluteUrl)}" alt="post media">`;
-    }
-
-    async function logout() {
-      const refresh = getRefreshToken();
-
-      try {
-        if (refresh) {
-          await apiRequest(routes.logout, {
-            method: "POST",
-            body: JSON.stringify({ refresh }),
-          });
-        }
-      } finally {
-        clearAuth();
-        window.location.href = "/";
-      }
-    }
-
-    function bindEvents() {
+    }function bindEvents() {
       editProfileBtn.addEventListener("click", () => {
         fillEditForm(currentProfile || {});
         openModal(editModal);
@@ -487,3 +371,4 @@
     }
 
     init();
+})(window.jQuery, window.Neon);

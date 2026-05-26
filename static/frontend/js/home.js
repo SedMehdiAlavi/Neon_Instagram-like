@@ -1,25 +1,10 @@
-    const API_BASE_URL = window.location.origin;
+(function ($, Neon) {
+  "use strict";
 
-    const STORAGE_KEYS = {
-      access: "access_token",
-      refresh: "refresh_token",
-      user: "user",
-    };
+const { routes, apiRequest, clearAuth, getAccessToken, getRefreshToken, requireAuth, escapeHtml, toAbsoluteUrl, getInitial, logout } = Neon;
+  const formatDate = (value) => Neon.formatDate(value, undefined, "just now");
 
-    const routes = {
-      logout: `${API_BASE_URL}/account/logout/`,
-      myProfile: `${API_BASE_URL}/account/profiles/me/`,
-      feed: `${API_BASE_URL}/content/feed/`,
-      createPost: `${API_BASE_URL}/content/posts/`,
-      likes: `${API_BASE_URL}/content/likes/`,
-      savedPosts: `${API_BASE_URL}/content/saved-posts/`,
-      searchUsers: `${API_BASE_URL}/content/search/users/`,
-      searchPosts: `${API_BASE_URL}/content/search/posts/`,
-      postComments: (postId) => `${API_BASE_URL}/content/posts/${postId}/comments/`,
-      userPosts: (userId) => `${API_BASE_URL}/content/posts/user/${userId}/`,
-    };
-
-    const composerForm = document.getElementById("composerForm");
+const composerForm = document.getElementById("composerForm");
     const postInput = document.getElementById("postInput");
     const mediaInput = document.getElementById("mediaInput");
     const mediaLabel = document.getElementById("mediaLabel");
@@ -30,8 +15,8 @@
 
     const profileInitial = document.getElementById("profileInitial");
     const composerInitial = document.getElementById("composerInitial");
-    const profileName = document.getElementById("profileName");
-    const profileUsername = document.getElementById("profileUsername");
+    const profileName = document.getElementById("profileMiniName");
+    const profileUsername = document.getElementById("profileMiniUsername");
     const goProfileBtn = document.getElementById("goProfileBtn");
     const followersCount = document.getElementById("followersCount");
     const postsCount = document.getElementById("postsCount");
@@ -49,102 +34,6 @@
     let nextFeedUrl = null;
     let currentProfile = null;
     let searchTimeout = null;
-
-    function getAccessToken() {
-      return localStorage.getItem(STORAGE_KEYS.access);
-    }
-
-    function getRefreshToken() {
-      return localStorage.getItem(STORAGE_KEYS.refresh);
-    }
-
-    function clearAuth() {
-      localStorage.removeItem(STORAGE_KEYS.access);
-      localStorage.removeItem(STORAGE_KEYS.refresh);
-      localStorage.removeItem(STORAGE_KEYS.user);
-    }
-
-    function requireAuth() {
-      if (!getAccessToken()) {
-        window.location.href = "/";
-      }
-    }
-
-    async function apiRequest(url, options = {}) {
-      const token = getAccessToken();
-      const isFormData = options.body instanceof FormData;
-
-      const headers = {
-        ...(token ? { Authorization: `Bearer ${token}` } : {}),
-        ...(isFormData ? {} : { "Content-Type": "application/json" }),
-        ...(options.headers || {}),
-      };
-
-      const response = await fetch(url, {
-        ...options,
-        headers,
-      });
-
-      if (response.status === 401) {
-        clearAuth();
-        window.location.href = "/";
-        throw new Error("Unauthorized.");
-      }
-
-      if (response.status === 204) {
-        return {};
-      }
-
-      const data = await getJson(response);
-
-      if (!response.ok) {
-        throw new Error(data.detail || "Request failed.");
-      }
-
-      return data;
-    }
-
-    async function getJson(response) {
-      try {
-        return await response.json();
-      } catch {
-        return {};
-      }
-    }
-
-    function escapeHtml(value) {
-      return String(value || "")
-        .replaceAll("&", "&amp;")
-        .replaceAll("<", "&lt;")
-        .replaceAll(">", "&gt;")
-        .replaceAll('"', "&quot;")
-        .replaceAll("'", "&#039;");
-    }
-
-    function toAbsoluteUrl(url) {
-      if (!url) {
-        return "";
-      }
-
-      if (url.startsWith("http")) {
-        return url;
-      }
-
-      return `${API_BASE_URL}${url}`;
-    }
-
-    function formatDate(value) {
-      if (!value) {
-        return "just now";
-      }
-
-      return new Date(value).toLocaleString();
-    }
-
-    function getInitial(value) {
-      const cleaned = String(value || "N").trim();
-      return cleaned ? cleaned[0].toUpperCase() : "N";
-    }
 
     function setComposerMessage(message, type = "") {
       composerMessage.textContent = message;
@@ -269,7 +158,7 @@
             </div>
           </div>
 
-          <button class="post-menu" type="button" aria-label="More">⋯</button>
+          <button class="post-menu" type="button" aria-label="More">${Neon.iconHtml("menu.png", "btn-icon-img")}</button>
         </header>
 
         <p class="post-text">${escapeHtml(post.caption || "")}</p>
@@ -284,15 +173,15 @@
 
         <footer class="post-actions">
           <button class="action-btn like-btn ${post.is_liked ? "liked" : ""}" type="button">
-            ${post.is_liked ? "♥" : "♡"} ${post.likes_count || 0}
+            ${Neon.iconHtml(post.is_liked ? "heart.png" : "heart_white.png")} ${post.likes_count || 0}
           </button>
 
           <button class="action-btn comment-toggle-btn" type="button">
-            💬 ${post.comments_count || 0}
+            ${Neon.iconHtml("bubble-chat.png")} ${post.comments_count || 0}
           </button>
 
           <button class="action-btn save-btn ${post.is_saved ? "liked" : ""}" type="button">
-            ${post.is_saved ? "✓ Saved" : "↗ Save"}
+            ${Neon.iconHtml(post.is_saved ? "check.png" : "save-instagram.png")} ${post.is_saved ? "Saved" : "Save"}
           </button>
         </footer>
 
@@ -346,7 +235,7 @@
 
         commentInput.value = "";
         post.comments_count = Number(post.comments_count || 0) + 1;
-        commentToggleButton.textContent = `💬 ${post.comments_count}`;
+        commentToggleButton.innerHTML = `${Neon.iconHtml("bubble-chat.png")} ${post.comments_count}`;
         await loadComments(post.id, commentList);
       });
 
@@ -385,7 +274,7 @@
           post.likes_count = Number(post.likes_count || 0) + 1;
         }
 
-        button.textContent = `${post.is_liked ? "♥" : "♡"} ${post.likes_count || 0}`;
+        button.textContent = `${Neon.iconHtml(post.is_liked ? "heart.png" : "heart_white.png")} ${post.likes_count || 0}`;
         button.classList.toggle("liked", Boolean(post.is_liked));
       } catch (error) {
         alert(error.message);
@@ -413,7 +302,7 @@
           post.is_saved = true;
         }
 
-        button.textContent = post.is_saved ? "✓ Saved" : "↗ Save";
+        button.innerHTML = `${Neon.iconHtml(post.is_saved ? "check.png" : "save-instagram.png")} ${post.is_saved ? "Saved" : "Save"}`;
         button.classList.toggle("liked", Boolean(post.is_saved));
       } catch (error) {
         alert(error.message);
@@ -607,25 +496,7 @@
 
         trendList.appendChild(trend);
       });
-    }
-
-    async function logout() {
-      const refresh = getRefreshToken();
-
-      try {
-        if (refresh) {
-          await apiRequest(routes.logout, {
-            method: "POST",
-            body: JSON.stringify({ refresh }),
-          });
-        }
-      } finally {
-        clearAuth();
-        window.location.href = "/";
-      }
-    }
-
-    function bindEvents() {
+    }function bindEvents() {
       composerForm.addEventListener("submit", async (event) => {
         event.preventDefault();
         await publishPost();
@@ -708,3 +579,4 @@
     }
 
     init();
+})(window.jQuery, window.Neon);

@@ -1,17 +1,12 @@
-const API_BASE_URL = window.location.origin;
+(function ($, Neon) {
+  "use strict";
 
-    const ENDPOINTS = {
-      requestOtp: `${API_BASE_URL}/account/request-otp/`,
-      verifyOtp: `${API_BASE_URL}/account/verify-otp/`,
-    };
+const ENDPOINTS = {
+    requestOtp: Neon.routes.requestOtp,
+    verifyOtp: Neon.routes.verifyOtp,
+  };
 
-    const STORAGE_KEYS = {
-      access: "access_token",
-      refresh: "refresh_token",
-      user: "user",
-    };
-
-    const authForm = document.getElementById("authForm");
+const authForm = document.getElementById("authForm");
     const phoneScreen = document.getElementById("phoneScreen");
     const otpScreen = document.getElementById("otpScreen");
 
@@ -96,58 +91,22 @@ const API_BASE_URL = window.location.origin;
         otpInputs[0].focus({ preventScroll: true });
       }
     }
-
-    async function requestOtp(phone) {
-      const response = await fetch(ENDPOINTS.requestOtp, {
+async function requestOtp(phone) {
+      return Neon.ajax(ENDPOINTS.requestOtp, {
         method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
         body: JSON.stringify({ phone }),
       });
-
-      const data = await getResponseJson(response);
-
-      if (!response.ok) {
-        throw new Error(data.detail || data.phone || "Unable to send code.");
-      }
-
-      return data;
     }
-
-    async function verifyOtp(phone, otp) {
-      const response = await fetch(ENDPOINTS.verifyOtp, {
+async function verifyOtp(phone, otp) {
+      return Neon.ajax(ENDPOINTS.verifyOtp, {
         method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
         body: JSON.stringify({ phone, otp }),
       });
-
-      const data = await getResponseJson(response);
-
-      if (!response.ok) {
-        throw new Error(data.detail || data.otp || "Invalid or expired code.");
-      }
-
-      return data;
     }
-
-    async function getResponseJson(response) {
-      try {
-        return await response.json();
-      } catch {
-        return {};
-      }
+function saveAuthData(data) {
+      Neon.saveAuthData(data);
     }
-
-    function saveAuthData(data) {
-      localStorage.setItem(STORAGE_KEYS.access, data.access);
-      localStorage.setItem(STORAGE_KEYS.refresh, data.refresh);
-      localStorage.setItem(STORAGE_KEYS.user, JSON.stringify(data.user));
-    }
-
-    function getOtpValue() {
+function getOtpValue() {
       return otpInputs.map((input) => input.value).join("");
     }
 
@@ -342,3 +301,4 @@ const API_BASE_URL = window.location.origin;
     });
 
     updatePhoneState();
+})(window.jQuery, window.Neon);

@@ -1,31 +1,102 @@
 {% load static %}
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{% block title %}Instagram{% endblock %}</title>
-
-    <link rel="stylesheet" href="{% static 'frontend/vendor/bootstrap/css/bootstrap_4.6.2_min.css' %}">
-    <link rel="stylesheet" href="{% static 'frontend/css/base.css' %}">
-    {% block extra_css %}{% endblock %}
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>{% block title %}Neon{% endblock %}</title>
+  <link rel="stylesheet" href="{% static 'frontend/vendor/bootstrap/css/bootstrap_4.6.2_min.css' %}" />
+  <link rel="stylesheet" href="{% static 'frontend/css/base.css' %}" />
+  {% block extra_css %}{% endblock %}
 </head>
-<body>
+<body class="{% block body_class %}{% endblock %}" data-current-page="{% block current_page %}{% endblock %}">
 {% block body %}
-<div class="app-shell">
-    {% include "frontend/includes/sidebar.html" %}
+  <main class="page">
+    <div class="animated-bg" aria-hidden="true"></div>
+    <div class="noise" aria-hidden="true"></div>
+    <div class="vignette" aria-hidden="true"></div>
 
-    <main class="main-content">
-        {% block content %}{% endblock %}
-    </main>
-</div>
+    {% block shell %}
+    <section id="appShell" class="app-shell {% block app_shell_class %}{% endblock %}" aria-label="{% block app_label %}Neon app{% endblock %}">
+      {% block sidebar %}
+      <aside class="sidebar glass-panel">
+        <a class="brand" href="/home/" aria-label="Go to home">
+          <div class="logo" aria-hidden="true"></div>
+          <div class="brand-text">
+            <h1>Neon</h1>
+            <span>Open social space</span>
+          </div>
+        </a>
+
+        <nav class="nav" aria-label="Main navigation">
+          <a class="nav-link nav-btn" href="/home/" data-route="/home/" data-page="home">
+            <span class="nav-icon"><img class="nav-icon-img" src="{% static 'frontend/assets/images/accueil.png' %}" alt="" aria-hidden="true" /></span>
+            <span class="nav-label">Home</span>
+          </a>
+
+          <a class="nav-link nav-btn" href="/explore/" data-route="/explore/" data-page="explore">
+            <span class="nav-icon"><img class="nav-icon-img" src="{% static 'frontend/assets/images/compass.png' %}" alt="" aria-hidden="true" /></span>
+            <span class="nav-label">Explore</span>
+          </a>
+
+          <a class="nav-link nav-btn" href="/profile/" data-route="/profile/" data-page="profile">
+            <span class="nav-icon"><img class="nav-icon-img" src="{% static 'frontend/assets/images/profile_img.jpg' %}" alt="" aria-hidden="true" /></span>
+            <span class="nav-label">Profile</span>
+          </a>
+
+          <a class="nav-link nav-btn" href="/direct/" data-route="/direct/" data-page="messages">
+            <span class="nav-icon"><img class="nav-icon-img" src="{% static 'frontend/assets/images/message.png' %}" alt="" aria-hidden="true" /></span>
+            <span class="nav-label">Messages</span>
+          </a>
+
+          <button id="logoutBtn" class="nav-link nav-btn danger-btn" type="button" data-page="logout">
+            <span class="nav-icon"><img class="nav-icon-img" src="{% static 'frontend/assets/images/reglage.png' %}" alt="" aria-hidden="true" /></span>
+            <span class="nav-label">Logout</span>
+          </button>
+        </nav>
+
+        <div id="profileMini" class="profile-mini">
+          <div id="profileInitial" class="avatar">N</div>
+          <div>
+            <strong id="profileMiniName">Neon User</strong>
+            <span id="profileMiniUsername">@freedom</span>
+          </div>
+        </div>
+      </aside>
+      {% endblock %}
+
+      {% block content %}{% endblock %}
+
+      {% block mobile_nav %}
+      <nav class="mobile-bottom-nav" aria-label="Mobile navigation">
+        <a class="nav-link nav-btn" href="/home/" data-route="/home/" data-page="home" aria-label="Home">
+          <span class="nav-icon"><img class="nav-icon-img" src="{% static 'frontend/assets/images/accueil.png' %}" alt="" aria-hidden="true" /></span>
+        </a>
+
+        <a class="nav-link nav-btn" href="/explore/" data-route="/explore/" data-page="explore" aria-label="Explore">
+          <span class="nav-icon"><img class="nav-icon-img" src="{% static 'frontend/assets/images/compass.png' %}" alt="" aria-hidden="true" /></span>
+        </a>
+
+        <a class="nav-link nav-btn" href="/profile/" data-route="/profile/" data-page="profile" aria-label="Profile">
+          <span class="nav-icon"><img class="nav-icon-img" src="{% static 'frontend/assets/images/profile_img.jpg' %}" alt="" aria-hidden="true" /></span>
+        </a>
+
+        <a class="nav-link nav-btn" href="/direct/" data-route="/direct/" data-page="messages" aria-label="Messages">
+          <span class="nav-icon"><img class="nav-icon-img" src="{% static 'frontend/assets/images/message.png' %}" alt="" aria-hidden="true" /></span>
+        </a>
+      </nav>
+      {% endblock %}
+    </section>
+    {% endblock %}
+
+    {% block modals %}{% endblock %}
+  </main>
 {% endblock %}
 
 <script src="{% static 'frontend/vendor/bootstrap/js/jquery_3.5.1.min.js' %}"></script>
 <script src="{% static 'frontend/vendor/bootstrap/js/popper1.16.1.min.js' %}"></script>
 <script src="{% static 'frontend/vendor/bootstrap/js/bootstrap_4.6.2_min.js' %}"></script>
-<script src="{% static 'frontend/js/api.js' %}"></script>
+<script>window.NeonStatic = { imageBase: "{% static 'frontend/assets/images/' %}" };</script>
 <script src="{% static 'frontend/js/base.js' %}"></script>
 {% block extra_js %}{% endblock %}
 </body>

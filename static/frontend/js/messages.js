@@ -1,21 +1,10 @@
-const API_BASE_URL = window.location.origin;
+(function ($, Neon) {
+  "use strict";
 
-    const STORAGE_KEYS = {
-      access: "access_token",
-      refresh: "refresh_token",
-      user: "user",
-    };
+const { routes, apiRequest, clearAuth, getAccessToken, getRefreshToken, requireAuth, sanitizeText, getInitial, STORAGE_KEYS, logout } = Neon;
+  const formatDate = (value) => Neon.formatDate(value, { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" }, "");
 
-    const routes = {
-      logout: `${API_BASE_URL}/account/logout/`,
-      myProfile: `${API_BASE_URL}/account/profiles/me/`,
-      searchUsers: `${API_BASE_URL}/content/search/users/`,
-      conversations: `${API_BASE_URL}/messages/conversations/`,
-      conversationDetail: (conversationId) => `${API_BASE_URL}/messages/conversations/${conversationId}/`,
-      conversationMessages: (conversationId) => `${API_BASE_URL}/messages/conversations/${conversationId}/messages/`,
-    };
-
-    const appShell = document.getElementById("appShell");
+const appShell = document.getElementById("appShell");
     const conversationList = document.getElementById("conversationList");
     const emptyInbox = document.getElementById("emptyInbox");
     const searchInput = document.getElementById("searchInput");
@@ -44,8 +33,8 @@ const API_BASE_URL = window.location.origin;
     const logoutBtn = document.getElementById("logoutBtn");
     const profileMini = document.getElementById("profileMini");
     const profileInitial = document.getElementById("profileInitial");
-    const profileName = document.getElementById("profileName");
-    const profileUsername = document.getElementById("profileUsername");
+    const profileName = document.getElementById("profileMiniName");
+    const profileUsername = document.getElementById("profileMiniUsername");
 
     let conversations = [];
     let selectedConversation = null;
@@ -53,92 +42,6 @@ const API_BASE_URL = window.location.origin;
     let selectedRecipient = null;
     let searchTimeout = null;
     let recipientSearchTimeout = null;
-
-    function getAccessToken() {
-      return localStorage.getItem(STORAGE_KEYS.access);
-    }
-
-    function getRefreshToken() {
-      return localStorage.getItem(STORAGE_KEYS.refresh);
-    }
-
-    function clearAuth() {
-      localStorage.removeItem(STORAGE_KEYS.access);
-      localStorage.removeItem(STORAGE_KEYS.refresh);
-      localStorage.removeItem(STORAGE_KEYS.user);
-    }
-
-    function requireAuth() {
-      if (!getAccessToken()) {
-        window.location.href = "/";
-      }
-    }
-
-    async function apiRequest(url, options = {}) {
-      const token = getAccessToken();
-      const isFormData = options.body instanceof FormData;
-
-      const headers = {
-        ...(token ? { Authorization: `Bearer ${token}` } : {}),
-        ...(isFormData ? {} : { "Content-Type": "application/json" }),
-        ...(options.headers || {}),
-      };
-
-      const response = await fetch(url, {
-        ...options,
-        headers,
-      });
-
-      if (response.status === 401) {
-        clearAuth();
-        window.location.href = "/";
-        throw new Error("Unauthorized.");
-      }
-
-      if (response.status === 204) {
-        return {};
-      }
-
-      const data = await getJson(response);
-
-      if (!response.ok) {
-        throw new Error(data.detail || "Request failed.");
-      }
-
-      return data;
-    }
-
-    async function getJson(response) {
-      try {
-        return await response.json();
-      } catch {
-        return {};
-      }
-    }
-
-    function sanitizeText(value) {
-      const element = document.createElement("span");
-      element.textContent = value || "";
-      return element.innerHTML;
-    }
-
-    function getInitial(value) {
-      const cleaned = String(value || "N").trim();
-      return cleaned ? cleaned[0].toUpperCase() : "N";
-    }
-
-    function formatDate(value) {
-      if (!value) {
-        return "";
-      }
-
-      return new Date(value).toLocaleString([], {
-        month: "short",
-        day: "numeric",
-        hour: "2-digit",
-        minute: "2-digit",
-      });
-    }
 
     function getCurrentUser() {
       const rawUser = localStorage.getItem(STORAGE_KEYS.user);
@@ -409,7 +312,7 @@ const API_BASE_URL = window.location.origin;
         return;
       }
 
-      recipientResults.innerHTML = `<div class="recipient-result"><div class="avatar">⌕</div><div><strong>Searching...</strong><span>Please wait</span></div></div>`;
+      recipientResults.innerHTML = `<div class="recipient-result"><div class="avatar">${Neon.iconHtml("search.png")}</div><div><strong>Searching...</strong><span>Please wait</span></div></div>`;
 
       try {
         const data = await apiRequest(`${routes.searchUsers}?q=${encodeURIComponent(query)}&page_size=8`);
@@ -418,7 +321,7 @@ const API_BASE_URL = window.location.origin;
         recipientResults.innerHTML = "";
 
         if (!recipientUsers.length) {
-          recipientResults.innerHTML = `<div class="recipient-result"><div class="avatar">×</div><div><strong>No users found</strong><span>Try another username</span></div></div>`;
+          recipientResults.innerHTML = `<div class="recipient-result"><div class="avatar">${Neon.iconHtml("problem.png")}</div><div><strong>No users found</strong><span>Try another username</span></div></div>`;
           return;
         }
 
@@ -537,25 +440,7 @@ const API_BASE_URL = window.location.origin;
       } catch (error) {
         alert(error.message);
       }
-    }
-
-    async function logout() {
-      const refresh = getRefreshToken();
-
-      try {
-        if (refresh) {
-          await apiRequest(routes.logout, {
-            method: "POST",
-            body: JSON.stringify({ refresh }),
-          });
-        }
-      } finally {
-        clearAuth();
-        window.location.href = "/";
-      }
-    }
-
-    function bindEvents() {
+    }function bindEvents() {
       messageForm.addEventListener("submit", async (event) => {
         event.preventDefault();
         await sendMessage();
@@ -671,3 +556,4 @@ const API_BASE_URL = window.location.origin;
     }
 
     init();
+})(window.jQuery, window.Neon);

@@ -1,22 +1,9 @@
-    const API_BASE_URL = window.location.origin;
+(function ($, Neon) {
+  "use strict";
 
-    const STORAGE_KEYS = {
-      access: "access_token",
-      refresh: "refresh_token",
-      user: "user",
-    };
+const { routes, STORAGE_KEYS, apiRequest, clearAuth, getAccessToken, getRefreshToken, getStoredUser, requireAuth, escapeHtml, toAbsoluteUrl, getInitial, logout } = Neon;
 
-    const routes = {
-      logout: `${API_BASE_URL}/account/logout/`,
-      myProfile: `${API_BASE_URL}/account/profiles/me/`,
-      feed: `${API_BASE_URL}/content/feed/`,
-      searchUsers: `${API_BASE_URL}/content/search/users/`,
-      searchPosts: `${API_BASE_URL}/content/search/posts/`,
-      follows: `${API_BASE_URL}/account/follows/`,
-      unfollow: (userId) => `${API_BASE_URL}/account/follows/${userId}/`,
-    };
-
-    const searchInput = document.getElementById("searchInput");
+const searchInput = document.getElementById("searchInput");
     const filterButtons = Array.from(document.querySelectorAll(".filter-btn"));
     const exploreGrid = document.getElementById("exploreGrid");
     const emptyState = document.getElementById("emptyState");
@@ -25,116 +12,14 @@
     const logoutBtn = document.getElementById("logoutBtn");
     const profileMini = document.getElementById("profileMini");
     const profileInitial = document.getElementById("profileInitial");
-    const profileName = document.getElementById("profileName");
-    const profileUsername = document.getElementById("profileUsername");
+    const profileName = document.getElementById("profileMiniName");
+    const profileUsername = document.getElementById("profileMiniUsername");
     const openMessagesBtn = document.getElementById("openMessagesBtn");
 
     let activeFilter = "all";
     let nextPopularUrl = null;
     let currentItems = [];
     let searchTimeout = null;
-
-    function getAccessToken() {
-      return localStorage.getItem(STORAGE_KEYS.access);
-    }
-
-    function getRefreshToken() {
-      return localStorage.getItem(STORAGE_KEYS.refresh);
-    }
-
-    function clearAuth() {
-      localStorage.removeItem(STORAGE_KEYS.access);
-      localStorage.removeItem(STORAGE_KEYS.refresh);
-      localStorage.removeItem(STORAGE_KEYS.user);
-    }
-
-    function getStoredUser() {
-      const rawUser = localStorage.getItem(STORAGE_KEYS.user);
-
-      if (!rawUser) {
-        return null;
-      }
-
-      try {
-        return JSON.parse(rawUser);
-      } catch {
-        return null;
-      }
-    }
-
-    function requireAuth() {
-      if (!getAccessToken()) {
-        window.location.href = "/";
-      }
-    }
-
-    async function apiRequest(url, options = {}) {
-      const token = getAccessToken();
-      const isFormData = options.body instanceof FormData;
-
-      const headers = {
-        ...(token ? { Authorization: `Bearer ${token}` } : {}),
-        ...(isFormData ? {} : { "Content-Type": "application/json" }),
-        ...(options.headers || {}),
-      };
-
-      const response = await fetch(url, {
-        ...options,
-        headers,
-      });
-
-      if (response.status === 401) {
-        clearAuth();
-        window.location.href = "/";
-        throw new Error("Unauthorized.");
-      }
-
-      if (response.status === 204) {
-        return {};
-      }
-
-      const data = await getJson(response);
-
-      if (!response.ok) {
-        throw new Error(data.detail || "Request failed.");
-      }
-
-      return data;
-    }
-
-    async function getJson(response) {
-      try {
-        return await response.json();
-      } catch {
-        return {};
-      }
-    }
-
-    function escapeHtml(value) {
-      return String(value || "")
-        .replaceAll("&", "&amp;")
-        .replaceAll("<", "&lt;")
-        .replaceAll(">", "&gt;")
-        .replaceAll('"', "&quot;")
-        .replaceAll("'", "&#039;");
-    }
-
-    function toAbsoluteUrl(url) {
-      if (!url) {
-        return "";
-      }
-
-      if (url.startsWith("http")) {
-        return url;
-      }
-
-      return `${API_BASE_URL}${url}`;
-    }
-
-    function getInitial(value) {
-      const cleaned = String(value || "N").trim();
-      return cleaned ? cleaned[0].toUpperCase() : "N";
-    }
 
     function normalize(value) {
       return String(value || "").toLowerCase().trim();
@@ -276,7 +161,7 @@
 
       card.innerHTML = `
         ${post.media ? `<div class="card-media">${renderMediaMarkup(post.media)}</div>` : ""}
-        <span class="card-meta">♥ ${post.likes_count || 0}</span>
+        <span class="card-meta">${Neon.iconHtml("heart.png")} ${post.likes_count || 0}</span>
         <span class="hover-glow"></span>
         <div class="card-content">
           <strong>${escapeHtml(username)}</strong>
@@ -427,25 +312,7 @@
           card.style.setProperty("--y", `${y}%`);
         });
       });
-    }
-
-    async function logout() {
-      const refresh = getRefreshToken();
-
-      try {
-        if (refresh) {
-          await apiRequest(routes.logout, {
-            method: "POST",
-            body: JSON.stringify({ refresh }),
-          });
-        }
-      } finally {
-        clearAuth();
-        window.location.href = "/";
-      }
-    }
-
-    function bindEvents() {
+    }function bindEvents() {
       searchInput.addEventListener("input", () => {
         const query = normalize(searchInput.value);
 
@@ -501,3 +368,4 @@
     }
 
     init();
+})(window.jQuery, window.Neon);
