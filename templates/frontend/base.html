@@ -40,14 +40,14 @@
             <span class="nav-label">Explore</span>
           </a>
 
-          <a class="nav-link nav-btn" href="/profile/" data-route="/profile/" data-page="profile">
-            <span class="nav-icon"><img class="nav-icon-img" src="{% static 'frontend/assets/images/profile_img.jpg' %}" alt="" aria-hidden="true" /></span>
-            <span class="nav-label">Profile</span>
-          </a>
-
           <a class="nav-link nav-btn" href="/direct/" data-route="/direct/" data-page="messages">
             <span class="nav-icon"><img class="nav-icon-img" src="{% static 'frontend/assets/images/message.png' %}" alt="" aria-hidden="true" /></span>
             <span class="nav-label">Messages</span>
+          </a>
+
+          <a class="nav-link nav-btn" href="/profile/" data-route="/profile/" data-page="profile">
+            <span class="nav-icon"><img class="nav-icon-img" src="{% static 'frontend/assets/images/profile_img.jpg' %}" alt="" aria-hidden="true" /></span>
+            <span class="nav-label">Profile</span>
           </a>
 
           <button id="logoutBtn" class="nav-link nav-btn danger-btn" type="button" data-page="logout">
@@ -78,12 +78,12 @@
           <span class="nav-icon"><img class="nav-icon-img" src="{% static 'frontend/assets/images/compass.png' %}" alt="" aria-hidden="true" /></span>
         </a>
 
-        <a class="nav-link nav-btn" href="/profile/" data-route="/profile/" data-page="profile" aria-label="Profile">
-          <span class="nav-icon"><img class="nav-icon-img" src="{% static 'frontend/assets/images/profile_img.jpg' %}" alt="" aria-hidden="true" /></span>
-        </a>
-
         <a class="nav-link nav-btn" href="/direct/" data-route="/direct/" data-page="messages" aria-label="Messages">
           <span class="nav-icon"><img class="nav-icon-img" src="{% static 'frontend/assets/images/message.png' %}" alt="" aria-hidden="true" /></span>
+        </a>
+        
+        <a class="nav-link nav-btn" href="/profile/" data-route="/profile/" data-page="profile" aria-label="Profile">
+          <span class="nav-icon"><img class="nav-icon-img" src="{% static 'frontend/assets/images/profile_img.jpg' %}" alt="" aria-hidden="true" /></span>
         </a>
       </nav>
       {% endblock %}
