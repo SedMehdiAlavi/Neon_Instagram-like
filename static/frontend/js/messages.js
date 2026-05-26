@@ -62,19 +62,16 @@ const appShell = document.getElementById("appShell");
         const profile = await apiRequest(routes.myProfile);
         const username = profile.username || "neon_user";
         const fullName = profile.full_name || "Neon User";
-        const initial = getInitial(username || fullName);
-
-        profileInitial.textContent = initial;
+        Neon.setAvatarElement(profileInitial, profile.image, username || fullName, fullName);
         profileName.textContent = fullName;
         profileUsername.textContent = `@${username}`;
 
-        localStorage.setItem(
-          STORAGE_KEYS.user,
-          JSON.stringify({
-            id: profile.user,
-            username,
-          })
-        );
+        document.querySelectorAll('[data-page="profile"] .nav-icon').forEach((item) => {
+          Neon.setAvatarElement(item, profile.image, username || fullName, fullName);
+        });
+
+        Neon.saveCurrentProfile(profile);
+        
       } catch {
         profileInitial.textContent = "N";
         profileName.textContent = "Neon User";
@@ -160,7 +157,6 @@ const appShell = document.getElementById("appShell");
       const otherUser = getOtherUser(conversation);
       const username = otherUser.username || `User ${otherUser.id || ""}`;
       const fullName = otherUser.full_name || username;
-      const initial = getInitial(username || fullName);
       const isActive = selectedConversation && Number(selectedConversation.id) === Number(conversation.id);
 
       const button = document.createElement("button");
@@ -169,7 +165,7 @@ const appShell = document.getElementById("appShell");
       button.dataset.id = conversation.id;
 
       button.innerHTML = `
-        <div class="avatar">${sanitizeText(initial)}</div>
+        <div class="avatar has-image">${Neon.avatarMarkup(otherUser.image, username || fullName, fullName)}</div>
 
         <div class="conversation-info">
           <strong>${sanitizeText(fullName)}</strong>
@@ -202,8 +198,7 @@ const appShell = document.getElementById("appShell");
       const username = otherUser.username || `User ${otherUser.id || ""}`;
       const fullName = otherUser.full_name || username;
 
-      chatAvatar.textContent = getInitial(username || fullName);
-      chatAvatar.classList.add("online");
+      Neon.setAvatarElement(chatAvatar, otherUser.image, username || fullName, fullName);      chatAvatar.classList.add("online");
       chatName.textContent = fullName;
       chatStatus.textContent = getConversationStatus(conversation);
 
@@ -341,7 +336,7 @@ const appShell = document.getElementById("appShell");
       button.type = "button";
       button.className = "recipient-result";
       button.innerHTML = `
-        <div class="avatar">${sanitizeText(getInitial(username || fullName))}</div>
+        <div class="avatar has-image">${Neon.avatarMarkup(user.image, username || fullName, fullName)}</div>
         <div>
           <strong>${sanitizeText(fullName)}</strong>
           <span>@${sanitizeText(username)}</span>
@@ -434,7 +429,7 @@ const appShell = document.getElementById("appShell");
         chatBody.innerHTML = `<span class="day-pill">Select a conversation</span>`;
         chatName.textContent = "No conversation";
         chatStatus.textContent = "Choose someone from inbox";
-        chatAvatar.textContent = "N";
+        Neon.setAvatarElement(chatAvatar, "", "N");
 
         await loadConversations();
       } catch (error) {

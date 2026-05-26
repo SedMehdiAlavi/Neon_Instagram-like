@@ -54,18 +54,13 @@ const publicProfilePage = document.querySelector(".public-profile-page");
     }
 
     function setAvatar(wrapper, imageElement, textElement, imageUrl, fallbackText) {
-      const initial = getInitial(fallbackText);
+      const cleanImageUrl = String(imageUrl || "").trim();
 
-      textElement.textContent = initial;
+      imageElement.src = cleanImageUrl ? toAbsoluteUrl(cleanImageUrl) : Neon.assetUrl("profile_img.jpg");
+      imageElement.alt = fallbackText || "Profile";
 
-      if (imageUrl) {
-        imageElement.src = toAbsoluteUrl(imageUrl);
-        wrapper.classList.add("has-image");
-        return;
-      }
-
-      imageElement.src = "";
-      wrapper.classList.remove("has-image");
+      textElement.textContent = "";
+      wrapper.classList.add("has-image");
     }
 
     function openModal(modal) {
@@ -85,15 +80,12 @@ const publicProfilePage = document.querySelector(".public-profile-page");
 
         profileMiniName.textContent = fullName;
         profileMiniUsername.textContent = `@${username}`;
-        profileInitial.textContent = getInitial(username || fullName);
+        Neon.setAvatarElement(profileInitial, viewerProfile.image, username || fullName, fullName);
 
-        localStorage.setItem(
-          STORAGE_KEYS.user,
-          JSON.stringify({
-            id: viewerProfile.user,
-            username,
-          })
-        );
+        document.querySelectorAll('[data-page="profile"] .nav-icon').forEach((item) => {
+          Neon.setAvatarElement(item, viewerProfile.image, username || fullName, fullName);
+        });
+        Neon.saveCurrentProfile(viewerProfile);
       } catch {
         profileMiniName.textContent = "Neon User";
         profileMiniUsername.textContent = "@freedom";

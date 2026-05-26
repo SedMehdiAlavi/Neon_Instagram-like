@@ -141,14 +141,17 @@ const tabButtons = Array.from(document.querySelectorAll(".tab-btn"));
       const username = profile.username || "freedom";
       const fullName = profile.full_name || "Neon User";
       const bio = profile.biography || "Building a cleaner social space for open expression, design culture and fearless ideas.";
-      const initial = getInitial(username || fullName);
-
       profileName.textContent = fullName;
       profileHandle.textContent = `@${username}`;
       profileBio.textContent = bio;
-      profileAvatar.textContent = initial;
-      profileInitial.textContent = initial;
+      Neon.setAvatarElement(profileAvatar, profile.image, username || fullName, fullName);
+      Neon.setAvatarElement(profileInitial, profile.image, username || fullName, fullName);
       profileMiniName.textContent = fullName;
+      profileMiniUsername.textContent = `@${username}`;
+
+      document.querySelectorAll('[data-page="profile"] .nav-icon').forEach((item) => {
+        Neon.setAvatarElement(item, profile.image, username || fullName, fullName);
+      });
       profileMiniUsername.textContent = `@${username}`;
 
       postsCount.textContent = "0";
@@ -156,13 +159,7 @@ const tabButtons = Array.from(document.querySelectorAll(".tab-btn"));
       followingCount.textContent = profile.following_count || 0;
       privacyState.textContent = profile.is_private ? "Private" : "Public";
 
-      localStorage.setItem(
-        STORAGE_KEYS.user,
-        JSON.stringify({
-          id: profile.user,
-          username,
-        })
-      );
+      Neon.saveCurrentProfile(profile);
     }
 
     function fillEditForm(profile) {

@@ -69,14 +69,18 @@ const composerForm = document.getElementById("composerForm");
 
         const username = currentProfile.username || "neon_user";
         const fullName = currentProfile.full_name || "Neon User";
-        const initial = getInitial(username);
-
         profileName.textContent = fullName;
         profileUsername.textContent = `@${username}`;
-        profileInitial.textContent = initial;
-        composerInitial.textContent = initial;
-        goProfileBtn.textContent = initial;
+        Neon.setAvatarElement(profileInitial, currentProfile.image, username || fullName, fullName);
+        Neon.setAvatarElement(composerInitial, currentProfile.image, username || fullName, fullName);
+        Neon.setAvatarElement(goProfileBtn, currentProfile.image, username || fullName, fullName);
+
+        document.querySelectorAll('[data-page="profile"] .nav-icon').forEach((item) => {
+          Neon.setAvatarElement(item, currentProfile.image, username || fullName, fullName);
+        });
+
         followersCount.textContent = currentProfile.followers_count || 0;
+        Neon.saveCurrentProfile(currentProfile);
       } catch {
         profileName.textContent = "Neon User";
         profileUsername.textContent = "@freedom";
@@ -150,8 +154,7 @@ const composerForm = document.getElementById("composerForm");
       article.innerHTML = `
         <header class="post-head">
           <div class="post-author">
-            <div class="avatar">${escapeHtml(getInitial(username))}</div>
-
+            <div class="avatar has-image">${Neon.avatarMarkup(post.user_image, username, username)}</div>
             <div>
               <strong>${escapeHtml(username)}</strong>
               <span>@${escapeHtml(username)} · ${escapeHtml(formatDate(post.created_at))}</span>
@@ -417,7 +420,7 @@ const composerForm = document.getElementById("composerForm");
       item.className = "search-result";
 
       item.innerHTML = `
-        <div class="avatar">${escapeHtml(getInitial(username))}</div>
+        <div class="avatar has-image">${Neon.avatarMarkup(user.image, username, username)}</div>
         <div>
           <strong>${escapeHtml(username)}</strong>
           <span>${escapeHtml(user.full_name || "User profile")}</span>
@@ -441,7 +444,7 @@ const composerForm = document.getElementById("composerForm");
         : "";
 
       item.innerHTML = `
-        <div class="avatar">${escapeHtml(getInitial(username))}</div>
+        <div class="avatar has-image">${Neon.avatarMarkup(post.user_image, username, username)}</div>
         <div>
           <strong>${escapeHtml(username)}</strong>
           <span>${escapeHtml(hashtags || post.caption || "Post")}</span>

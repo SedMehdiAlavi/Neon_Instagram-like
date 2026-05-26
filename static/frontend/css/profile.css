@@ -18,6 +18,7 @@
       border-radius: 32px;
       display: grid;
       place-items: center;
+      overflow: hidden;
       background: linear-gradient(135deg, var(--accent), var(--accent-2));
       color: #08111f;
       font-size: 2.4rem;

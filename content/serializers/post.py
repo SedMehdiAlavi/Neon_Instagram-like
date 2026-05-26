@@ -44,6 +44,7 @@ class PostCreateUpdateSerializer(serializers.ModelSerializer):
 
 class PostListSerializer(serializers.ModelSerializer):
     username = serializers.CharField(source="user.profile.username", read_only=True)
+    user_image = serializers.ImageField(source="user.profile.image", read_only=True)
     hashtags = serializers.SlugRelatedField(
         many=True,
         read_only=True,
@@ -59,6 +60,7 @@ class PostListSerializer(serializers.ModelSerializer):
         fields = (
             "id",
             "username",
+            "user_image",
             "media",
             "caption",
             "hashtags",
@@ -100,6 +102,7 @@ class PostListSerializer(serializers.ModelSerializer):
 class PostRetrieveSerializer(serializers.ModelSerializer):
     user = serializers.PrimaryKeyRelatedField(read_only=True)
     username = serializers.CharField(source="user.profile.username", read_only=True)
+    user_image = serializers.ImageField(source="user.profile.image", read_only=True)
     hashtags = serializers.SlugRelatedField(
         many=True,
         read_only=True,
@@ -116,6 +119,7 @@ class PostRetrieveSerializer(serializers.ModelSerializer):
             "id",
             "user",
             "username",
+            "user_image",
             "media",
             "caption",
             "hashtags",

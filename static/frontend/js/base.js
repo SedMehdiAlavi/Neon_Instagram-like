@@ -195,6 +195,65 @@
     return cleaned ? cleaned[0].toUpperCase() : "N";
   }
 
+  function avatarMarkup(imageUrl, fallbackText = "Profile", imageAlt = "") {
+  const cleanImageUrl = String(imageUrl || "").trim();
+  const avatarUrl = cleanImageUrl ? toAbsoluteUrl(cleanImageUrl) : assetUrl("profile_img.jpg");
+  const altText = imageAlt || fallbackText || "Profile";
+
+  return `<img class="avatar-img" src="${escapeHtml(avatarUrl)}" alt="${escapeHtml(altText)}" />`;
+  }
+
+  function setAvatarElement(element, imageUrl, fallbackText = "Profile", imageAlt = "") {
+    if (!element) {
+      return;
+    }
+
+    element.innerHTML = avatarMarkup(imageUrl, fallbackText, imageAlt);
+    element.classList.add("has-image");
+  }
+
+  function saveCurrentProfile(profile = {}) {
+    const storedUser = getStoredUser() || {};
+
+    const nextUser = {
+      id: profile.user || storedUser.id || profile.id || null,
+      username: profile.username || storedUser.username || "",
+      full_name: profile.full_name || storedUser.full_name || "",
+      image: profile.image || "",
+    };
+
+    localStorage.setItem(STORAGE_KEYS.user, JSON.stringify(nextUser));
+    renderStoredProfileAvatar();
+
+    return nextUser;
+  }
+
+function renderStoredProfileAvatar() {
+  const storedUser = getStoredUser();
+
+  if (!storedUser) {
+    return;
+  }
+
+  const username = storedUser.username || "neon_user";
+  const fullName = storedUser.full_name || "Neon User";
+  const image = storedUser.image || "";
+
+  document.querySelectorAll('[data-page="profile"] .nav-icon').forEach((item) => {
+    setAvatarElement(item, image, username || fullName, fullName);
+  });
+
+  const profileMiniAvatar = document.getElementById("profileInitial");
+  if (profileMiniAvatar) {
+    setAvatarElement(profileMiniAvatar, image, username || fullName, fullName);
+  }
+
+  const goProfileBtn = document.getElementById("goProfileBtn");
+  if (goProfileBtn) {
+    setAvatarElement(goProfileBtn, image, username || fullName, fullName);
+  }
+}
+
   function formatDate(value, options, fallback = "") {
     if (!value) {
       return fallback;
@@ -240,7 +299,10 @@
     }
   }
 
-  onReady(setActiveNavigation);
+  onReady(() => {
+    setActiveNavigation();
+    renderStoredProfileAvatar();
+  });
 
   window.Neon = {
     API_BASE_URL,
@@ -263,6 +325,10 @@
     assetUrl,
     iconHtml,
     getInitial,
+    avatarMarkup,
+    setAvatarElement,
+    saveCurrentProfile,
+    renderStoredProfileAvatar,
     formatDate,
     onReady,
     logout,

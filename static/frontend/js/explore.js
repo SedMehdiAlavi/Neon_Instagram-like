@@ -31,16 +31,19 @@ const searchInput = document.getElementById("searchInput");
         const username = profile.username || "neon_user";
         const fullName = profile.full_name || "Neon User";
 
-        profileInitial.textContent = getInitial(username);
-        profileName.textContent = fullName;
+        Neon.setAvatarElement(profileInitial, profile.image, username || fullName, fullName);
+
+        document.querySelectorAll('[data-page="profile"] .nav-icon').forEach((item) => {
+          Neon.setAvatarElement(item, profile.image, username || fullName, fullName);
+        });        profileName.textContent = fullName;
         profileUsername.textContent = `@${username}`;
       } catch {
         const storedUser = getStoredUser();
         const username = storedUser?.username || "neon_user";
 
-        profileInitial.textContent = getInitial(username);
-        profileName.textContent = "Neon User";
+        Neon.setAvatarElement(profileInitial, "", username);        profileName.textContent = "Neon User";
         profileUsername.textContent = `@${username}`;
+        Neon.saveCurrentProfile(profile);
       }
     }
 
