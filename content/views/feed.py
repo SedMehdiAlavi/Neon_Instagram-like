@@ -15,7 +15,7 @@ class FeedAPIView(ListAPIView):
     pagination_class = FeedCursorPagination
 
     ordering_map = {
-        "popular": ("-likes_count", "-created_at", "-id"),
+        "popular": ("-created_at", "-likes_count", "-id"),
         "latest": ("-created_at", "-id"),
         "oldest": ("created_at", "id"),
         "discussed": ("-comments_count", "-created_at", "-id"),
