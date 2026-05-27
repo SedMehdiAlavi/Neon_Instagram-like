@@ -1,0 +1,28 @@
+.profile-setup-card {
+  width: min(520px, 100%);
+}
+
+.profile-setup-card textarea {
+  width: 100%;
+  resize: vertical;
+  border: 0;
+  outline: 0;
+  border-radius: 18px;
+  padding: 14px 16px;
+  background: color-mix(in srgb, var(--card-strong), transparent 10%);
+  color: var(--text);
+  font: inherit;
+}
+
+.switch-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--muted);
+  font-weight: 800;
+}
+
+.switch-row input {
+  width: 18px;
+  height: 18px;
+}

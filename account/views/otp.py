@@ -11,6 +11,8 @@ from account.serializers import OTPSerializer
 from account.utils import OTPRateLimitError, OTPService
 from account.utils import SMSSendError
 
+from account.models import Profile
+
 User = get_user_model()
 
 
@@ -65,7 +67,10 @@ class VerifyOTPAPIView(APIView):
                 status=status.HTTP_400_BAD_REQUEST,
             )
 
-        user, _ = User.objects.get_or_create(phone=phone)
+        user, created = User.objects.get_or_create(phone=phone)
+        profile = Profile.objects.filter(user=user).first()
+        has_profile = profile is not None
+        profile_needs_setup = not profile or profile.username == user.phone
         refresh = RefreshToken.for_user(user)
 
         return Response(
@@ -73,9 +78,13 @@ class VerifyOTPAPIView(APIView):
                 "access": str(refresh.access_token),
                 "refresh": str(refresh),
                 "user": {
-                    "id": user.id,
-                    "phone": user.phone,
-                },
+                "id": user.id,
+                "phone": user.phone,
+                "username": profile.username if profile else "",
+                "is_new_user": created,
+                "has_profile": has_profile,
+                "profile_needs_setup": profile_needs_setup,
+            },
             },
             status=status.HTTP_200_OK,
         )

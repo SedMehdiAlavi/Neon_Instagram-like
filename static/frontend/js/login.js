@@ -192,7 +192,7 @@ function getOtpValue() {
         verifyBtn.textContent = "Verified";
 
         window.setTimeout(() => {
-          window.location.href = "/home/";
+          window.location.href = data.user?.profile_needs_setup ? "/setup-profile/" : "/home/";
         }, 400);
       } catch (error) {
         setHint(otpHint, error.message || "Verification failed. Please try again.", "error");

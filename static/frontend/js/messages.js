@@ -541,6 +541,7 @@ const appShell = document.getElementById("appShell");
 
     async function init() {
       requireAuth();
+      Neon.enforceCompletedProfile();
       bindEvents();
       updateSendState();
 

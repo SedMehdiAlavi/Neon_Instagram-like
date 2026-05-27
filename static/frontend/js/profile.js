@@ -358,6 +358,7 @@ const tabButtons = Array.from(document.querySelectorAll(".tab-btn"));
 
     async function init() {
       requireAuth();
+      Neon.enforceCompletedProfile();
       bindEvents();
 
       try {

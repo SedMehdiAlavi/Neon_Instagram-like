@@ -12,6 +12,11 @@ class FrontendPageView(TemplateView):
 
 class LoginPageView(TemplateView):
     template_name = "frontend/login.html"
+    
+    
+class ProfileSetupPageView(FrontendPageView):
+    template_name = "frontend/profile_setup.html"
+    page_name = "profile_setup"
 
 
 class HomePageView(FrontendPageView):

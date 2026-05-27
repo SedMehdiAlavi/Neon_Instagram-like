@@ -11,11 +11,10 @@ class Profile(BaseModel):
         related_name="profile",
     )
     username = models.CharField(
+        max_length=50,
         unique=True,
-        blank=True,
-        validators=[username_validator,],
-
-    )
+        validators=[username_validator],
+)
     
     full_name = models.CharField(max_length=255, null=True, blank=True)
     
@@ -38,11 +37,11 @@ class Profile(BaseModel):
             self.username = self.username.strip().lower()
     
     
-    def save(self, *args, **kwargs):
-        if not self.username and self.user_id:
-            self.username = self.user.phone
+    # def save(self, *args, **kwargs):
+    #     if not self.username and self.user_id:
+    #         self.username = self.user.phone
 
-        super().save(*args, **kwargs)
+    #     super().save(*args, **kwargs)
 
     def __str__(self):
         return self.username

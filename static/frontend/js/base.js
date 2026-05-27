@@ -156,6 +156,14 @@
     });
   }
 
+  function ajaxPatch(url, body = {}, options = {}) {
+    return apiRequest(url, {
+      ...options,
+      method: "PATCH",
+      body: body instanceof FormData ? body : JSON.stringify(body),
+    });
+  }
+
   function escapeHtml(value) {
     return String(value || "")
       .replaceAll("&", "&amp;")
@@ -217,6 +225,7 @@
 
     const nextUser = {
       id: profile.user || storedUser.id || profile.id || null,
+      phone: profile.phone || storedUser.phone || "",
       username: profile.username || storedUser.username || "",
       full_name: profile.full_name || storedUser.full_name || "",
       image: profile.image || "",
@@ -228,31 +237,63 @@
     return nextUser;
   }
 
-function renderStoredProfileAvatar() {
-  const storedUser = getStoredUser();
+  function renderStoredProfileAvatar() {
+    const storedUser = getStoredUser();
 
-  if (!storedUser) {
-    return;
+    if (!storedUser) {
+      return;
+    }
+
+    const username = storedUser.username || "neon_user";
+    const fullName = storedUser.full_name || "Neon User";
+    const image = storedUser.image || "";
+
+    document.querySelectorAll('[data-page="profile"] .nav-icon').forEach((item) => {
+      setAvatarElement(item, image, username || fullName, fullName);
+    });
+
+    const profileMiniAvatar = document.getElementById("profileInitial");
+    if (profileMiniAvatar) {
+      setAvatarElement(profileMiniAvatar, image, username || fullName, fullName);
+    }
+
+    const goProfileBtn = document.getElementById("goProfileBtn");
+    if (goProfileBtn) {
+      setAvatarElement(goProfileBtn, image, username || fullName, fullName);
+    }
   }
 
-  const username = storedUser.username || "neon_user";
-  const fullName = storedUser.full_name || "Neon User";
-  const image = storedUser.image || "";
+  function profileNeedsSetup(profile = {}) {
+    const username = String(profile.username || "").trim();
+    const phone = String(profile.phone || "").trim();
 
-  document.querySelectorAll('[data-page="profile"] .nav-icon').forEach((item) => {
-    setAvatarElement(item, image, username || fullName, fullName);
-  });
-
-  const profileMiniAvatar = document.getElementById("profileInitial");
-  if (profileMiniAvatar) {
-    setAvatarElement(profileMiniAvatar, image, username || fullName, fullName);
+    return !username || Boolean(phone && username === phone) || profile.profile_needs_setup === true;
   }
 
-  const goProfileBtn = document.getElementById("goProfileBtn");
-  if (goProfileBtn) {
-    setAvatarElement(goProfileBtn, image, username || fullName, fullName);
+  async function enforceCompletedProfile() {
+    const currentPath = window.location.pathname;
+
+    if (currentPath === "/" || currentPath.startsWith("/setup-profile/")) {
+      return;
+    }
+
+    try {
+      const profile = await ajaxGet(routes.myProfile);
+      const storedUser = getStoredUser() || {};
+      const nextProfile = {
+        ...profile,
+        phone: profile.phone || storedUser.phone || "",
+      };
+
+      saveCurrentProfile(nextProfile);
+
+      if (profileNeedsSetup(nextProfile)) {
+        window.location.href = "/setup-profile/";
+      }
+    } catch (error) {
+      window.location.href = "/setup-profile/";
+    }
   }
-}
 
   function formatDate(value, options, fallback = "") {
     if (!value) {
@@ -311,6 +352,7 @@ function renderStoredProfileAvatar() {
     ajax,
     ajaxGet,
     ajaxPost,
+    ajaxPatch,
     apiRequest,
     getAccessToken,
     getRefreshToken,
@@ -329,6 +371,8 @@ function renderStoredProfileAvatar() {
     setAvatarElement,
     saveCurrentProfile,
     renderStoredProfileAvatar,
+    profileNeedsSetup,
+    enforceCompletedProfile,
     formatDate,
     onReady,
     logout,

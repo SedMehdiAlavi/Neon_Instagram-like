@@ -7,6 +7,7 @@ from rest_framework.viewsets import GenericViewSet
 from account.models import Profile
 from account.permissions import IsProfileOwnerOrReadOnly
 from account.serializers import (
+    ProfileCreateSerializer,
     ProfileListSerializer,
     ProfileRetrieveSerializer,
     ProfileUpdateSerializer,
@@ -17,13 +18,14 @@ from django.shortcuts import get_object_or_404
 
 
 class ProfileViewSet(
+    mixins.CreateModelMixin,
     mixins.ListModelMixin,
     mixins.RetrieveModelMixin,
     mixins.UpdateModelMixin,
     GenericViewSet,
 ):
     permission_classes = [IsAuthenticated, IsProfileOwnerOrReadOnly]
-    http_method_names = ["get", "put", "patch", "head", "options"]
+    http_method_names = ["get", "post", "put", "patch", "head", "options"]
 
     def get_queryset(self):
         return (
@@ -35,28 +37,63 @@ class ProfileViewSet(
         )
 
     def get_serializer_class(self):
+        if self.action == "create":
+            return ProfileCreateSerializer
+
         if self.action == "list":
             return ProfileListSerializer
 
-        if self.action in ("update", "partial_update", "me"):
+        if self.action in ("update", "partial_update"):
             return ProfileUpdateSerializer
 
         return ProfileRetrieveSerializer
 
     @action(
-        detail=False,
-        methods=["get", "put", "patch"],
-        url_path="me",
+    detail=False,
+    methods=["get", "post", "put", "patch"],
+    url_path="me",
     )
     def me(self, request):
-        profile = Profile.objects.select_related("user").get(user=request.user)
+        profile = Profile.objects.select_related("user").filter(user=request.user).first()
 
         if request.method == "GET":
+            if not profile:
+                return Response(
+                    {"detail": "Profile has not been created yet."},
+                    status=status.HTTP_404_NOT_FOUND,
+                )
+
             serializer = ProfileRetrieveSerializer(
                 profile,
                 context=self.get_serializer_context(),
             )
             return Response(serializer.data)
+
+        if request.method == "POST":
+            if profile:
+                return Response(
+                    {"detail": "Profile already exists."},
+                    status=status.HTTP_400_BAD_REQUEST,
+                )
+
+            serializer = ProfileCreateSerializer(
+                data=request.data,
+                context=self.get_serializer_context(),
+            )
+            serializer.is_valid(raise_exception=True)
+            profile = serializer.save()
+
+            output_serializer = ProfileRetrieveSerializer(
+                profile,
+                context=self.get_serializer_context(),
+            )
+            return Response(output_serializer.data, status=status.HTTP_201_CREATED)
+
+        if not profile:
+            return Response(
+                {"detail": "Profile has not been created yet."},
+                status=status.HTTP_404_NOT_FOUND,
+            )
 
         serializer = ProfileUpdateSerializer(
             profile,
@@ -65,7 +102,7 @@ class ProfileViewSet(
             context=self.get_serializer_context(),
         )
         serializer.is_valid(raise_exception=True)
-        serializer.save()
+        profile = serializer.save()
 
         output_serializer = ProfileRetrieveSerializer(
             profile,

@@ -15,11 +15,13 @@ from core.views import (
     MessagesPageView,
     ProfilePageView,
     PublicProfilePageView,
+    ProfileSetupPageView,
 )
 
 
 urlpatterns = [
     path("", LoginPageView.as_view(), name="login-page"),
+    path("setup-profile/", ProfileSetupPageView.as_view(), name="profile-setup-page"),
     path("home/", HomePageView.as_view(), name="home-page"),
     path("profile/", ProfilePageView.as_view(), name="profile-page"),
     path("users/<int:user_id>/", PublicProfilePageView.as_view(), name="public-profile-page"),

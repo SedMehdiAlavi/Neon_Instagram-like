@@ -12,6 +12,33 @@ class ProfileUpdateSerializer(serializers.ModelSerializer):
             "image",
             "is_private",
         )
+        
+        
+class ProfileCreateSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Profile
+        fields = (
+            "username",
+            "full_name",
+            "biography",
+            "image",
+            "is_private",
+        )
+
+    def validate_username(self, value):
+        return value.strip().lower()
+
+    def validate(self, attrs):
+        request = self.context.get("request")
+
+        if request and Profile.objects.filter(user=request.user).exists():
+            raise serializers.ValidationError("Profile already exists.")
+
+        return attrs
+
+    def create(self, validated_data):
+        request = self.context["request"]
+        return Profile.objects.create(user=request.user, **validated_data)
 
 
 class ProfileListSerializer(serializers.ModelSerializer):

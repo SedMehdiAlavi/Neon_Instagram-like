@@ -1,0 +1,54 @@
+{% extends "frontend/base.html" %}
+{% load static %}
+
+{% block title %}Complete profile{% endblock %}
+{% block current_page %}profile_setup{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'frontend/css/profile_setup.css' %}" />{% endblock %}
+
+{% block shell %}
+<section class="auth-card profile-setup-card" aria-label="Complete profile">
+  <header class="brand">
+    <div class="logo" aria-hidden="true"></div>
+    <div>
+      <h1>Complete profile</h1>
+      <p>Choose your username and profile details.</p>
+    </div>
+  </header>
+
+  <form id="profileSetupForm" class="panel" enctype="multipart/form-data" novalidate>
+    <div class="field-group">
+      <label for="username">Username *</label>
+      <input id="username" name="username" type="text" autocomplete="username" placeholder="neon_user" required />
+      <p id="usernameHint" class="hint">Username is required.</p>
+    </div>
+
+    <div class="field-group">
+      <label for="image">Profile image</label>
+      <input id="image" name="image" type="file" accept="image/*" />
+    </div>
+
+    <div class="field-group">
+      <label for="fullName">Full name</label>
+      <input id="fullName" name="full_name" type="text" autocomplete="name" placeholder="Your full name" />
+    </div>
+
+    <div class="field-group">
+      <label for="biography">Biography</label>
+      <textarea id="biography" name="biography" rows="4" placeholder="Tell people about yourself"></textarea>
+    </div>
+
+    <label class="switch-row">
+      <input id="isPrivate" name="is_private" type="checkbox" />
+      <span>Private account</span>
+    </label>
+
+    <button id="submitProfileBtn" class="primary-btn" type="submit" disabled>
+      Create profile
+    </button>
+
+    <p id="profileSetupHint" class="hint"></p>
+  </form>
+</section>
+{% endblock %}
+
+{% block extra_js %}<script src="{% static 'frontend/js/profile_setup.js' %}"></script>{% endblock %}

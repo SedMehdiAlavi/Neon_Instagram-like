@@ -356,6 +356,7 @@ const searchInput = document.getElementById("searchInput");
 
     async function init() {
       requireAuth();
+      Neon.enforceCompletedProfile();
       bindEvents();
 
       await loadProfile();

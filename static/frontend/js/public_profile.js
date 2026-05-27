@@ -327,6 +327,7 @@ const publicProfilePage = document.querySelector(".public-profile-page");
 
     async function init() {
       requireAuth();
+      Neon.enforceCompletedProfile();
       bindEvents();
 
       try {

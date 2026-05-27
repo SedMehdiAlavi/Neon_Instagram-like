@@ -573,6 +573,7 @@ const composerForm = document.getElementById("composerForm");
 
     async function init() {
       requireAuth();
+      Neon.enforceCompletedProfile();
       bindEvents();
       updatePublishState();
 
