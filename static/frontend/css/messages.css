@@ -573,3 +573,121 @@
         border-radius: 16px;
       }
     }
+
+
+    .modal-subtitle {
+  margin: 5px 0 0;
+  color: var(--muted);
+  font-size: 0.78rem;
+  font-weight: 750;
+}
+
+.recipient-search-box {
+  min-height: 46px;
+  border-radius: 17px;
+  background: var(--input);
+  border: 1px solid var(--input-border);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 14px;
+}
+
+.recipient-search-box input {
+  width: 100%;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: var(--text);
+  font-size: 0.9rem;
+  font-weight: 750;
+}
+
+.selected-recipient {
+  margin-top: 10px;
+  min-height: 54px;
+  border-radius: 18px;
+  padding: 8px;
+  display: grid;
+  grid-template-columns: 40px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+  background: color-mix(in srgb, var(--accent), transparent 88%);
+  border: 1px solid color-mix(in srgb, var(--accent), var(--card-border) 55%);
+}
+
+.selected-recipient strong,
+.selected-recipient span {
+  display: block;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.selected-recipient span {
+  margin-top: 2px;
+  color: var(--muted);
+  font-size: 0.76rem;
+  font-weight: 750;
+}
+
+.selected-recipient .avatar {
+  width: 40px;
+  height: 40px;
+}
+
+.clear-recipient-btn {
+  width: 34px;
+  height: 34px;
+  border-radius: 13px;
+  background: var(--soft);
+  color: var(--text);
+  cursor: pointer;
+  font-weight: 950;
+}
+
+.recipient-results {
+  max-height: 260px;
+  overflow: auto;
+  scrollbar-width: none;
+}
+
+.recipient-results::-webkit-scrollbar {
+  display: none;
+}
+
+.recipient-result {
+  border: 1px solid transparent;
+}
+
+.recipient-result.selected {
+  border-color: color-mix(in srgb, var(--accent), var(--card-border) 35%);
+}
+
+.recipient-result strong {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.new-message-status {
+  min-height: 20px;
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.8rem;
+  font-weight: 750;
+}
+
+.new-message-status.success {
+  color: var(--success);
+}
+
+.new-message-status.error {
+  color: var(--danger);
+}
+
+.primary-btn:disabled {
+  opacity: 0.48;
+  cursor: not-allowed;
+  box-shadow: none;
+}

@@ -926,6 +926,17 @@ a {
   }
 }
 
+.modal-backdrop.active > .modal {
+  display: block !important;
+  position: relative !important;
+  inset: auto !important;
+  z-index: 1 !important;
+  width: min(100%, 520px) !important;
+  height: auto !important;
+  overflow: hidden !important;
+  outline: 0 !important;
+}
+
 body[data-current-page="home"] [data-page="home"],
 body[data-current-page="explore"] [data-page="explore"],
 body[data-current-page="create"] [data-page="create"],

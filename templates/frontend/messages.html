@@ -9,7 +9,14 @@
 {% block content %}
 <section class="inbox-panel glass-panel" aria-label="Inbox">
         <header class="inbox-head">
-          <button id="newMessageBtn" class="icon-btn" type="button" aria-label="New message"><img class="btn-icon-img" src="{% static 'frontend/assets/images/edit.png' %}" alt="" aria-hidden="true" /></button>
+          <div>
+            <h2>Messages</h2>
+            <p>Search chats or start a new conversation.</p>
+          </div>
+
+          <button id="newMessageBtn" class="icon-btn" type="button" aria-label="New message" title="New message">
+            <img class="btn-icon-img" src="{% static 'frontend/assets/images/edit.png' %}" alt="" aria-hidden="true" />
+          </button>
         </header>
 
         <label class="search-box">
@@ -68,28 +75,57 @@
 
 {% block modals %}
 <section id="newMessageModal" class="modal-backdrop" aria-label="New message modal">
-      <div class="modal">
-        <header class="modal-head">
-          <h3>New message</h3>
-          <button class="close-btn" type="button" data-close="newMessageModal"><img class="btn-icon-img" src="{% static 'frontend/assets/images/problem.png' %}" alt="" aria-hidden="true" /></button>
-        </header>
-
-        <form id="newMessageForm" class="form-grid">
-          <div class="field">
-            <label for="recipientInput">Recipient username</label>
-            <input id="recipientInput" type="text" maxlength="80" placeholder="Search username..." autocomplete="off" />
-            <div id="recipientResults" class="recipient-results"></div>
-          </div>
-
-          <div class="field">
-            <label for="firstMessageInput">Message</label>
-            <textarea id="firstMessageInput" maxlength="240" placeholder="Start with a clean signal..."></textarea>
-          </div>
-
-          <button class="primary-btn" type="submit">Start chat</button>
-        </form>
+  <div class="modal">
+    <header class="modal-head">
+      <div>
+        <h3>New message</h3>
+        <p class="modal-subtitle">Search by username and start a conversation.</p>
       </div>
-    </section>
+
+      <button class="close-btn" type="button" data-close="newMessageModal" aria-label="Close">
+        <img class="btn-icon-img" src="{% static 'frontend/assets/images/problem.png' %}" alt="" aria-hidden="true" />
+      </button>
+    </header>
+
+    <form id="newMessageForm" class="form-grid" novalidate>
+      <div class="field">
+        <label for="recipientInput">Username</label>
+
+        <div class="recipient-search-box">
+          <img class="inline-icon" src="{% static 'frontend/assets/images/search.png' %}" alt="" aria-hidden="true" />
+          <input
+            id="recipientInput"
+            type="search"
+            maxlength="80"
+            placeholder="Type username..."
+            autocomplete="off"
+            spellcheck="false"
+          />
+        </div>
+
+        <div id="selectedRecipientBox" class="selected-recipient hidden"></div>
+        <div id="recipientResults" class="recipient-results"></div>
+      </div>
+
+      <div class="field">
+        <label for="firstMessageInput">First message <span class="optional-label">optional</span></label>
+        <textarea
+          id="firstMessageInput"
+          maxlength="240"
+          placeholder="Write a message or leave it empty..."
+        ></textarea>
+      </div>
+
+      <p id="newMessageStatus" class="new-message-status">
+        Search a username to start.
+      </p>
+
+      <button id="startChatBtn" class="primary-btn" type="submit" disabled>
+        Start conversation
+      </button>
+    </form>
+  </div>
+</section>
 {% endblock %}
 
 {% block extra_js %}<script src="{% static 'frontend/js/messages.js' %}"></script>{% endblock %}
