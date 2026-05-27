@@ -17,6 +17,7 @@
     profileByUser: (userId) => `${API_BASE_URL}/account/profiles/${userId}/`,
     feed: `${API_BASE_URL}/content/feed/`,
     createPost: `${API_BASE_URL}/content/posts/`,
+    createStory: `${API_BASE_URL}/content/stories/`,
     likes: `${API_BASE_URL}/content/likes/`,
     savedPosts: `${API_BASE_URL}/content/saved-posts/`,
     searchUsers: `${API_BASE_URL}/content/search/users/`,

@@ -47,6 +47,11 @@ class ExplorePageView(FrontendPageView):
 class CreatePostPageView(FrontendPageView):
     template_name = "frontend/create_post.html"
     page_name = "create"
+    
+    
+class CreateStoryPageView(FrontendPageView):
+    template_name = "frontend/create_story.html"
+    page_name = "create_story"
 
 
 class MessagesPageView(FrontendPageView):

@@ -1,0 +1,91 @@
+{% extends "frontend/base.html" %}
+{% load static %}
+
+{% block title %}Create Story | Neon{% endblock %}
+{% block current_page %}create_story{% endblock %}
+{% block app_label %}Create Neon story{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'frontend/css/create_story.css' %}" />
+{% endblock %}
+
+{% block content %}
+<section class="story-main">
+  <header class="story-topbar glass-panel">
+    <div class="page-title">
+      <h2>Create story</h2>
+      <p>Add text on your image and share a 24-hour story.</p>
+    </div>
+
+    <div class="top-actions">
+      <button id="cancelStoryBtn" class="ghost-btn" type="button">Cancel</button>
+      <button id="storyProfileBtn" class="icon-btn" type="button" aria-label="Profile">N</button>
+    </div>
+  </header>
+
+  <section class="story-editor-card glass-panel">
+    <aside class="story-tools">
+      <label class="story-upload-btn" for="storyImageInput">
+        <input id="storyImageInput" type="file" accept="image/*" />
+        <span>Select image</span>
+      </label>
+
+      <button id="addTextBtn" class="primary-btn" type="button" disabled>
+        Add text
+      </button>
+
+      <div class="tool-group">
+        <span class="tool-label">Text color</span>
+
+        <div class="color-row" aria-label="Text colors">
+          <button class="color-dot active" type="button" data-color="#ffffff" style="--dot-color: #ffffff;" aria-label="White"></button>
+          <button class="color-dot" type="button" data-color="#111827" style="--dot-color: #111827;" aria-label="Black"></button>
+          <button class="color-dot" type="button" data-color="#f43f5e" style="--dot-color: #f43f5e;" aria-label="Pink"></button>
+          <button class="color-dot" type="button" data-color="#22d3ee" style="--dot-color: #22d3ee;" aria-label="Cyan"></button>
+          <button class="color-dot" type="button" data-color="#a3e635" style="--dot-color: #a3e635;" aria-label="Lime"></button>
+          <button class="color-dot" type="button" data-color="#facc15" style="--dot-color: #facc15;" aria-label="Yellow"></button>
+        </div>
+      </div>
+
+      <div class="tool-group">
+        <label class="tool-label" for="fontSizeRange">Text size</label>
+        <input id="fontSizeRange" class="story-range" type="range" min="24" max="82" value="46" disabled />
+      </div>
+
+      <button id="toggleTextBgBtn" class="ghost-btn" type="button" disabled>
+        Text background
+      </button>
+
+      <p id="storyHint" class="story-hint">
+        Pick an image, add text, drag it anywhere, then share.
+      </p>
+
+      <p id="storyMessage" class="story-message">
+        No image selected.
+      </p>
+
+      <button id="shareStoryBtn" class="primary-btn share-story-btn" type="button" disabled>
+        Share story
+      </button>
+    </aside>
+
+    <main class="story-preview-shell">
+      <div id="storyFrame" class="story-frame">
+        <div id="storyEmptyState" class="story-empty-state">
+          <img src="{% static 'frontend/assets/images/story.png' %}" alt="" aria-hidden="true" />
+          <strong>Your story preview</strong>
+          <span>Use a vertical image for the best result.</span>
+        </div>
+
+        <img id="storyBackdropImage" class="story-backdrop-image hidden" alt="" aria-hidden="true" />
+        <img id="storyPreviewImage" class="story-preview-image hidden" alt="Story preview" />
+        <div id="storyTextLayer" class="story-text-layer"></div>
+      </div>
+    </main>
+  </section>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'frontend/js/create_story.js' %}"></script>
+{% endblock %}

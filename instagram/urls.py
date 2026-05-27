@@ -10,6 +10,7 @@ from drf_spectacular.views import (
 
 from core.views import (
     CreatePostPageView,
+    CreateStoryPageView,
     ExplorePageView,
     HomePageView,
     LoginPageView,
@@ -28,6 +29,7 @@ urlpatterns = [
     path("users/<int:user_id>/", PublicProfilePageView.as_view(), name="public-profile-page"),
     path("explore/", ExplorePageView.as_view(), name="explore-page"),
     path("create/", CreatePostPageView.as_view(), name="create-post-page"),
+    path("create-story/", CreateStoryPageView.as_view(), name="create-story-page"),
     path("direct/", MessagesPageView.as_view(), name="messages-page"),
     path("admin/", admin.site.urls),
     path("account/", include("account.urls")),

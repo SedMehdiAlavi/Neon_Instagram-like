@@ -896,9 +896,40 @@ a {
   display: none !important;
 }
 
+
+@media (max-width: 760px) {
+  .mobile-bottom-nav {
+    grid-template-columns: repeat(6, minmax(0, 1fr)) !important;
+    gap: 6px !important;
+    padding: 7px !important;
+  }
+
+  .mobile-bottom-nav .nav-btn,
+  .mobile-bottom-nav .nav-link {
+    width: 100%;
+    min-width: 0;
+    height: 44px;
+    min-height: 44px;
+    justify-content: center;
+    padding: 0;
+  }
+
+  .mobile-bottom-nav .nav-icon {
+    width: 34px;
+    height: 34px;
+    min-width: 34px;
+  }
+
+  .mobile-bottom-nav .nav-icon-img {
+    width: 17px;
+    height: 17px;
+  }
+}
+
 body[data-current-page="home"] [data-page="home"],
 body[data-current-page="explore"] [data-page="explore"],
 body[data-current-page="create"] [data-page="create"],
+body[data-current-page="create_story"] [data-page="create_story"],
 body[data-current-page="messages"] [data-page="messages"],
 body[data-current-page="profile"] [data-page="profile"],
 body[data-current-page="public_profile"] [data-page="profile"] {
@@ -909,6 +940,7 @@ body[data-current-page="public_profile"] [data-page="profile"] {
 body[data-current-page="home"] [data-page="home"] .nav-icon,
 body[data-current-page="explore"] [data-page="explore"] .nav-icon,
 body[data-current-page="create"] [data-page="create"] .nav-icon,
+body[data-current-page="create_story"] [data-page="create_story"] .nav-icon,
 body[data-current-page="messages"] [data-page="messages"] .nav-icon,
 body[data-current-page="profile"] [data-page="profile"] .nav-icon,
 body[data-current-page="public_profile"] [data-page="profile"] .nav-icon {
