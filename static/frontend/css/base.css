@@ -898,6 +898,7 @@ a {
 
 body[data-current-page="home"] [data-page="home"],
 body[data-current-page="explore"] [data-page="explore"],
+body[data-current-page="create"] [data-page="create"],
 body[data-current-page="messages"] [data-page="messages"],
 body[data-current-page="profile"] [data-page="profile"],
 body[data-current-page="public_profile"] [data-page="profile"] {
@@ -907,6 +908,7 @@ body[data-current-page="public_profile"] [data-page="profile"] {
 
 body[data-current-page="home"] [data-page="home"] .nav-icon,
 body[data-current-page="explore"] [data-page="explore"] .nav-icon,
+body[data-current-page="create"] [data-page="create"] .nav-icon,
 body[data-current-page="messages"] [data-page="messages"] .nav-icon,
 body[data-current-page="profile"] [data-page="profile"] .nav-icon,
 body[data-current-page="public_profile"] [data-page="profile"] .nav-icon {

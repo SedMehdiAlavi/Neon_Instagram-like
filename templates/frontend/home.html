@@ -16,36 +16,6 @@
           </div>
         </header>
 
-        <form id="composerForm" class="composer glass-panel" novalidate>
-          <div class="composer-head">
-            <div class="avatar" id="composerInitial">N</div>
-
-            <textarea
-              id="postInput"
-              maxlength="2200"
-              placeholder="Share something bold..."
-              aria-label="Create a new post"
-            ></textarea>
-          </div>
-
-          <div class="composer-bottom">
-            <div class="chips" aria-label="Post categories">
-              <label class="chip media-chip">
-                <img class="inline-icon" src="{% static 'frontend/assets/images/upload.png' %}" alt="" aria-hidden="true" /> Media
-                <input id="mediaInput" type="file" accept="image/*,video/*" />
-              </label>
-              <span id="mediaLabel" class="chip">No file</span>
-              <span class="chip"># Hashtags from caption</span>
-            </div>
-
-            <button id="publishBtn" class="primary-btn" type="submit" disabled>
-              Publish
-            </button>
-          </div>
-
-          <p id="composerMessage" class="composer-message"></p>
-        </form>
-
         <section id="feedStream" class="feed-stream" aria-label="Feed">
           <p class="composer-message">Loading feed...</p>
         </section>

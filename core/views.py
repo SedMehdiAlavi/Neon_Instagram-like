@@ -12,8 +12,8 @@ class FrontendPageView(TemplateView):
 
 class LoginPageView(TemplateView):
     template_name = "frontend/login.html"
-    
-    
+
+
 class ProfileSetupPageView(FrontendPageView):
     template_name = "frontend/profile_setup.html"
     page_name = "profile_setup"
@@ -38,9 +38,15 @@ class PublicProfilePageView(FrontendPageView):
         context["user_id"] = self.kwargs["user_id"]
         return context
 
+
 class ExplorePageView(FrontendPageView):
     template_name = "frontend/explore.html"
     page_name = "explore"
+
+
+class CreatePostPageView(FrontendPageView):
+    template_name = "frontend/create_post.html"
+    page_name = "create"
 
 
 class MessagesPageView(FrontendPageView):

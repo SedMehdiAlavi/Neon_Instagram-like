@@ -9,6 +9,7 @@ from drf_spectacular.views import (
 )
 
 from core.views import (
+    CreatePostPageView,
     ExplorePageView,
     HomePageView,
     LoginPageView,
@@ -26,22 +27,15 @@ urlpatterns = [
     path("profile/", ProfilePageView.as_view(), name="profile-page"),
     path("users/<int:user_id>/", PublicProfilePageView.as_view(), name="public-profile-page"),
     path("explore/", ExplorePageView.as_view(), name="explore-page"),
+    path("create/", CreatePostPageView.as_view(), name="create-post-page"),
     path("direct/", MessagesPageView.as_view(), name="messages-page"),
     path("admin/", admin.site.urls),
     path("account/", include("account.urls")),
     path("content/", include("content.urls")),
     path("messages/", include("message.urls")),
     path("api/schema/", SpectacularAPIView.as_view(), name="schema"),
-    path(
-        "api/docs/",
-        SpectacularSwaggerView.as_view(url_name="schema"),
-        name="swagger-ui",
-    ),
-    path(
-        "api/redoc/",
-        SpectacularRedocView.as_view(url_name="schema"),
-        name="redoc",
-    ),
+    path("api/docs/", SpectacularSwaggerView.as_view(url_name="schema"), name="swagger-ui"),
+    path("api/redoc/", SpectacularRedocView.as_view(url_name="schema"), name="redoc"),
 ]
 
 if settings.DEBUG:

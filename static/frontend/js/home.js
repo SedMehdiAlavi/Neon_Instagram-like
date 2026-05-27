@@ -36,6 +36,10 @@ const composerForm = document.getElementById("composerForm");
     let searchTimeout = null;
 
     function setComposerMessage(message, type = "") {
+      if (!composerMessage) {
+        return;
+      }
+
       composerMessage.textContent = message;
       composerMessage.className = "composer-message";
 
@@ -45,6 +49,10 @@ const composerForm = document.getElementById("composerForm");
     }
 
     function updatePublishState() {
+      if (!postInput || !mediaInput || !publishBtn) {
+        return;
+      }
+
       const text = postInput.value.trim();
       const hasMedia = Boolean(mediaInput.files.length);
 
@@ -72,7 +80,9 @@ const composerForm = document.getElementById("composerForm");
         profileName.textContent = fullName;
         profileUsername.textContent = `@${username}`;
         Neon.setAvatarElement(profileInitial, currentProfile.image, username || fullName, fullName);
-        Neon.setAvatarElement(composerInitial, currentProfile.image, username || fullName, fullName);
+        if (composerInitial) {
+          Neon.setAvatarElement(composerInitial, currentProfile.image, username || fullName, fullName);
+        }
         Neon.setAvatarElement(goProfileBtn, currentProfile.image, username || fullName, fullName);
 
         document.querySelectorAll('[data-page="profile"] .nav-icon').forEach((item) => {
@@ -500,20 +510,22 @@ const composerForm = document.getElementById("composerForm");
         trendList.appendChild(trend);
       });
     }function bindEvents() {
-      composerForm.addEventListener("submit", async (event) => {
-        event.preventDefault();
-        await publishPost();
-      });
+      if (composerForm && postInput && mediaInput && mediaLabel) {
+        composerForm.addEventListener("submit", async (event) => {
+          event.preventDefault();
+          await publishPost();
+        });
 
-      postInput.addEventListener("input", updatePublishState);
+        postInput.addEventListener("input", updatePublishState);
 
-      mediaInput.addEventListener("change", () => {
-        mediaLabel.textContent = mediaInput.files[0]
-          ? mediaInput.files[0].name
-          : "No file";
+        mediaInput.addEventListener("change", () => {
+          mediaLabel.textContent = mediaInput.files[0]
+            ? mediaInput.files[0].name
+            : "No file";
 
-        updatePublishState();
-      });
+          updatePublishState();
+        });
+      }
 
       loadMoreBtn.addEventListener("click", async () => {
         await loadFeed({ reset: false });

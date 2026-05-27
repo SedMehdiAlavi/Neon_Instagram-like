@@ -1,0 +1,78 @@
+{% extends "frontend/base.html" %}
+{% load static %}
+
+{% block title %}Create Post | Neon{% endblock %}
+{% block current_page %}create{% endblock %}
+{% block app_label %}Create Neon post{% endblock %}
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'frontend/css/create_post.css' %}" />
+{% endblock %}
+
+{% block content %}
+<section class="create-main">
+  <header class="topbar glass-panel">
+    <div class="page-title">
+      <h2>Create post</h2>
+      <p>Upload a photo or video, write a caption, and share it with your feed.</p>
+    </div>
+
+    <div class="top-actions">
+      <button id="cancelCreateBtn" class="ghost-btn" type="button">Cancel</button>
+      <button id="goProfileBtn" class="icon-btn" type="button" aria-label="Profile">N</button>
+    </div>
+  </header>
+
+  <form id="createPostForm" class="create-card glass-panel" novalidate>
+    <div class="create-grid">
+      <label id="uploadDrop" class="upload-drop" for="postMediaInput">
+        <input id="postMediaInput" type="file" accept="image/*,video/*" />
+
+        <div id="emptyPreview" class="empty-preview">
+          <img src="{% static 'frontend/assets/images/upload.png' %}" alt="" aria-hidden="true" />
+          <strong>Select media</strong>
+          <span>Choose an image or video for your post.</span>
+        </div>
+
+        <div id="mediaPreview" class="media-preview hidden"></div>
+      </label>
+
+      <section class="post-fields">
+        <div class="profile-row">
+          <div id="createProfileAvatar" class="avatar">N</div>
+          <div>
+            <strong id="createProfileName">Neon User</strong>
+            <span id="createProfileUsername">@freedom</span>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="postCaptionInput">Caption</label>
+          <textarea
+            id="postCaptionInput"
+            maxlength="2200"
+            placeholder="Write a caption... #hashtags work here"
+            aria-label="Post caption"
+          ></textarea>
+        </div>
+
+        <div class="create-meta">
+          <span id="fileLabel">No file selected</span>
+          <span id="charCount">0 / 2200</span>
+        </div>
+
+        <p id="createPostMessage" class="create-message">
+          Select media to create a post.
+        </p>
+
+        <button id="createPostBtn" class="primary-btn" type="submit" disabled>
+          Share post
+        </button>
+      </section>
+    </div>
+  </form>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'frontend/js/create_post.js' %}"></script>
+{% endblock %}
