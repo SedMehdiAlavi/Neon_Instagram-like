@@ -1,52 +1,111 @@
 {% extends "frontend/base.html" %}
 {% load static %}
 
-{% block title %}Neon Explore{% endblock %}
+{% block title %}Explore | Neon{% endblock %}
 {% block current_page %}explore{% endblock %}
 {% block app_label %}Neon explore{% endblock %}
 {% block extra_css %}<link rel="stylesheet" href="{% static 'frontend/css/explore.css' %}" />{% endblock %}
 
 {% block content %}
 <section class="explore-page">
-        <header class="topbar glass-panel">
-          <label class="search-box">
-            <img class="inline-icon" src="{% static 'frontend/assets/images/search.png' %}" alt="" aria-hidden="true" />
-            <input id="searchInput" type="search" placeholder="Search users or hashtags" autocomplete="off" />
-          </label>
-        </header>
+  <header class="explore-header glass-panel">
+    <div class="explore-title">
+      <h1>Explore</h1>
+      <p>Discover posts, hashtags and people.</p>
+    </div>
 
-        <nav class="filter-panel glass-panel" aria-label="Explore filters">
-          <button class="filter-btn active" type="button" data-filter="all">All</button>
-          <button class="filter-btn" type="button" data-filter="posts">Posts</button>
-          <button class="filter-btn" type="button" data-filter="users">Users</button>
-        </nav>
+    <form id="exploreSearchForm" class="explore-search">
+      <img class="inline-icon" src="{% static 'frontend/assets/images/search.png' %}" alt="" aria-hidden="true" />
+      <input id="exploreSearchInput" type="search" placeholder="Search hashtag or keyword..." autocomplete="off" />
+      <button class="primary-btn" type="submit">Search</button>
+    </form>
+  </header>
 
-        <section class="explore-container">
-          <section class="spotlight">
-            <div>
-              <h3>Search freely.</h3>
-              <p>Type a username or hashtag. Popular posts are shown by default.</p>
-            </div>
+  <section class="explore-chips glass-panel" aria-label="Quick hashtags">
+    <button class="chip-btn" type="button" data-tag="OpenWeb">#OpenWeb</button>
+    <button class="chip-btn" type="button" data-tag="MinimalDesign">#MinimalDesign</button>
+    <button class="chip-btn" type="button" data-tag="NeonFuture">#NeonFuture</button>
+    <button class="chip-btn" type="button" data-tag="Art">#Art</button>
+    <button class="chip-btn" type="button" data-tag="Photography">#Photography</button>
+  </section>
 
-            <button id="openMessagesBtn" class="primary-btn" type="button">Open messages</button>
-          </section>
+  <section class="explore-content glass-panel">
+    <div class="explore-section-head">
+      <div>
+        <h2 id="exploreSectionTitle">Explore posts</h2>
+        <p id="exploreSectionSubtitle">Newest discoverable posts.</p>
+      </div>
 
-          <div id="emptyState" class="empty-state">
-            <div>
-              <strong>No sparks found.</strong>
-              <span>Try another keyword or category.</span>
-            </div>
+      <button id="refreshExploreBtn" class="ghost-btn" type="button">Refresh</button>
+    </div>
+
+    <section id="exploreGrid" class="explore-grid" aria-label="Explore posts">
+      <div class="empty-tile">Loading posts...</div>
+    </section>
+
+    <button id="loadMoreExploreBtn" class="primary-btn load-more-btn hidden" type="button">
+      Load more
+    </button>
+  </section>
+</section>
+{% endblock %}
+
+{% block modals %}
+<section id="postDetailModal" class="modal-backdrop post-detail-backdrop" aria-label="Post detail modal">
+  <article class="post-detail-modal">
+    <section id="postDetailMedia" class="post-detail-media">
+      <div class="detail-loading">Select a post...</div>
+    </section>
+
+    <aside class="post-detail-side">
+      <header class="post-detail-head">
+        <div class="post-detail-user">
+          <div id="detailUserAvatar" class="avatar">N</div>
+          <div>
+            <strong id="detailUsername">@user</strong>
+            <span id="detailDate">Post detail</span>
           </div>
+        </div>
 
-          <section id="exploreGrid" class="explore-grid" aria-label="Explore posts">
-            <p class="empty-state active">Loading explore...</p>
-          </section>
+        <button class="close-btn" type="button" data-close="postDetailModal" aria-label="Close">×</button>
+      </header>
 
-          <button id="loadMoreBtn" class="primary-btn load-more-btn hidden" type="button">
-            Load more
-          </button>
-        </section>
+      <section class="post-detail-caption-wrap">
+        <p id="detailCaption" class="post-detail-caption"></p>
       </section>
+
+      <section class="post-detail-actions" aria-label="Post actions">
+        <button id="detailLikeBtn" class="post-action-btn" type="button">♡ Like</button>
+        <button id="detailSaveBtn" class="post-action-btn" type="button">Save</button>
+      </section>
+
+      <section class="post-detail-counts" aria-label="Post counts">
+        <span id="detailLikesCount">0 likes</span>
+        <span id="detailCommentsCount">0 comments</span>
+      </section>
+
+      <section class="post-comments-panel">
+        <h3>Comments</h3>
+        <div id="detailCommentsList" class="detail-comments-list">
+          <div class="comment-empty">Loading comments...</div>
+        </div>
+      </section>
+
+      <form id="detailCommentForm" class="detail-comment-form" novalidate>
+        <input
+          id="detailCommentInput"
+          type="text"
+          maxlength="500"
+          placeholder="Add a comment..."
+          autocomplete="off"
+        />
+        <button id="detailCommentBtn" class="primary-btn" type="submit" disabled>Post</button>
+      </form>
+
+      <p id="detailStatus" class="detail-status"></p>
+    </aside>
+  </article>
+</section>
 {% endblock %}
 
 {% block extra_js %}<script src="{% static 'frontend/js/explore.js' %}"></script>{% endblock %}

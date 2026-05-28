@@ -1,375 +1,756 @@
 (function ($, Neon) {
   "use strict";
 
-const { routes, STORAGE_KEYS, apiRequest, clearAuth, getAccessToken, getRefreshToken, getStoredUser, requireAuth, escapeHtml, toAbsoluteUrl, getInitial, logout } = Neon;
+  const {
+    API_BASE_URL,
+    routes,
+    apiRequest,
+    requireAuth,
+    escapeHtml,
+    sanitizeText,
+    toAbsoluteUrl,
+    logout,
+  } = Neon;
 
-const searchInput = document.getElementById("searchInput");
-    const filterButtons = Array.from(document.querySelectorAll(".filter-btn"));
-    const exploreGrid = document.getElementById("exploreGrid");
-    const emptyState = document.getElementById("emptyState");
-    const searchButtons = Array.from(document.querySelectorAll('[data-panel="search"], [aria-label="Search"]'));
-    const loadMoreBtn = document.getElementById("loadMoreBtn");
-    const logoutBtn = document.getElementById("logoutBtn");
-    const profileMini = document.getElementById("profileMini");
-    const profileInitial = document.getElementById("profileInitial");
-    const profileName = document.getElementById("profileMiniName");
-    const profileUsername = document.getElementById("profileMiniUsername");
-    const openMessagesBtn = document.getElementById("openMessagesBtn");
+  const exploreSearchForm = document.getElementById("exploreSearchForm");
+  const exploreSearchInput = document.getElementById("exploreSearchInput");
+  const exploreGrid = document.getElementById("exploreGrid");
+  const exploreSectionTitle = document.getElementById("exploreSectionTitle");
+  const exploreSectionSubtitle = document.getElementById("exploreSectionSubtitle");
+  const refreshExploreBtn = document.getElementById("refreshExploreBtn");
+  const loadMoreExploreBtn = document.getElementById("loadMoreExploreBtn");
+  const chipButtons = Array.from(document.querySelectorAll(".chip-btn"));
 
-    let activeFilter = "all";
-    let nextPopularUrl = null;
-    let currentItems = [];
-    let searchTimeout = null;
+  const postDetailModal = document.getElementById("postDetailModal");
+  const postDetailMedia = document.getElementById("postDetailMedia");
+  const detailUserAvatar = document.getElementById("detailUserAvatar");
+  const detailUsername = document.getElementById("detailUsername");
+  const detailDate = document.getElementById("detailDate");
+  const detailCaption = document.getElementById("detailCaption");
+  const detailLikeBtn = document.getElementById("detailLikeBtn");
+  const detailSaveBtn = document.getElementById("detailSaveBtn");
+  const detailLikesCount = document.getElementById("detailLikesCount");
+  const detailCommentsCount = document.getElementById("detailCommentsCount");
+  const detailCommentsList = document.getElementById("detailCommentsList");
+  const detailCommentForm = document.getElementById("detailCommentForm");
+  const detailCommentInput = document.getElementById("detailCommentInput");
+  const detailCommentBtn = document.getElementById("detailCommentBtn");
+  const detailStatus = document.getElementById("detailStatus");
 
-    function normalize(value) {
-      return String(value || "").toLowerCase().trim();
+  const logoutBtn = document.getElementById("logoutBtn");
+  const profileMini = document.getElementById("profileMini");
+  const profileInitial = document.getElementById("profileInitial");
+  const profileMiniName = document.getElementById("profileMiniName");
+  const profileMiniUsername = document.getElementById("profileMiniUsername");
+
+  let currentProfile = null;
+  let currentQuery = "";
+  let nextExploreUrl = null;
+  let explorePosts = [];
+  let currentDetailPost = null;
+
+  function getInitialQuery() {
+    return new URLSearchParams(window.location.search).get("q") || "";
+  }
+
+  function searchPostsUrl(query) {
+    return `${routes.searchPosts}?q=${encodeURIComponent(query.replace(/^#/, ""))}&page_size=30`;
+  }
+
+  function feedUrl() {
+    return `${routes.feed}?ordering=popular&page_size=30`;
+  }
+
+  function postDetailUrl(postId) {
+    return routes.postDetail ? routes.postDetail(postId) : `${routes.createPost}${postId}/`;
+  }
+
+  function likeDeleteUrl(postId) {
+    return `${routes.likes}${postId}/`;
+  }
+
+  function savedPostDeleteUrl(postId) {
+    return `${routes.savedPosts}${postId}/`;
+  }
+
+  function commentRepliesUrl(commentId) {
+    return `${API_BASE_URL}/content/comments/${commentId}/replies/`;
+  }
+
+  function formatDate(value) {
+    return Neon.formatDate(
+      value,
+      { month: "short", day: "numeric", year: "numeric", hour: "2-digit", minute: "2-digit" },
+      ""
+    );
+  }
+
+  function countLabel(count, singular, plural) {
+    const safeCount = Number(count || 0);
+    return `${safeCount} ${safeCount === 1 ? singular : plural}`;
+  }
+
+  function normalizePost(post) {
+    return {
+      ...post,
+      is_liked: typeof post.is_liked === "boolean" ? post.is_liked : Boolean(post.is_liked_by_me),
+      is_saved: typeof post.is_saved === "boolean" ? post.is_saved : Boolean(post.is_saved_by_me),
+      likes_count: Number(post.likes_count || 0),
+      comments_count: Number(post.comments_count || 0),
+    };
+  }
+
+  function setDetailStatus(message, type = "") {
+    detailStatus.textContent = message || "";
+    detailStatus.className = "detail-status";
+
+    if (type) {
+      detailStatus.classList.add(type);
     }
+  }
 
-    async function loadProfile() {
-      try {
-        const profile = await apiRequest(routes.myProfile);
-        const username = profile.username || "neon_user";
-        const fullName = profile.full_name || "Neon User";
-
-        Neon.setAvatarElement(profileInitial, profile.image, username || fullName, fullName);
-
-        document.querySelectorAll('[data-page="profile"] .nav-icon').forEach((item) => {
-          Neon.setAvatarElement(item, profile.image, username || fullName, fullName);
-        });        profileName.textContent = fullName;
-        profileUsername.textContent = `@${username}`;
-      } catch {
-        const storedUser = getStoredUser();
-        const username = storedUser?.username || "neon_user";
-
-        Neon.setAvatarElement(profileInitial, "", username);        profileName.textContent = "Neon User";
-        profileUsername.textContent = `@${username}`;
-        Neon.saveCurrentProfile(profile);
-      }
+  function openModal(modal) {
+    if (modal) {
+      modal.classList.add("active");
     }
+  }
 
-    async function loadPopularPosts({ reset = false } = {}) {
-      try {
-        if (reset) {
-          nextPopularUrl = null;
-          exploreGrid.innerHTML = `<p class="empty-state active">Loading popular posts...</p>`;
-        }
-
-        const url = reset
-          ? `${routes.feed}?ordering=popular&page_size=18`
-          : nextPopularUrl;
-
-        if (!url) {
-          return;
-        }
-
-        const data = await apiRequest(url);
-        const posts = Array.isArray(data) ? data : data.results || [];
-        nextPopularUrl = data.next || null;
-
-        const items = posts.map((post, index) => ({
-          type: "posts",
-          data: post,
-          size: getCardSize(index),
-        }));
-
-        if (reset) {
-          currentItems = items;
-        } else {
-          currentItems = [...currentItems, ...items];
-        }
-
-        renderItems();
-        loadMoreBtn.classList.toggle("hidden", !nextPopularUrl);
-      } catch (error) {
-        exploreGrid.innerHTML = `<div class="empty-state active"><div><strong>${escapeHtml(error.message)}</strong><span>Could not load explore.</span></div></div>`;
-        loadMoreBtn.classList.add("hidden");
-      }
+  function closeModal(modal) {
+    if (modal) {
+      modal.classList.remove("active");
     }
+  }
 
-    async function searchExplore(query) {
-      if (!query) {
-        await loadPopularPosts({ reset: true });
-        return;
+  async function loadProfile() {
+    try {
+      currentProfile = await apiRequest(routes.myProfile);
+      const username = currentProfile.username || "neon_user";
+      const fullName = currentProfile.full_name || "Neon User";
+
+      if (profileMiniName) {
+        profileMiniName.textContent = fullName;
       }
 
-      exploreGrid.innerHTML = `<p class="empty-state active">Searching...</p>`;
-      loadMoreBtn.classList.add("hidden");
-
-      try {
-        const cleanQuery = query.replace(/^#/, "");
-
-        const [usersData, postsData] = await Promise.all([
-          apiRequest(`${routes.searchUsers}?q=${encodeURIComponent(query)}&page_size=18`),
-          apiRequest(`${routes.searchPosts}?q=${encodeURIComponent(cleanQuery)}&page_size=18`),
-        ]);
-
-        const users = Array.isArray(usersData) ? usersData : usersData.results || [];
-        const posts = Array.isArray(postsData) ? postsData : postsData.results || [];
-
-        currentItems = [
-          ...posts.map((post, index) => ({
-            type: "posts",
-            data: post,
-            size: getCardSize(index),
-          })),
-          ...users.map((user, index) => ({
-            type: "users",
-            data: user,
-            size: getCardSize(index + posts.length),
-          })),
-        ];
-
-        renderItems();
-      } catch (error) {
-        exploreGrid.innerHTML = `<div class="empty-state active"><div><strong>${escapeHtml(error.message)}</strong><span>Search failed.</span></div></div>`;
+      if (profileMiniUsername) {
+        profileMiniUsername.textContent = `@${username}`;
       }
-    }
 
-    function renderItems() {
-      exploreGrid.innerHTML = "";
+      if (profileInitial) {
+        Neon.setAvatarElement(profileInitial, currentProfile.image, username || fullName, fullName);
+      }
 
-      const filteredItems = currentItems.filter((item) => {
-        return activeFilter === "all" || item.type === activeFilter;
+      document.querySelectorAll('[data-page="profile"] .nav-icon').forEach((item) => {
+        Neon.setAvatarElement(item, currentProfile.image, username || fullName, fullName);
       });
 
-      if (!filteredItems.length) {
-        emptyState.classList.add("active");
-        return;
+      Neon.saveCurrentProfile(currentProfile);
+    } catch {
+      if (profileMiniName) {
+        profileMiniName.textContent = "Neon User";
       }
 
-      emptyState.classList.remove("active");
+      if (profileMiniUsername) {
+        profileMiniUsername.textContent = "@freedom";
+      }
+    }
+  }
 
-      filteredItems.forEach((item) => {
-        if (item.type === "users") {
-          exploreGrid.appendChild(createUserCard(item.data, item.size));
-          return;
-        }
+  async function loadExplore({ reset = false, query = currentQuery } = {}) {
+    if (reset) {
+      currentQuery = query.trim();
+      nextExploreUrl = null;
+      explorePosts = [];
+      exploreGrid.innerHTML = `<div class="empty-tile">Loading posts...</div>`;
 
-        exploreGrid.appendChild(createPostCard(item.data, item.size));
-      });
+      const url = new URL(window.location.href);
 
-      bindCardMouseGlow();
+      if (currentQuery) {
+        url.searchParams.set("q", currentQuery);
+      } else {
+        url.searchParams.delete("q");
+      }
+
+      window.history.replaceState({}, "", url);
     }
 
-    function createPostCard(post, size) {
-      const card = document.createElement("article");
-      const username = post.username || "unknown";
-      const hashtags = Array.isArray(post.hashtags)
-        ? post.hashtags.map((tag) => `#${tag}`).join(" ")
-        : "";
+    const url = reset
+      ? currentQuery
+        ? searchPostsUrl(currentQuery)
+        : feedUrl()
+      : nextExploreUrl;
 
-      card.className = `explore-card ${size} ${post.media ? "has-media" : ""}`;
-      card.dataset.category = "posts";
-      card.dataset.title = `${username} ${post.caption || ""} ${hashtags}`;
+    if (!url) {
+      return;
+    }
 
-      card.innerHTML = `
-        ${post.media ? `<div class="card-media">${renderMediaMarkup(post.media)}</div>` : ""}
-        <span class="card-meta">${Neon.iconHtml("heart.png")} ${post.likes_count || 0}</span>
-        <span class="hover-glow"></span>
-        <div class="card-content">
-          <strong>${escapeHtml(username)}</strong>
-          <span>${escapeHtml(hashtags || post.caption || "Post")}</span>
+    try {
+      const data = await apiRequest(url);
+      const posts = (Array.isArray(data) ? data : data.results || []).map(normalizePost);
+
+      nextExploreUrl = data.next || null;
+
+      if (reset) {
+        exploreGrid.innerHTML = "";
+      }
+
+      explorePosts = reset ? posts : [...explorePosts, ...posts];
+
+      renderExploreHeader();
+      renderExploreGrid(explorePosts);
+
+      loadMoreExploreBtn.classList.toggle("hidden", !nextExploreUrl);
+    } catch (error) {
+      exploreGrid.innerHTML = `<div class="empty-tile">${escapeHtml(error.message || "Could not load posts.")}</div>`;
+      loadMoreExploreBtn.classList.add("hidden");
+    }
+  }
+
+  function renderExploreHeader() {
+    if (currentQuery) {
+      exploreSectionTitle.textContent = `#${currentQuery.replace(/^#/, "")}`;
+      exploreSectionSubtitle.textContent = "Search results for this hashtag or keyword.";
+    } else {
+      exploreSectionTitle.textContent = "Explore posts";
+      exploreSectionSubtitle.textContent = "Newest discoverable posts.";
+    }
+
+    chipButtons.forEach((button) => {
+      button.classList.toggle(
+        "active",
+        button.dataset.tag.toLowerCase() === currentQuery.replace(/^#/, "").toLowerCase()
+      );
+    });
+  }
+
+  function renderExploreGrid(posts) {
+    exploreGrid.innerHTML = "";
+
+    if (!posts.length) {
+      exploreGrid.innerHTML = `<div class="empty-tile">No posts found.</div>`;
+      return;
+    }
+
+    posts.forEach((post) => {
+      exploreGrid.appendChild(createExploreTile(post));
+    });
+  }
+
+  function createExploreTile(post) {
+    const tile = document.createElement("article");
+    const username = post.username || "unknown";
+    const caption = post.caption || "";
+    const mediaMarkup = post.media ? renderTileMedia(post.media) : "";
+
+    tile.className = "explore-tile";
+    tile.tabIndex = 0;
+    tile.setAttribute("role", "button");
+    tile.setAttribute("aria-label", "Open post detail");
+
+    tile.innerHTML = `
+      ${mediaMarkup ? `<div class="explore-tile-media">${mediaMarkup}</div>` : ""}
+      <div class="explore-tile-overlay">
+        <strong>@${escapeHtml(username)}</strong>
+        <span>${post.likes_count || 0} likes · ${post.comments_count || 0} comments</span>
+      </div>
+    `;
+
+    tile.title = caption || "Explore post";
+
+    tile.addEventListener("click", () => {
+      openPostDetail(post.id);
+    });
+
+    tile.addEventListener("keydown", (event) => {
+      if (event.key === "Enter" || event.key === " ") {
+        event.preventDefault();
+        openPostDetail(post.id);
+      }
+    });
+
+    return tile;
+  }
+
+  function renderTileMedia(url) {
+    const absoluteUrl = toAbsoluteUrl(url);
+    const isVideo = /\.(mp4|mov|mkv|webm)$/i.test(absoluteUrl);
+
+    if (isVideo) {
+      return `<video src="${escapeHtml(absoluteUrl)}" muted playsinline preload="metadata"></video>`;
+    }
+
+    return `<img src="${escapeHtml(absoluteUrl)}" alt="Explore post media" loading="lazy">`;
+  }
+
+  function renderDetailMedia(url) {
+    const absoluteUrl = toAbsoluteUrl(url);
+    const isVideo = /\.(mp4|mov|mkv|webm)$/i.test(absoluteUrl);
+
+    if (isVideo) {
+      return `<video src="${escapeHtml(absoluteUrl)}" controls playsinline></video>`;
+    }
+
+    return `<img src="${escapeHtml(absoluteUrl)}" alt="Post media" loading="lazy">`;
+  }
+
+  async function openPostDetail(postId) {
+    openModal(postDetailModal);
+    currentDetailPost = null;
+
+    postDetailMedia.innerHTML = `<div class="detail-loading">Loading post...</div>`;
+    detailCommentsList.innerHTML = `<div class="comment-empty">Loading comments...</div>`;
+    setDetailStatus("");
+
+    try {
+      const post = normalizePost(await apiRequest(postDetailUrl(postId)));
+
+      currentDetailPost = post;
+      renderPostDetail(post);
+      await loadPostComments(post.id);
+    } catch (error) {
+      postDetailMedia.innerHTML = `<div class="detail-loading">${escapeHtml(error.message || "Could not load post.")}</div>`;
+      detailCommentsList.innerHTML = `<div class="comment-empty">Could not load comments.</div>`;
+      setDetailStatus(error.message || "Could not load post.", "error");
+    }
+  }
+
+  function renderPostDetail(post) {
+    const username = post.username || "unknown";
+    const avatar = post.user_image || "";
+    const caption = String(post.caption || "").trim();
+
+    postDetailMedia.innerHTML = post.media
+      ? renderDetailMedia(post.media)
+      : `<div class="detail-loading">This post has no media.</div>`;
+
+    Neon.setAvatarElement(detailUserAvatar, avatar, username, username);
+    detailUsername.textContent = `@${username}`;
+    detailDate.textContent = formatDate(post.created_at);
+    detailCaption.textContent = caption || "No caption.";
+
+    renderPostActions(post);
+    updateCommentButtonState();
+  }
+
+  function renderPostActions(post) {
+    detailLikeBtn.classList.toggle("active", Boolean(post.is_liked));
+    detailSaveBtn.classList.toggle("active", Boolean(post.is_saved));
+
+    detailLikeBtn.textContent = post.is_liked ? "♥ Liked" : "♡ Like";
+    detailSaveBtn.textContent = post.is_saved ? "Saved" : "Save";
+
+    detailLikesCount.textContent = countLabel(post.likes_count, "like", "likes");
+    detailCommentsCount.textContent = countLabel(post.comments_count, "comment", "comments");
+  }
+
+  function updatePostInState(post) {
+    explorePosts = explorePosts.map((item) => {
+      return Number(item.id) === Number(post.id) ? { ...item, ...post } : item;
+    });
+
+    renderExploreGrid(explorePosts);
+  }
+
+  async function toggleLike() {
+    if (!currentDetailPost) {
+      return;
+    }
+
+    const post = currentDetailPost;
+    const wasLiked = Boolean(post.is_liked);
+
+    detailLikeBtn.disabled = true;
+    setDetailStatus(wasLiked ? "Removing like..." : "Liking post...");
+
+    try {
+      if (wasLiked) {
+        await apiRequest(likeDeleteUrl(post.id), {
+          method: "DELETE",
+        });
+
+        post.is_liked = false;
+        post.likes_count = Math.max(0, Number(post.likes_count || 0) - 1);
+      } else {
+        await apiRequest(routes.likes, {
+          method: "POST",
+          body: JSON.stringify({ post: post.id }),
+        });
+
+        post.is_liked = true;
+        post.likes_count = Number(post.likes_count || 0) + 1;
+      }
+
+      currentDetailPost = post;
+      renderPostActions(post);
+      updatePostInState(post);
+      setDetailStatus(wasLiked ? "Like removed." : "Post liked.", "success");
+    } catch (error) {
+      setDetailStatus(error.message || "Could not update like.", "error");
+    } finally {
+      detailLikeBtn.disabled = false;
+    }
+  }
+
+  async function toggleSave() {
+    if (!currentDetailPost) {
+      return;
+    }
+
+    const post = currentDetailPost;
+    const wasSaved = Boolean(post.is_saved);
+
+    detailSaveBtn.disabled = true;
+    setDetailStatus(wasSaved ? "Removing from saved..." : "Saving post...");
+
+    try {
+      if (wasSaved) {
+        await apiRequest(savedPostDeleteUrl(post.id), {
+          method: "DELETE",
+        });
+
+        post.is_saved = false;
+      } else {
+        await apiRequest(routes.savedPosts, {
+          method: "POST",
+          body: JSON.stringify({ post: post.id }),
+        });
+
+        post.is_saved = true;
+      }
+
+      currentDetailPost = post;
+      renderPostActions(post);
+      updatePostInState(post);
+      setDetailStatus(wasSaved ? "Removed from saved posts." : "Post saved.", "success");
+    } catch (error) {
+      setDetailStatus(error.message || "Could not update saved post.", "error");
+    } finally {
+      detailSaveBtn.disabled = false;
+    }
+  }
+
+  async function loadPostComments(postId) {
+    detailCommentsList.innerHTML = `<div class="comment-empty">Loading comments...</div>`;
+
+    try {
+      const data = await apiRequest(`${routes.postComments(postId)}?page_size=100`);
+      const comments = Array.isArray(data) ? data : data.results || [];
+
+      renderComments(comments);
+    } catch (error) {
+      detailCommentsList.innerHTML = `<div class="comment-empty">${escapeHtml(error.message || "Could not load comments.")}</div>`;
+    }
+  }
+
+  function renderComments(comments) {
+    detailCommentsList.innerHTML = "";
+
+    if (!comments.length) {
+      detailCommentsList.innerHTML = `<div class="comment-empty">No comments yet.</div>`;
+      return;
+    }
+
+    comments.forEach((comment) => {
+      detailCommentsList.appendChild(
+        createCommentThread(comment, currentDetailPost.id, async () => {
+          await loadPostComments(currentDetailPost.id);
+        })
+      );
+    });
+  }
+
+  function createCommentThread(comment, postId, onCommentChanged) {
+    const item = document.createElement("article");
+    const repliesCount = Number(comment.replies_count || 0);
+    const previewReplies = Array.isArray(comment.preview_replies)
+      ? comment.preview_replies
+      : [];
+
+    item.className = "comment-thread";
+    item.dataset.commentId = comment.id;
+
+    item.innerHTML = `
+      <div class="comment-main">
+        <div class="comment-avatar avatar has-image">
+          ${Neon.avatarMarkup(comment.user_image, comment.username || "user", comment.username || "user")}
         </div>
-      `;
 
-      card.addEventListener("click", () => {
-        const firstTag = Array.isArray(post.hashtags) && post.hashtags.length
-          ? post.hashtags[0]
-          : "";
+        <div class="comment-content">
+          <div class="comment-bubble">
+            <strong>@${sanitizeText(comment.username || "user")}</strong>
+            <p>${sanitizeText(comment.text || "")}</p>
+          </div>
 
-        if (firstTag) {
-          searchInput.value = firstTag;
-          searchExplore(firstTag);
+          <div class="comment-actions-row">
+            <span>${sanitizeText(formatDate(comment.created_at))}</span>
+            <button class="comment-reply-btn" type="button">Reply</button>
+          </div>
+
+          <div class="reply-form-wrap hidden"></div>
+          <div class="reply-list"></div>
+        </div>
+      </div>
+    `;
+
+    const replyButton = item.querySelector(".comment-reply-btn");
+    const replyFormWrap = item.querySelector(".reply-form-wrap");
+    const replyList = item.querySelector(".reply-list");
+
+    previewReplies.forEach((reply) => {
+      replyList.appendChild(createReplyItem(reply));
+    });
+
+    if (repliesCount > 1) {
+      const loadMoreButton = document.createElement("button");
+      loadMoreButton.className = "load-replies-btn";
+      loadMoreButton.type = "button";
+      loadMoreButton.textContent = `Load ${repliesCount - 1} more repl${repliesCount - 1 === 1 ? "y" : "ies"}`;
+
+      loadMoreButton.addEventListener("click", async () => {
+        loadMoreButton.disabled = true;
+        loadMoreButton.textContent = "Loading replies...";
+
+        try {
+          const data = await apiRequest(`${commentRepliesUrl(comment.id)}?page_size=100`);
+          const replies = Array.isArray(data) ? data : data.results || [];
+
+          replyList.innerHTML = "";
+
+          replies.forEach((reply) => {
+            replyList.appendChild(createReplyItem(reply));
+          });
+
+          loadMoreButton.remove();
+        } catch (error) {
+          loadMoreButton.disabled = false;
+          loadMoreButton.textContent = "Load more replies";
+          alert(error.message || "Could not load replies.");
         }
       });
 
-      return card;
+      replyList.appendChild(loadMoreButton);
     }
 
-    function createUserCard(user, size) {
-      const card = document.createElement("article");
-      const username = user.username || "unknown";
-      const fullName = user.full_name || "";
-      const targetUserId = user.user || user.id;
+    replyButton.addEventListener("click", () => {
+      renderReplyForm(replyFormWrap, comment, postId, onCommentChanged);
+    });
 
-      card.className = `explore-card ${size} user-card`;
-      card.dataset.category = "users";
-      card.dataset.title = `${username} ${fullName}`;
+    return item;
+  }
 
-      card.innerHTML = `
-        <button class="card-action ${user.is_followed_by_me ? "following" : ""}" type="button">
-          ${user.is_followed_by_me ? "Following" : "Follow"}
-        </button>
-        <span class="card-meta">${user.is_private ? "Private" : "Public"}</span>
-        <span class="hover-glow"></span>
-        <div class="card-content">
-          <strong>@${escapeHtml(username)}</strong>
-          <span>${escapeHtml(fullName || "User profile")}</span>
+  function createReplyItem(reply) {
+    const replyItem = document.createElement("article");
+    replyItem.className = "reply-item";
+
+    replyItem.innerHTML = `
+      <div class="comment-avatar avatar has-image">
+        ${Neon.avatarMarkup(reply.user_image, reply.username || "user", reply.username || "user")}
+      </div>
+
+      <div class="comment-content">
+        <div class="comment-bubble reply-bubble">
+          <strong>@${sanitizeText(reply.username || "user")}</strong>
+          <p>${sanitizeText(reply.text || "")}</p>
         </div>
-      `;
 
-      const followButton = card.querySelector(".card-action");
+        <div class="comment-actions-row">
+          <span>${sanitizeText(formatDate(reply.created_at))}</span>
+        </div>
+      </div>
+    `;
 
-      followButton.addEventListener("click", async (event) => {
-        event.stopPropagation();
-        await toggleFollow(user, followButton);
-      });
+    return replyItem;
+  }
 
-      card.addEventListener("click", () => {
-        window.location.href = `/users/${targetUserId}/`;
-      });
+  function renderReplyForm(container, comment, postId, onCommentChanged) {
+    container.classList.toggle("hidden");
 
-      return card;
+    if (container.classList.contains("hidden")) {
+      container.innerHTML = "";
+      return;
     }
 
-    function renderMediaMarkup(url) {
-      const absoluteUrl = toAbsoluteUrl(url);
-      const isVideo = /\.(mp4|mov|mkv|webm)$/i.test(absoluteUrl);
+    container.innerHTML = `
+      <form class="reply-form">
+        <input type="text" maxlength="500" placeholder="Reply to @${sanitizeText(comment.username || "user")}..." />
+        <button type="submit">Reply</button>
+      </form>
+    `;
 
-      if (isVideo) {
-        return `<video src="${escapeHtml(absoluteUrl)}" muted playsinline></video>`;
-      }
+    const form = container.querySelector(".reply-form");
+    const input = form.querySelector("input");
+    const button = form.querySelector("button");
 
-      return `<img src="${escapeHtml(absoluteUrl)}" alt="post media" />`;
-    }
+    input.focus({ preventScroll: true });
 
-    async function toggleFollow(user, button) {
-      const targetUserId = user.user || user.id;
-      const currentUser = getStoredUser();
+    form.addEventListener("submit", async (event) => {
+      event.preventDefault();
 
-      if (currentUser && Number(currentUser.id) === Number(targetUserId)) {
-        button.classList.add("hidden");
+      const text = input.value.trim();
+
+      if (!text) {
         return;
       }
 
       button.disabled = true;
+      button.textContent = "Posting...";
 
       try {
-        if (user.is_followed_by_me) {
-          await apiRequest(routes.unfollow(targetUserId), {
-            method: "DELETE",
-          });
+        await apiRequest(routes.postComments(postId), {
+          method: "POST",
+          body: JSON.stringify({
+            text,
+            reply: comment.id,
+          }),
+        });
 
-          user.is_followed_by_me = false;
-        } else {
-          await apiRequest(routes.follows, {
-            method: "POST",
-            body: JSON.stringify({
-              to_user: targetUserId,
-            }),
-          });
+        input.value = "";
+        container.innerHTML = "";
+        container.classList.add("hidden");
 
-          user.is_followed_by_me = true;
+        if (typeof onCommentChanged === "function") {
+          await onCommentChanged();
         }
-
-        button.textContent = user.is_followed_by_me ? "Following" : "Follow";
-        button.classList.toggle("following", Boolean(user.is_followed_by_me));
       } catch (error) {
-        alert(error.message);
+        alert(error.message || "Could not post reply.");
       } finally {
         button.disabled = false;
+        button.textContent = "Reply";
       }
+    });
+  }
+
+  function updateCommentButtonState() {
+    const hasText = detailCommentInput.value.trim().length > 0;
+    detailCommentBtn.disabled = !hasText || !currentDetailPost;
+  }
+
+  async function submitComment() {
+    if (!currentDetailPost) {
+      return;
     }
 
-    function getCardSize(index) {
-      const sizes = ["large", "small", "small", "tall", "wide", "small", "small", "wide", "small", "tall", "small", "small"];
-      return sizes[index % sizes.length];
+    const text = detailCommentInput.value.trim();
+
+    if (!text) {
+      updateCommentButtonState();
+      return;
     }
 
-    function setActiveFilter(button) {
-      activeFilter = button.dataset.filter;
+    detailCommentBtn.disabled = true;
+    detailCommentBtn.textContent = "Posting...";
+    setDetailStatus("Posting comment...");
 
-      filterButtons.forEach((item) => {
-        item.classList.toggle("active", item === button);
+    try {
+      await apiRequest(routes.postComments(currentDetailPost.id), {
+        method: "POST",
+        body: JSON.stringify({ text }),
       });
 
-      renderItems();
-    }
+      detailCommentInput.value = "";
+      currentDetailPost.comments_count = Number(currentDetailPost.comments_count || 0) + 1;
 
-    function bindFilterButtons() {
-      filterButtons.forEach((button) => {
-        button.addEventListener("click", () => {
-          setActiveFilter(button);
+      renderPostActions(currentDetailPost);
+      updatePostInState(currentDetailPost);
+      await loadPostComments(currentDetailPost.id);
+
+      setDetailStatus("Comment posted.", "success");
+    } catch (error) {
+      setDetailStatus(error.message || "Could not post comment.", "error");
+    } finally {
+      detailCommentBtn.textContent = "Post";
+      updateCommentButtonState();
+    }
+  }
+
+  function bindEvents() {
+    exploreSearchForm.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      await loadExplore({
+        reset: true,
+        query: exploreSearchInput.value.trim(),
+      });
+    });
+
+    refreshExploreBtn.addEventListener("click", async () => {
+      await loadExplore({
+        reset: true,
+        query: currentQuery,
+      });
+    });
+
+    loadMoreExploreBtn.addEventListener("click", async () => {
+      await loadExplore({
+        reset: false,
+      });
+    });
+
+    chipButtons.forEach((button) => {
+      button.addEventListener("click", async () => {
+        const tag = button.dataset.tag || "";
+        exploreSearchInput.value = tag;
+
+        await loadExplore({
+          reset: true,
+          query: tag,
         });
       });
+    });
+
+    detailLikeBtn.addEventListener("click", toggleLike);
+    detailSaveBtn.addEventListener("click", toggleSave);
+
+    detailCommentInput.addEventListener("input", updateCommentButtonState);
+
+    detailCommentForm.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      await submitComment();
+    });
+
+    document.querySelectorAll("[data-close]").forEach((button) => {
+      button.addEventListener("click", () => {
+        closeModal(document.getElementById(button.dataset.close));
+      });
+    });
+
+    postDetailModal.addEventListener("click", (event) => {
+      if (event.target === postDetailModal) {
+        closeModal(postDetailModal);
+      }
+    });
+
+    document.addEventListener("keydown", (event) => {
+      if (event.key === "Escape") {
+        closeModal(postDetailModal);
+      }
+    });
+
+    if (logoutBtn) {
+      logoutBtn.addEventListener("click", logout);
     }
 
-    function bindSearchFocus() {
-      searchButtons.forEach((button) => {
-        button.addEventListener("click", () => {
-          searchInput.focus({ preventScroll: true });
-        });
-      });
-    }
-
-    function bindCardMouseGlow() {
-      const cards = Array.from(document.querySelectorAll(".explore-card"));
-
-      cards.forEach((card) => {
-        card.addEventListener("pointermove", (event) => {
-          const rect = card.getBoundingClientRect();
-          const x = ((event.clientX - rect.left) / rect.width) * 100;
-          const y = ((event.clientY - rect.top) / rect.height) * 100;
-
-          card.style.setProperty("--x", `${x}%`);
-          card.style.setProperty("--y", `${y}%`);
-        });
-      });
-    }function bindEvents() {
-      searchInput.addEventListener("input", () => {
-        const query = normalize(searchInput.value);
-
-        window.clearTimeout(searchTimeout);
-        searchTimeout = window.setTimeout(async () => {
-          await searchExplore(query);
-        }, 350);
-      });
-
-      searchInput.addEventListener("keydown", (event) => {
-        if (event.key === "Enter") {
-          event.preventDefault();
-
-          const query = normalize(searchInput.value);
-
-          if (query) {
-            window.history.replaceState({}, "", `/explore/?q=${encodeURIComponent(query)}`);
-            searchExplore(query);
-          }
-        }
-      });
-
-      logoutBtn.addEventListener("click", async () => {
-        await logout();
-      });
-
+    if (profileMini) {
       profileMini.addEventListener("click", () => {
         window.location.href = "/profile/";
       });
-
-      openMessagesBtn.addEventListener("click", () => {
-        window.location.href = "/direct/";
-      });
-
-      bindFilterButtons();
-      bindSearchFocus();
     }
+  }
 
-    async function init() {
-      requireAuth();
-      Neon.enforceCompletedProfile();
-      bindEvents();
+  async function init() {
+    requireAuth();
+    Neon.enforceCompletedProfile();
 
-      await loadProfile();
+    bindEvents();
 
-      const initialQuery = new URLSearchParams(window.location.search).get("q");
+    await loadProfile();
 
-      if (initialQuery) {
-        searchInput.value = initialQuery;
-        await searchExplore(initialQuery);
-      } else {
-        await loadPopularPosts({ reset: true });
-      }
-    }
+    const initialQuery = getInitialQuery();
+    exploreSearchInput.value = initialQuery;
 
-    init();
+    await loadExplore({
+      reset: true,
+      query: initialQuery,
+    });
+  }
+
+  init();
 })(window.jQuery, window.Neon);
