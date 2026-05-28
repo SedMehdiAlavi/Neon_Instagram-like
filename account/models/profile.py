@@ -37,11 +37,7 @@ class Profile(BaseModel):
             self.username = self.username.strip().lower()
     
     
-    # def save(self, *args, **kwargs):
-    #     if not self.username and self.user_id:
-    #         self.username = self.user.phone
 
-    #     super().save(*args, **kwargs)
 
     def __str__(self):
         return self.username
