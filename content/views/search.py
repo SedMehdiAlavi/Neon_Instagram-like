@@ -5,7 +5,7 @@ from rest_framework.permissions import IsAuthenticated
 
 from account.models import Profile
 from account.serializers import ProfileListSerializer
-from account.utils.visibility import visible_post_owner_q, visible_profile_q
+from account.utils.visibility import visible_post_owner_q
 from content.models import Like, Post, SavedPost
 from content.pagination import SearchPageNumberPagination
 from content.serializers import PostListSerializer
@@ -23,9 +23,11 @@ class UserSearchAPIView(ListAPIView):
             Profile.objects
             .filter(
                 is_active=True,
-                username__icontains=query,
             )
-            .filter(visible_profile_q(self.request.user))
+            .filter(
+                Q(username__icontains=query)
+                | Q(full_name__icontains=query)
+            )
             .select_related("user")
             .order_by("username")
         )

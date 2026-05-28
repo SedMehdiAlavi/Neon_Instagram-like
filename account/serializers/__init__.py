@@ -10,6 +10,7 @@ from account.serializers.profile import (
     ProfileListSerializer,
     ProfileRetrieveSerializer,
     ProfileUpdateSerializer,
+    ProfilePublicRetrieveSerializer
     
 )
 

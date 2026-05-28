@@ -3,6 +3,7 @@ from django.db import IntegrityError
 from django.shortcuts import get_object_or_404
 from rest_framework import mixins, status
 from rest_framework.decorators import action
+from rest_framework.exceptions import PermissionDenied
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.viewsets import GenericViewSet
@@ -13,6 +14,7 @@ from account.serializers import (
     FollowSerializer,
     FollowUserSerializer,
 )
+from account.utils.visibility import can_view_user_content
 
 User = get_user_model()
 
@@ -52,6 +54,12 @@ class FollowViewSet(
 
     def get_users_queryset(self):
         return User.objects.select_related("profile").order_by("-created_at")
+
+    def ensure_can_view_user_lists(self, target_user):
+        if not can_view_user_content(self.request.user, target_user):
+            raise PermissionDenied(
+                "This account is private. Follow this user to view followers and following."
+            )
 
     def list(self, request, *args, **kwargs):
         queryset = self.get_users_queryset().filter(
@@ -119,7 +127,12 @@ class FollowViewSet(
         url_path=r"users/(?P<user_id>\d+)/followers",
     )
     def followers(self, request, user_id=None):
-        get_object_or_404(User, id=user_id)
+        target_user = get_object_or_404(
+            User.objects.select_related("profile"),
+            id=user_id,
+        )
+
+        self.ensure_can_view_user_lists(target_user)
 
         queryset = self.get_users_queryset().filter(
             id__in=Follow.objects.filter(
@@ -135,7 +148,12 @@ class FollowViewSet(
         url_path=r"users/(?P<user_id>\d+)/following",
     )
     def following(self, request, user_id=None):
-        get_object_or_404(User, id=user_id)
+        target_user = get_object_or_404(
+            User.objects.select_related("profile"),
+            id=user_id,
+        )
+
+        self.ensure_can_view_user_lists(target_user)
 
         queryset = self.get_users_queryset().filter(
             id__in=Follow.objects.filter(

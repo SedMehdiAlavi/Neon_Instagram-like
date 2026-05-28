@@ -10,6 +10,27 @@ def followed_user_ids(user):
     ).values("to_user_id")
 
 
+def can_view_user_content(viewer, target_user) -> bool:
+    if not viewer or not viewer.is_authenticated or not target_user:
+        return False
+
+    if viewer == target_user:
+        return True
+
+    profile = getattr(target_user, "profile", None)
+
+    if not profile or not profile.is_active:
+        return False
+
+    if not profile.is_private:
+        return True
+
+    return Follow.objects.filter(
+        from_user=viewer,
+        to_user=target_user,
+    ).exists()
+
+
 def visible_profile_q(user):
     return (
         Q(user=user)

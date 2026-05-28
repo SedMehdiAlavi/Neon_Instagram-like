@@ -1,3 +1,4 @@
+from django.shortcuts import get_object_or_404
 from rest_framework import mixins, status
 from rest_framework.decorators import action
 from rest_framework.permissions import IsAuthenticated
@@ -9,12 +10,11 @@ from account.permissions import IsProfileOwnerOrReadOnly
 from account.serializers import (
     ProfileCreateSerializer,
     ProfileListSerializer,
+    ProfilePublicRetrieveSerializer,
     ProfileRetrieveSerializer,
     ProfileUpdateSerializer,
 )
 from account.utils.visibility import visible_profile_q
-
-from django.shortcuts import get_object_or_404
 
 
 class ProfileViewSet(
@@ -49,9 +49,9 @@ class ProfileViewSet(
         return ProfileRetrieveSerializer
 
     @action(
-    detail=False,
-    methods=["get", "post", "put", "patch"],
-    url_path="me",
+        detail=False,
+        methods=["get", "post", "put", "patch"],
+        url_path="me",
     )
     def me(self, request):
         profile = Profile.objects.select_related("user").filter(user=request.user).first()
@@ -110,19 +110,19 @@ class ProfileViewSet(
         )
 
         return Response(output_serializer.data, status=status.HTTP_200_OK)
-    
+
     @action(
-    detail=False,
-    methods=["get"],
-    url_path=r"user/(?P<user_id>\d+)",
+        detail=False,
+        methods=["get"],
+        url_path=r"user/(?P<user_id>\d+)",
     )
     def by_user(self, request, user_id=None):
         profile = get_object_or_404(
-            self.get_queryset(),
+            Profile.objects.select_related("user").filter(is_active=True),
             user_id=user_id,
         )
 
-        serializer = ProfileRetrieveSerializer(
+        serializer = ProfilePublicRetrieveSerializer(
             profile,
             context=self.get_serializer_context(),
         )
