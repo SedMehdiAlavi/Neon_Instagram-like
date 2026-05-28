@@ -55,7 +55,8 @@ class StoryViewSet(
             ).values("to_user_id")
 
             return queryset.filter(
-                user_id__in=followed_user_ids,
+                Q(user=self.request.user)
+                | Q(user_id__in=followed_user_ids),
                 is_archived=False,
                 created_at__gte=self._active_since(),
             )
