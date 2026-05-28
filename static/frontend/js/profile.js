@@ -42,6 +42,7 @@
   const handleInput = document.getElementById("handleInput");
   const bioInput = document.getElementById("bioInput");
   const imageInput = document.getElementById("imageInput");
+  const privateInput = document.getElementById("privateInput");
   const saveProfileBtn = document.getElementById("saveProfileBtn");
   const editStatus = document.getElementById("editStatus");
 
@@ -312,6 +313,12 @@
     nameInput.value = profile.full_name || "";
     bioInput.value = profile.biography || "";
     imageInput.value = "";
+
+    if (privateInput) {
+      privateInput.disabled = false;
+      privateInput.checked = Boolean(profile.is_private);
+    }
+
     setStatus("Update your public profile details.");
   }
 
@@ -319,6 +326,7 @@
     const username = normalizeUsername(handleInput.value);
     const fullName = nameInput.value.trim();
     const biography = bioInput.value.trim();
+    const isPrivate = privateInput ? privateInput.checked : false;
 
     if (!username) {
       setStatus("Username is required.", "error");
@@ -329,6 +337,7 @@
     formData.append("username", username);
     formData.append("full_name", fullName);
     formData.append("biography", biography);
+    formData.append("is_private", isPrivate ? "true" : "false");
 
     if (imageInput.files.length) {
       formData.append("image", imageInput.files[0]);

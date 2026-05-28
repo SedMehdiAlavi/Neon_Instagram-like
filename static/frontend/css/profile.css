@@ -1028,3 +1028,74 @@
   opacity: 0.5;
   cursor: not-allowed;
 }
+
+
+.privacy-toggle-field {
+  min-height: 62px;
+  border-radius: 18px;
+  padding: 12px 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  background: var(--soft);
+  border: 1px solid var(--card-border);
+  cursor: pointer;
+}
+
+.privacy-toggle-field strong {
+  display: block;
+  color: var(--text);
+  font-size: 0.88rem;
+  font-weight: 950;
+}
+
+.privacy-toggle-field span {
+  display: block;
+  margin-top: 3px;
+  color: var(--muted);
+  font-size: 0.75rem;
+  font-weight: 750;
+  line-height: 1.35;
+}
+
+.privacy-toggle-field input {
+  width: 46px;
+  height: 26px;
+  flex: 0 0 auto;
+  appearance: none;
+  border-radius: 999px;
+  background: var(--input);
+  border: 1px solid var(--input-border);
+  position: relative;
+  cursor: pointer;
+  transition: background 160ms ease, border-color 160ms ease;
+}
+
+.privacy-toggle-field input::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 3px;
+  width: 20px;
+  height: 20px;
+  border-radius: 999px;
+  transform: translateY(-50%);
+  background: var(--muted);
+  transition: left 160ms ease, background 160ms ease;
+}
+
+.privacy-toggle-field input:checked {
+  background: linear-gradient(135deg, var(--accent), var(--accent-2));
+  border-color: transparent;
+}
+
+.privacy-toggle-field input:checked::after {
+  left: 21px;
+  background: #08111f;
+}
+
+.privacy-toggle-field input:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
