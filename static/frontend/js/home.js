@@ -17,6 +17,7 @@
   const storyRail = document.getElementById("storyRail");
   const storyViewerModal = document.getElementById("storyViewerModal");
   const closeStoryViewerBtn = document.getElementById("closeStoryViewerBtn");
+  const deleteStoryBtn = document.getElementById("deleteStoryBtn");
   const viewerAvatar = document.getElementById("viewerAvatar");
   const viewerUsername = document.getElementById("viewerUsername");
   const viewerMeta = document.getElementById("viewerMeta");
@@ -53,11 +54,23 @@
   let activeStoryIndex = 0;
 
   function storiesFeedUrl() {
-    return `${API_BASE_URL}/content/stories/feed/`;
+    return routes.storiesFeed || `${API_BASE_URL}/content/stories/feed/`;
   }
 
-  function setStoryRailMessage(message, type = "") {
-    storyRail.innerHTML = `<div class="story-empty ${type}">${escapeHtml(message)}</div>`;
+  function postDetailUrl(postId) {
+    return routes.postDetail ? routes.postDetail(postId) : `${routes.createPost}${postId}/`;
+  }
+
+  function storyDetailUrl(storyId) {
+    return routes.storyDetail ? routes.storyDetail(storyId) : `${API_BASE_URL}/content/stories/${storyId}/`;
+  }
+
+  function isMine(userId) {
+    return currentProfile && Number(userId) === Number(currentProfile.user);
+  }
+
+  function setStoryRailMessage(message) {
+    storyRail.innerHTML = `<div class="story-empty">${escapeHtml(message)}</div>`;
   }
 
   async function loadProfile() {
@@ -123,7 +136,7 @@
       storyGroups = groupStoriesByUser(stories);
       renderStoryRail();
     } catch (error) {
-      setStoryRailMessage(error.message || "Could not load stories.", "error");
+      setStoryRailMessage(error.message || "Could not load stories.");
     }
   }
 
@@ -144,7 +157,6 @@
       }
 
       const group = groupsMap.get(userId);
-
       group.stories.push(story);
 
       if (new Date(story.created_at) > new Date(group.latestCreatedAt)) {
@@ -158,8 +170,8 @@
         stories: group.stories.sort((a, b) => new Date(a.created_at) - new Date(b.created_at)),
       }))
       .sort((a, b) => {
-        const aIsMe = currentProfile && Number(a.userId) === Number(currentProfile.user);
-        const bIsMe = currentProfile && Number(b.userId) === Number(currentProfile.user);
+        const aIsMe = isMine(a.userId);
+        const bIsMe = isMine(b.userId);
 
         if (aIsMe && !bIsMe) {
           return -1;
@@ -192,9 +204,7 @@
     button.type = "button";
     button.setAttribute("aria-label", `Open ${group.username}'s stories`);
 
-    const displayName = currentProfile && Number(group.userId) === Number(currentProfile.user)
-      ? "Your story"
-      : `@${group.username}`;
+    const displayName = isMine(group.userId) ? "Your story" : `@${group.username}`;
 
     button.innerHTML = `
       <span class="story-ring">
@@ -213,7 +223,6 @@
   function openStoryViewer(groupIndex, storyIndex = 0) {
     activeStoryGroupIndex = groupIndex;
     activeStoryIndex = storyIndex;
-
     storyViewerModal.classList.add("active");
     renderActiveStory();
   }
@@ -223,11 +232,22 @@
     viewerMedia.innerHTML = `<div class="story-viewer-empty">Select a story...</div>`;
   }
 
+  function getActiveStory() {
+    const group = storyGroups[activeStoryGroupIndex];
+
+    if (!group) {
+      return null;
+    }
+
+    return group.stories[activeStoryIndex] || null;
+  }
+
   function renderActiveStory() {
     const group = storyGroups[activeStoryGroupIndex];
 
     if (!group || !group.stories.length) {
       closeStoryViewer();
+      renderStoryRail();
       return;
     }
 
@@ -239,6 +259,8 @@
     Neon.setAvatarElement(viewerAvatar, group.userImage, username, username);
     viewerUsername.textContent = `@${username}`;
     viewerMeta.textContent = `${activeStoryIndex + 1} of ${group.stories.length} · ${formatDate(story.created_at)}`;
+
+    deleteStoryBtn.classList.toggle("hidden", !isMine(story.user));
 
     renderStoryProgress(group.stories.length, activeStoryIndex);
     renderStoryMedia(story);
@@ -328,6 +350,54 @@
     }
   }
 
+  async function deleteActiveStory() {
+    const story = getActiveStory();
+
+    if (!story || !isMine(story.user)) {
+      return;
+    }
+
+    const confirmed = confirm("Delete this story?");
+
+    if (!confirmed) {
+      return;
+    }
+
+    deleteStoryBtn.disabled = true;
+    deleteStoryBtn.textContent = "Deleting...";
+
+    try {
+      await apiRequest(storyDetailUrl(story.id), {
+        method: "DELETE",
+      });
+
+      const group = storyGroups[activeStoryGroupIndex];
+      group.stories = group.stories.filter((item) => Number(item.id) !== Number(story.id));
+
+      if (!group.stories.length) {
+        storyGroups.splice(activeStoryGroupIndex, 1);
+        activeStoryGroupIndex = Math.max(0, Math.min(activeStoryGroupIndex, storyGroups.length - 1));
+        activeStoryIndex = 0;
+      } else {
+        activeStoryIndex = Math.min(activeStoryIndex, group.stories.length - 1);
+      }
+
+      renderStoryRail();
+
+      if (!storyGroups.length) {
+        closeStoryViewer();
+        return;
+      }
+
+      renderActiveStory();
+    } catch (error) {
+      alert(error.message || "Could not delete story.");
+    } finally {
+      deleteStoryBtn.disabled = false;
+      deleteStoryBtn.textContent = "Delete";
+    }
+  }
+
   async function loadFeed({ reset = false } = {}) {
     try {
       if (reset) {
@@ -371,12 +441,14 @@
 
   function createPostElement(post) {
     const article = document.createElement("article");
-    article.className = "post-card";
-
     const username = post.username || "unknown";
     const hashtags = Array.isArray(post.hashtags)
       ? post.hashtags.map((tag) => `#${tag}`).join(" ")
       : "";
+    const canDelete = isMine(post.user);
+
+    article.className = "post-card";
+    article.dataset.postId = post.id;
 
     article.innerHTML = `
       <header class="post-head">
@@ -388,7 +460,11 @@
           </div>
         </div>
 
-        <button class="post-menu" type="button" aria-label="More">${Neon.iconHtml("menu.png", "btn-icon-img")}</button>
+        ${
+          canDelete
+            ? `<button class="post-menu delete-post-btn" type="button" aria-label="Delete post">Delete</button>`
+            : `<button class="post-menu" type="button" aria-label="More">${Neon.iconHtml("menu.png", "btn-icon-img")}</button>`
+        }
       </header>
 
       <p class="post-text">${escapeHtml(post.caption || "")}</p>
@@ -425,6 +501,7 @@
       </div>
     `;
 
+    const deleteButton = article.querySelector(".delete-post-btn");
     const likeButton = article.querySelector(".like-btn");
     const saveButton = article.querySelector(".save-btn");
     const commentToggleButton = article.querySelector(".comment-toggle-btn");
@@ -432,6 +509,12 @@
     const commentList = article.querySelector(".comment-list");
     const commentForm = article.querySelector(".comment-form");
     const commentInput = commentForm.querySelector("input");
+
+    if (deleteButton) {
+      deleteButton.addEventListener("click", async () => {
+        await deletePostFromFeed(post, article, deleteButton);
+      });
+    }
 
     likeButton.addEventListener("click", async () => {
       await toggleLike(post, likeButton);
@@ -481,6 +564,34 @@
     }
 
     return `<img src="${escapeHtml(absoluteUrl)}" alt="post media" />`;
+  }
+
+  async function deletePostFromFeed(post, article, button) {
+    if (!isMine(post.user)) {
+      return;
+    }
+
+    const confirmed = confirm("Delete this post?");
+
+    if (!confirmed) {
+      return;
+    }
+
+    button.disabled = true;
+    button.textContent = "Deleting...";
+
+    try {
+      await apiRequest(postDetailUrl(post.id), {
+        method: "DELETE",
+      });
+
+      article.remove();
+      await loadMyPostsCount();
+    } catch (error) {
+      button.disabled = false;
+      button.textContent = "Delete";
+      alert(error.message || "Could not delete post.");
+    }
   }
 
   async function toggleLike(post, button) {
@@ -773,6 +884,7 @@
     const targetUserId = user.user || user.id;
     const username = user.username || "unknown";
     const item = document.createElement("article");
+
     item.className = "search-result";
 
     item.innerHTML = `
@@ -792,12 +904,12 @@
 
   function createPostSearchResult(post) {
     const item = document.createElement("article");
-    item.className = "search-result";
-
     const username = post.username || "unknown";
     const hashtags = Array.isArray(post.hashtags)
       ? post.hashtags.map((tag) => `#${tag}`).join(" ")
       : "";
+
+    item.className = "search-result";
 
     item.innerHTML = `
       <div class="avatar has-image">${Neon.avatarMarkup(post.user_image, username, username)}</div>
@@ -918,6 +1030,7 @@
     }
 
     closeStoryViewerBtn.addEventListener("click", closeStoryViewer);
+    deleteStoryBtn.addEventListener("click", deleteActiveStory);
     nextStoryBtn.addEventListener("click", showNextStory);
     prevStoryBtn.addEventListener("click", showPreviousStory);
 

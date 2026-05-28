@@ -59,6 +59,7 @@
   const detailLikeBtn = document.getElementById("detailLikeBtn");
   const detailSaveBtn = document.getElementById("detailSaveBtn");
   const detailLikesCount = document.getElementById("detailLikesCount");
+  const detailDeleteBtn = document.getElementById("detailDeleteBtn");
   const detailCommentsCount = document.getElementById("detailCommentsCount");
   const detailCommentsList = document.getElementById("detailCommentsList");
   const detailCommentForm = document.getElementById("detailCommentForm");
@@ -139,8 +140,13 @@
   }
 
   function postDetailUrl(postId) {
-    return `${routes.createPost}${postId}/`;
+    return routes.postDetail ? routes.postDetail(postId) : `${routes.createPost}${postId}/`;
   }
+
+  function isMyPost(post) {
+    return currentProfile && post && Number(post.user) === Number(currentProfile.user);
+  }
+
 
   function likeDeleteUrl(postId) {
     return `${routes.likes}${postId}/`;
@@ -608,6 +614,48 @@
     detailCaption.textContent = caption || "No caption.";
     renderPostActions(post);
     updateCommentButtonState();
+    detailDeleteBtn.classList.toggle("hidden", !isMyPost(post));
+  }
+
+  async function deleteCurrentPost() {
+    if (!currentDetailPost || !isMyPost(currentDetailPost)) {
+      return;
+    }
+
+    const confirmed = confirm("Delete this post?");
+
+    if (!confirmed) {
+      return;
+    }
+
+    detailDeleteBtn.disabled = true;
+    detailDeleteBtn.textContent = "Deleting...";
+    setDetailStatus("Deleting post...");
+
+    try {
+      await apiRequest(postDetailUrl(currentDetailPost.id), {
+        method: "DELETE",
+      });
+
+      profilePosts = profilePosts.filter((post) => Number(post.id) !== Number(currentDetailPost.id));
+      savedPosts = savedPosts.filter((post) => Number(post.id) !== Number(currentDetailPost.id));
+
+      postsCount.textContent = Math.max(0, Number(postsCount.textContent || 0) - 1);
+
+      renderPostGrid(postsGrid, profilePosts, "No posts yet.");
+
+      if (savedPostsLoaded) {
+        renderPostGrid(savedGrid, savedPosts, "No saved posts yet.");
+      }
+
+      currentDetailPost = null;
+      closeModal(postDetailModal);
+    } catch (error) {
+      setDetailStatus(error.message || "Could not delete post.", "error");
+    } finally {
+      detailDeleteBtn.disabled = false;
+      detailDeleteBtn.textContent = "Delete";
+    }
   }
 
   function renderPostActions(post) {
@@ -1004,6 +1052,7 @@
 
     detailLikeBtn.addEventListener("click", toggleLike);
     detailSaveBtn.addEventListener("click", toggleSave);
+    detailDeleteBtn.addEventListener("click", deleteCurrentPost);
 
     detailCommentInput.addEventListener("input", updateCommentButtonState);
 

@@ -35,7 +35,7 @@ class PostViewSet(ModelViewSet):
                     distinct=True,
                 ),
             )
-            .order_by("-created_at")
+            .order_by("-created_at", "-id")
         )
 
         if self.action in ("list", "user_posts"):
@@ -45,6 +45,9 @@ class PostViewSet(ModelViewSet):
             queryset = queryset.filter(
                 Q(is_archived=False) | Q(user=self.request.user)
             )
+
+        if self.action == "destroy":
+            queryset = queryset.filter(user=self.request.user)
 
         return queryset
 
