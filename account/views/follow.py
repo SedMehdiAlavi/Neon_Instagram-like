@@ -33,7 +33,10 @@ class FollowViewSet(
     def get_queryset(self):
         return (
             Follow.objects
-            .filter(from_user=self.request.user)
+            .filter(
+                from_user=self.request.user,
+                to_user__profile__is_active=True,
+            )
             .select_related(
                 "from_user",
                 "from_user__profile",
@@ -53,7 +56,12 @@ class FollowViewSet(
         return FollowSerializer
 
     def get_users_queryset(self):
-        return User.objects.select_related("profile").order_by("-created_at")
+        return (
+            User.objects
+            .filter(profile__is_active=True)
+            .select_related("profile")
+            .order_by("-created_at")
+        )
 
     def ensure_can_view_user_lists(self, target_user):
         if not can_view_user_content(self.request.user, target_user):
@@ -65,6 +73,7 @@ class FollowViewSet(
         queryset = self.get_users_queryset().filter(
             id__in=Follow.objects.filter(
                 from_user=request.user,
+                to_user__profile__is_active=True,
             ).values("to_user_id")
         )
 
@@ -116,6 +125,7 @@ class FollowViewSet(
         queryset = self.get_users_queryset().filter(
             id__in=Follow.objects.filter(
                 to_user=request.user,
+                from_user__profile__is_active=True,
             ).values("from_user_id")
         )
 
@@ -130,6 +140,7 @@ class FollowViewSet(
         target_user = get_object_or_404(
             User.objects.select_related("profile"),
             id=user_id,
+            profile__is_active=True,
         )
 
         self.ensure_can_view_user_lists(target_user)
@@ -137,6 +148,7 @@ class FollowViewSet(
         queryset = self.get_users_queryset().filter(
             id__in=Follow.objects.filter(
                 to_user_id=user_id,
+                from_user__profile__is_active=True,
             ).values("from_user_id")
         )
 
@@ -151,6 +163,7 @@ class FollowViewSet(
         target_user = get_object_or_404(
             User.objects.select_related("profile"),
             id=user_id,
+            profile__is_active=True,
         )
 
         self.ensure_can_view_user_lists(target_user)
@@ -158,6 +171,7 @@ class FollowViewSet(
         queryset = self.get_users_queryset().filter(
             id__in=Follow.objects.filter(
                 from_user_id=user_id,
+                to_user__profile__is_active=True,
             ).values("to_user_id")
         )
 

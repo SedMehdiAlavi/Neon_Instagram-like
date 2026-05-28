@@ -6,15 +6,15 @@ from account.models import Follow
 User = get_user_model()
 
 
-class FollowCreateSerializer(serializers.ModelSerializer):
-    class Meta:
-        model = Follow
-        fields = ("to_user",)
+class FollowCreateSerializer(serializers.Serializer):
+    to_user = serializers.PrimaryKeyRelatedField(
+        queryset=User.objects.filter(profile__is_active=True).select_related("profile")
+    )
 
     def validate_to_user(self, value):
         request = self.context.get("request")
 
-        if request and value == request.user:
+        if request and request.user == value:
             raise serializers.ValidationError("You cannot follow yourself.")
 
         return value
@@ -23,23 +23,13 @@ class FollowCreateSerializer(serializers.ModelSerializer):
 class FollowSerializer(serializers.ModelSerializer):
     from_user = serializers.PrimaryKeyRelatedField(read_only=True)
     to_user = serializers.PrimaryKeyRelatedField(read_only=True)
-    from_username = serializers.CharField(
-        source="from_user.profile.username",
-        read_only=True,
-    )
-    to_username = serializers.CharField(
-        source="to_user.profile.username",
-        read_only=True,
-    )
 
     class Meta:
         model = Follow
         fields = (
             "id",
             "from_user",
-            "from_username",
             "to_user",
-            "to_username",
             "created_at",
         )
         read_only_fields = fields

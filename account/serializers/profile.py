@@ -14,6 +14,7 @@ class ProfileUpdateSerializer(serializers.ModelSerializer):
             "biography",
             "image",
             "is_private",
+            "is_active",
         )
 
 

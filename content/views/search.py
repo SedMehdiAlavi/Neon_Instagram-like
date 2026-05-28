@@ -21,9 +21,7 @@ class UserSearchAPIView(ListAPIView):
 
         return (
             Profile.objects
-            .filter(
-                is_active=True,
-            )
+            .filter(is_active=True)
             .filter(
                 Q(username__icontains=query)
                 | Q(full_name__icontains=query)

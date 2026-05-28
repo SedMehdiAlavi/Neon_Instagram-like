@@ -1099,3 +1099,37 @@
   opacity: 0.45;
   cursor: not-allowed;
 }
+
+
+.danger-zone {
+  min-height: 72px;
+  border-radius: 18px;
+  padding: 12px 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  background: color-mix(in srgb, var(--danger), transparent 92%);
+  border: 1px solid color-mix(in srgb, var(--danger), var(--card-border) 50%);
+}
+
+.danger-zone strong {
+  display: block;
+  color: var(--text);
+  font-size: 0.88rem;
+  font-weight: 950;
+}
+
+.danger-zone span {
+  display: block;
+  margin-top: 4px;
+  color: var(--muted);
+  font-size: 0.74rem;
+  font-weight: 750;
+  line-height: 1.35;
+}
+
+.danger-zone .ghost-btn,
+.danger-zone .primary-btn {
+  flex: 0 0 auto;
+}
