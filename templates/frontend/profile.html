@@ -25,15 +25,15 @@
             <span>Posts</span>
           </div>
 
-          <div class="stat">
+          <button class="stat stat-btn" id="followersStatBtn" type="button" aria-label="Show followers">
             <strong id="followersCount">0</strong>
             <span>Followers</span>
-          </div>
+          </button>
 
-          <div class="stat">
+          <button class="stat stat-btn" id="followingStatBtn" type="button" aria-label="Show following">
             <strong id="followingCount">0</strong>
             <span>Following</span>
-          </div>
+          </button>
         </div>
 
         <div class="profile-edit-row">
@@ -94,6 +94,77 @@
       <button id="saveProfileBtn" class="primary-btn" type="submit">Save changes</button>
     </form>
   </div>
+</section>
+
+<section id="followListModal" class="modal-backdrop follow-list-backdrop" aria-label="Followers and following modal">
+  <div class="follow-list-modal">
+    <header class="modal-head">
+      <h3 id="followListTitle">Followers</h3>
+      <button class="close-btn" type="button" data-close="followListModal" aria-label="Close">×</button>
+    </header>
+
+    <div id="followListBody" class="follow-list-body">
+      <div class="follow-list-empty">Loading...</div>
+    </div>
+
+    <p id="followListStatus" class="follow-list-status"></p>
+  </div>
+</section>
+
+<section id="postDetailModal" class="modal-backdrop post-detail-backdrop" aria-label="Post detail modal">
+  <article class="post-detail-modal">
+    <section id="postDetailMedia" class="post-detail-media">
+      <div class="detail-loading">Select a post...</div>
+    </section>
+
+    <aside class="post-detail-side">
+      <header class="post-detail-head">
+        <div class="post-detail-user">
+          <div id="detailUserAvatar" class="avatar">N</div>
+          <div>
+            <strong id="detailUsername">@neon_user</strong>
+            <span id="detailDate">Post detail</span>
+          </div>
+        </div>
+
+        <button class="close-btn" type="button" data-close="postDetailModal" aria-label="Close">×</button>
+      </header>
+
+      <section class="post-detail-caption-wrap">
+        <p id="detailCaption" class="post-detail-caption"></p>
+      </section>
+
+      <section class="post-detail-actions" aria-label="Post actions">
+        <button id="detailLikeBtn" class="post-action-btn" type="button">♡ Like</button>
+        <button id="detailSaveBtn" class="post-action-btn" type="button">Save</button>
+      </section>
+
+      <section class="post-detail-counts" aria-label="Post counts">
+        <span id="detailLikesCount">0 likes</span>
+        <span id="detailCommentsCount">0 comments</span>
+      </section>
+
+      <section class="post-comments-panel">
+        <h3>Comments</h3>
+        <div id="detailCommentsList" class="detail-comments-list">
+          <div class="comment-empty">Loading comments...</div>
+        </div>
+      </section>
+
+      <form id="detailCommentForm" class="detail-comment-form" novalidate>
+        <input
+          id="detailCommentInput"
+          type="text"
+          maxlength="500"
+          placeholder="Add a comment..."
+          autocomplete="off"
+        />
+        <button id="detailCommentBtn" class="primary-btn" type="submit" disabled>Post</button>
+      </form>
+
+      <p id="detailStatus" class="detail-status"></p>
+    </aside>
+  </article>
 </section>
 {% endblock %}
 

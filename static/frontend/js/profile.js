@@ -6,6 +6,7 @@
     apiRequest,
     requireAuth,
     escapeHtml,
+    sanitizeText,
     toAbsoluteUrl,
     logout,
   } = Neon;
@@ -30,6 +31,8 @@
   const postsCount = document.getElementById("postsCount");
   const followersCount = document.getElementById("followersCount");
   const followingCount = document.getElementById("followingCount");
+  const followersStatBtn = document.getElementById("followersStatBtn");
+  const followingStatBtn = document.getElementById("followingStatBtn");
 
   const postsGrid = document.getElementById("posts");
   const savedGrid = document.getElementById("saved");
@@ -41,8 +44,34 @@
   const saveProfileBtn = document.getElementById("saveProfileBtn");
   const editStatus = document.getElementById("editStatus");
 
+  const followListModal = document.getElementById("followListModal");
+  const followListTitle = document.getElementById("followListTitle");
+  const followListBody = document.getElementById("followListBody");
+  const followListStatus = document.getElementById("followListStatus");
+
+  const postDetailModal = document.getElementById("postDetailModal");
+  const postDetailMedia = document.getElementById("postDetailMedia");
+  const detailUserAvatar = document.getElementById("detailUserAvatar");
+  const detailUsername = document.getElementById("detailUsername");
+  const detailDate = document.getElementById("detailDate");
+  const detailCaption = document.getElementById("detailCaption");
+  const detailLikeBtn = document.getElementById("detailLikeBtn");
+  const detailSaveBtn = document.getElementById("detailSaveBtn");
+  const detailLikesCount = document.getElementById("detailLikesCount");
+  const detailCommentsCount = document.getElementById("detailCommentsCount");
+  const detailCommentsList = document.getElementById("detailCommentsList");
+  const detailCommentForm = document.getElementById("detailCommentForm");
+  const detailCommentInput = document.getElementById("detailCommentInput");
+  const detailCommentBtn = document.getElementById("detailCommentBtn");
+  const detailStatus = document.getElementById("detailStatus");
+
   let currentProfile = null;
   let savedPostsLoaded = false;
+  let profilePosts = [];
+  let savedPosts = [];
+  let currentDetailPost = null;
+  let currentDetailComments = [];
+  let activeFollowListType = "";
 
   function normalizeUsername(value) {
     return String(value || "")
@@ -66,6 +95,32 @@
     }
   }
 
+  function setDetailStatus(message, type = "") {
+    if (!detailStatus) {
+      return;
+    }
+
+    detailStatus.textContent = message || "";
+    detailStatus.className = "detail-status";
+
+    if (type) {
+      detailStatus.classList.add(type);
+    }
+  }
+
+  function setFollowListStatus(message, type = "") {
+    if (!followListStatus) {
+      return;
+    }
+
+    followListStatus.textContent = message || "";
+    followListStatus.className = "follow-list-status";
+
+    if (type) {
+      followListStatus.classList.add(type);
+    }
+  }
+
   function openModal(modal) {
     if (!modal) {
       return;
@@ -80,6 +135,52 @@
     }
 
     modal.classList.remove("active");
+  }
+
+  function postDetailUrl(postId) {
+    return `${routes.createPost}${postId}/`;
+  }
+
+  function likeDeleteUrl(postId) {
+    return `${routes.likes}${postId}/`;
+  }
+
+  function savedPostDeleteUrl(postId) {
+    return `${routes.savedPosts}${postId}/`;
+  }
+
+  function followersUrl(userId) {
+    return `${routes.follows}users/${userId}/followers/`;
+  }
+
+  function followingUrl(userId) {
+    return `${routes.follows}users/${userId}/following/`;
+  }
+
+  function formatDate(value) {
+    return Neon.formatDate(
+      value,
+      { month: "short", day: "numeric", year: "numeric", hour: "2-digit", minute: "2-digit" },
+      ""
+    );
+  }
+
+  function countLabel(count, singular, plural) {
+    const safeCount = Number(count || 0);
+    return `${safeCount} ${safeCount === 1 ? singular : plural}`;
+  }
+
+  function getCurrentUserId() {
+    return currentProfile ? Number(currentProfile.user) : null;
+  }
+
+  function renderProfileCounts() {
+    if (!currentProfile) {
+      return;
+    }
+
+    followersCount.textContent = currentProfile.followers_count || 0;
+    followingCount.textContent = currentProfile.following_count || 0;
   }
 
   function switchTab(tabId) {
@@ -120,9 +221,27 @@
       });
     }
 
+    if (followListModal) {
+      followListModal.addEventListener("click", (event) => {
+        if (event.target === followListModal) {
+          closeModal(followListModal);
+        }
+      });
+    }
+
+    if (postDetailModal) {
+      postDetailModal.addEventListener("click", (event) => {
+        if (event.target === postDetailModal) {
+          closeModal(postDetailModal);
+        }
+      });
+    }
+
     document.addEventListener("keydown", (event) => {
       if (event.key === "Escape") {
         closeModal(editModal);
+        closeModal(followListModal);
+        closeModal(postDetailModal);
       }
     });
   }
@@ -176,8 +295,7 @@
     });
 
     postsCount.textContent = "0";
-    followersCount.textContent = profile.followers_count || 0;
-    followingCount.textContent = profile.following_count || 0;
+    renderProfileCounts();
 
     Neon.saveCurrentProfile(profile);
   }
@@ -231,6 +349,133 @@
     }
   }
 
+  async function openFollowList(type) {
+    if (!currentProfile) {
+      return;
+    }
+
+    activeFollowListType = type;
+    followListTitle.textContent = type === "followers" ? "Followers" : "Following";
+    followListBody.innerHTML = `<div class="follow-list-empty">Loading ${type}...</div>`;
+    setFollowListStatus("");
+
+    openModal(followListModal);
+
+    try {
+      const url = type === "followers"
+        ? followersUrl(currentProfile.user)
+        : followingUrl(currentProfile.user);
+
+      const data = await apiRequest(`${url}?page_size=100`);
+      const users = Array.isArray(data) ? data : data.results || [];
+
+      renderFollowList(users, type);
+    } catch (error) {
+      followListBody.innerHTML = `<div class="follow-list-empty">${escapeHtml(error.message)}</div>`;
+      setFollowListStatus(error.message || "Could not load list.", "error");
+    }
+  }
+
+  function renderFollowList(users, type) {
+    followListBody.innerHTML = "";
+
+    if (!users.length) {
+      followListBody.innerHTML = `
+        <div class="follow-list-empty">
+          ${type === "followers" ? "No followers yet." : "You are not following anyone yet."}
+        </div>
+      `;
+      return;
+    }
+
+    users.forEach((user) => {
+      followListBody.appendChild(createFollowUserRow(user, type));
+    });
+  }
+
+  function createFollowUserRow(user, type) {
+    const row = document.createElement("article");
+    const username = user.username || "unknown";
+    const fullName = user.full_name || username;
+    const isMe = Number(user.id) === getCurrentUserId();
+
+    row.className = "follow-user-row";
+    row.dataset.userId = user.id;
+
+    row.innerHTML = `
+      <div class="avatar has-image">${Neon.avatarMarkup(user.image, username || fullName, fullName)}</div>
+
+      <div class="follow-user-info">
+        <strong>${sanitizeText(fullName)}</strong>
+        <span>@${sanitizeText(username)}</span>
+      </div>
+
+      <button
+        class="follow-toggle-btn ${user.is_followed_by_me ? "active" : ""}"
+        type="button"
+        ${isMe ? "disabled" : ""}
+      >
+        ${isMe ? "You" : user.is_followed_by_me ? "Following" : "Follow"}
+      </button>
+    `;
+
+    const button = row.querySelector(".follow-toggle-btn");
+
+    if (!isMe) {
+      button.addEventListener("click", async () => {
+        await toggleFollowUser(user, button);
+      });
+    }
+
+    return row;
+  }
+
+  async function toggleFollowUser(user, button) {
+    const wasFollowing = Boolean(user.is_followed_by_me);
+
+    button.disabled = true;
+    button.textContent = wasFollowing ? "Unfollowing..." : "Following...";
+    setFollowListStatus(wasFollowing ? "Removing follow..." : "Following user...");
+
+    try {
+      if (wasFollowing) {
+        await apiRequest(routes.unfollow(user.id), {
+          method: "DELETE",
+        });
+
+        user.is_followed_by_me = false;
+
+        if (currentProfile) {
+          currentProfile.following_count = Math.max(0, Number(currentProfile.following_count || 0) - 1);
+        }
+      } else {
+        await apiRequest(routes.follows, {
+          method: "POST",
+          body: JSON.stringify({
+            to_user: user.id,
+          }),
+        });
+
+        user.is_followed_by_me = true;
+
+        if (currentProfile) {
+          currentProfile.following_count = Number(currentProfile.following_count || 0) + 1;
+        }
+      }
+
+      renderProfileCounts();
+
+      button.classList.toggle("active", user.is_followed_by_me);
+      button.textContent = user.is_followed_by_me ? "Following" : "Follow";
+      setFollowListStatus(user.is_followed_by_me ? "User followed." : "User unfollowed.", "success");
+    } catch (error) {
+      button.textContent = wasFollowing ? "Following" : "Follow";
+      setFollowListStatus(error.message || "Could not update follow state.", "error");
+    } finally {
+      button.disabled = false;
+    }
+  }
+
   async function loadPosts() {
     if (!currentProfile) {
       return;
@@ -240,11 +485,11 @@
 
     try {
       const data = await apiRequest(`${routes.userPosts(currentProfile.user)}?page_size=100`);
-      const posts = Array.isArray(data) ? data : data.results || [];
-      const totalCount = typeof data.count === "number" ? data.count : posts.length;
+      profilePosts = Array.isArray(data) ? data : data.results || [];
+      const totalCount = typeof data.count === "number" ? data.count : profilePosts.length;
 
       postsCount.textContent = totalCount;
-      renderPostGrid(postsGrid, posts, "No posts yet.");
+      renderPostGrid(postsGrid, profilePosts, "No posts yet.");
     } catch (error) {
       postsGrid.innerHTML = `<div class="empty-tile">${escapeHtml(error.message)}</div>`;
     }
@@ -255,10 +500,10 @@
 
     try {
       const data = await apiRequest(`${routes.savedPosts}?page_size=100`);
-      const posts = Array.isArray(data) ? data : data.results || [];
+      savedPosts = Array.isArray(data) ? data : data.results || [];
 
       savedPostsLoaded = true;
-      renderPostGrid(savedGrid, posts, "No saved posts yet.");
+      renderPostGrid(savedGrid, savedPosts, "No saved posts yet.");
     } catch (error) {
       savedGrid.innerHTML = `<div class="empty-tile">${escapeHtml(error.message)}</div>`;
     }
@@ -280,12 +525,15 @@
   function createPostTile(post) {
     const tile = document.createElement("article");
     const caption = post.caption || "";
-    const mediaMarkup = post.media ? renderMediaMarkup(post.media) : "";
+    const mediaMarkup = post.media ? renderMediaMarkup(post.media, false) : "";
     const likes = post.likes_count || 0;
     const comments = post.comments_count || 0;
 
     tile.className = `post-tile ${post.media ? "has-media" : ""}`;
     tile.title = caption || "Profile post";
+    tile.tabIndex = 0;
+    tile.setAttribute("role", "button");
+    tile.setAttribute("aria-label", "Open post detail");
 
     tile.innerHTML = `
       ${post.media ? `<div class="tile-media">${mediaMarkup}</div>` : ""}
@@ -295,18 +543,273 @@
       </div>
     `;
 
+    tile.addEventListener("click", () => {
+      openPostDetail(post.id);
+    });
+
+    tile.addEventListener("keydown", (event) => {
+      if (event.key === "Enter" || event.key === " ") {
+        event.preventDefault();
+        openPostDetail(post.id);
+      }
+    });
+
     return tile;
   }
 
-  function renderMediaMarkup(url) {
+  function renderMediaMarkup(url, controls = false) {
     const absoluteUrl = toAbsoluteUrl(url);
     const isVideo = /\.(mp4|mov|mkv|webm)$/i.test(absoluteUrl);
 
     if (isVideo) {
-      return `<video src="${escapeHtml(absoluteUrl)}" muted playsinline preload="metadata"></video>`;
+      const controlsAttr = controls ? "controls" : "";
+      return `<video src="${escapeHtml(absoluteUrl)}" ${controlsAttr} muted playsinline preload="metadata"></video>`;
     }
 
-    return `<img src="${escapeHtml(absoluteUrl)}" alt="Profile post media" loading="lazy">`;
+    return `<img src="${escapeHtml(absoluteUrl)}" alt="Post media" loading="lazy">`;
+  }
+
+  async function openPostDetail(postId) {
+    openModal(postDetailModal);
+    currentDetailPost = null;
+    currentDetailComments = [];
+
+    postDetailMedia.innerHTML = `<div class="detail-loading">Loading post...</div>`;
+    detailCommentsList.innerHTML = `<div class="comment-empty">Loading comments...</div>`;
+    setDetailStatus("");
+
+    try {
+      const post = await apiRequest(postDetailUrl(postId));
+
+      currentDetailPost = post;
+      renderPostDetail(post);
+      await loadPostComments(post.id);
+    } catch (error) {
+      postDetailMedia.innerHTML = `<div class="detail-loading">${escapeHtml(error.message)}</div>`;
+      detailCommentsList.innerHTML = `<div class="comment-empty">Could not load comments.</div>`;
+      setDetailStatus(error.message || "Could not load post.", "error");
+    }
+  }
+
+  function renderPostDetail(post) {
+    const username = post.username || currentProfile?.username || "neon_user";
+    const avatar = post.user_image || currentProfile?.image || "";
+    const caption = String(post.caption || "").trim();
+
+    postDetailMedia.innerHTML = post.media
+      ? renderMediaMarkup(post.media, true)
+      : `<div class="detail-loading">This post has no media.</div>`;
+
+    Neon.setAvatarElement(detailUserAvatar, avatar, username, username);
+    detailUsername.textContent = `@${username}`;
+    detailDate.textContent = formatDate(post.created_at);
+
+    detailCaption.textContent = caption || "No caption.";
+    renderPostActions(post);
+    updateCommentButtonState();
+  }
+
+  function renderPostActions(post) {
+    const likesCount = post.likes_count || 0;
+    const commentsCount = post.comments_count || 0;
+
+    detailLikeBtn.classList.toggle("active", Boolean(post.is_liked));
+    detailSaveBtn.classList.toggle("active", Boolean(post.is_saved));
+
+    detailLikeBtn.textContent = post.is_liked ? "♥ Liked" : "♡ Like";
+    detailSaveBtn.textContent = post.is_saved ? "Saved" : "Save";
+
+    detailLikesCount.textContent = countLabel(likesCount, "like", "likes");
+    detailCommentsCount.textContent = countLabel(commentsCount, "comment", "comments");
+  }
+
+  async function loadPostComments(postId) {
+    detailCommentsList.innerHTML = `<div class="comment-empty">Loading comments...</div>`;
+
+    try {
+      const data = await apiRequest(`${routes.postComments(postId)}?page_size=100`);
+      currentDetailComments = Array.isArray(data) ? data : data.results || [];
+      renderComments(currentDetailComments);
+    } catch (error) {
+      detailCommentsList.innerHTML = `<div class="comment-empty">${escapeHtml(error.message)}</div>`;
+    }
+  }
+
+  function renderComments(comments) {
+    detailCommentsList.innerHTML = "";
+
+    if (!comments.length) {
+      detailCommentsList.innerHTML = `<div class="comment-empty">No comments yet.</div>`;
+      return;
+    }
+
+    comments.forEach((comment) => {
+      detailCommentsList.appendChild(createCommentItem(comment));
+    });
+  }
+
+  function createCommentItem(comment) {
+    const item = document.createElement("article");
+    const username = comment.username || "user";
+    const text = comment.text || "";
+
+    item.className = "comment-item";
+    item.innerHTML = `
+      <strong>@${sanitizeText(username)}</strong>
+      <p>${sanitizeText(text)}</p>
+      <span>${sanitizeText(formatDate(comment.created_at))}</span>
+    `;
+
+    return item;
+  }
+
+  function updatePostInState(post) {
+    if (!post) {
+      return;
+    }
+
+    profilePosts = profilePosts.map((item) => {
+      return Number(item.id) === Number(post.id) ? { ...item, ...post } : item;
+    });
+
+    if (post.is_saved) {
+      const existsInSaved = savedPosts.some((item) => Number(item.id) === Number(post.id));
+
+      if (existsInSaved) {
+        savedPosts = savedPosts.map((item) => {
+          return Number(item.id) === Number(post.id) ? { ...item, ...post } : item;
+        });
+      }
+    } else {
+      savedPosts = savedPosts.filter((item) => Number(item.id) !== Number(post.id));
+    }
+
+    renderPostGrid(postsGrid, profilePosts, "No posts yet.");
+
+    if (savedPostsLoaded) {
+      renderPostGrid(savedGrid, savedPosts, "No saved posts yet.");
+    }
+  }
+
+  async function toggleLike() {
+    if (!currentDetailPost) {
+      return;
+    }
+
+    const post = currentDetailPost;
+    const wasLiked = Boolean(post.is_liked);
+
+    detailLikeBtn.disabled = true;
+    setDetailStatus(wasLiked ? "Removing like..." : "Liking post...");
+
+    try {
+      if (wasLiked) {
+        await apiRequest(likeDeleteUrl(post.id), {
+          method: "DELETE",
+        });
+
+        post.is_liked = false;
+        post.likes_count = Math.max(0, Number(post.likes_count || 0) - 1);
+      } else {
+        await apiRequest(routes.likes, {
+          method: "POST",
+          body: JSON.stringify({ post: post.id }),
+        });
+
+        post.is_liked = true;
+        post.likes_count = Number(post.likes_count || 0) + 1;
+      }
+
+      currentDetailPost = post;
+      renderPostActions(post);
+      updatePostInState(post);
+      setDetailStatus(wasLiked ? "Like removed." : "Post liked.", "success");
+    } catch (error) {
+      setDetailStatus(error.message || "Could not update like.", "error");
+    } finally {
+      detailLikeBtn.disabled = false;
+    }
+  }
+
+  async function toggleSave() {
+    if (!currentDetailPost) {
+      return;
+    }
+
+    const post = currentDetailPost;
+    const wasSaved = Boolean(post.is_saved);
+
+    detailSaveBtn.disabled = true;
+    setDetailStatus(wasSaved ? "Removing from saved..." : "Saving post...");
+
+    try {
+      if (wasSaved) {
+        await apiRequest(savedPostDeleteUrl(post.id), {
+          method: "DELETE",
+        });
+
+        post.is_saved = false;
+      } else {
+        await apiRequest(routes.savedPosts, {
+          method: "POST",
+          body: JSON.stringify({ post: post.id }),
+        });
+
+        post.is_saved = true;
+      }
+
+      currentDetailPost = post;
+      renderPostActions(post);
+      updatePostInState(post);
+      setDetailStatus(wasSaved ? "Removed from saved posts." : "Post saved.", "success");
+    } catch (error) {
+      setDetailStatus(error.message || "Could not update saved post.", "error");
+    } finally {
+      detailSaveBtn.disabled = false;
+    }
+  }
+
+  function updateCommentButtonState() {
+    const hasText = detailCommentInput.value.trim().length > 0;
+    detailCommentBtn.disabled = !hasText || !currentDetailPost;
+  }
+
+  async function submitComment() {
+    if (!currentDetailPost) {
+      return;
+    }
+
+    const text = detailCommentInput.value.trim();
+
+    if (!text) {
+      updateCommentButtonState();
+      return;
+    }
+
+    detailCommentBtn.disabled = true;
+    detailCommentBtn.textContent = "Posting...";
+    setDetailStatus("Posting comment...");
+
+    try {
+      await apiRequest(routes.postComments(currentDetailPost.id), {
+        method: "POST",
+        body: JSON.stringify({ text }),
+      });
+
+      detailCommentInput.value = "";
+      currentDetailPost.comments_count = Number(currentDetailPost.comments_count || 0) + 1;
+
+      renderPostActions(currentDetailPost);
+      updatePostInState(currentDetailPost);
+      await loadPostComments(currentDetailPost.id);
+
+      setDetailStatus("Comment posted.", "success");
+    } catch (error) {
+      setDetailStatus(error.message || "Could not post comment.", "error");
+    } finally {
+      detailCommentBtn.textContent = "Post";
+      updateCommentButtonState();
+    }
   }
 
   function bindEvents() {
@@ -319,6 +822,24 @@
     editForm.addEventListener("submit", async (event) => {
       event.preventDefault();
       await updateProfile();
+    });
+
+    followersStatBtn.addEventListener("click", async () => {
+      await openFollowList("followers");
+    });
+
+    followingStatBtn.addEventListener("click", async () => {
+      await openFollowList("following");
+    });
+
+    detailLikeBtn.addEventListener("click", toggleLike);
+    detailSaveBtn.addEventListener("click", toggleSave);
+
+    detailCommentInput.addEventListener("input", updateCommentButtonState);
+
+    detailCommentForm.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      await submitComment();
     });
 
     if (logoutBtn) {
