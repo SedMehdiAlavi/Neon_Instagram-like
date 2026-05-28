@@ -896,3 +896,135 @@
     min-height: 62px;
   }
 }
+
+.comment-thread {
+  display: grid;
+  gap: 8px;
+}
+
+.comment-main,
+.reply-item {
+  display: grid;
+  grid-template-columns: 34px minmax(0, 1fr);
+  gap: 9px;
+  align-items: start;
+}
+
+.comment-avatar {
+  width: 34px;
+  height: 34px;
+  font-size: 0.78rem;
+}
+
+.comment-content {
+  min-width: 0;
+  display: grid;
+  gap: 6px;
+}
+
+.comment-bubble {
+  min-width: 0;
+  padding: 9px 11px;
+  border-radius: 15px;
+  background: var(--soft);
+  border: 1px solid var(--card-border);
+}
+
+.comment-bubble strong {
+  display: block;
+  margin-bottom: 3px;
+  font-size: 0.78rem;
+  font-weight: 950;
+}
+
+.comment-bubble p {
+  margin: 0;
+  color: var(--text);
+  font-size: 0.84rem;
+  font-weight: 700;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+
+.comment-actions-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding-left: 4px;
+  color: var(--muted);
+  font-size: 0.72rem;
+  font-weight: 800;
+}
+
+.comment-reply-btn,
+.load-replies-btn {
+  color: var(--muted);
+  background: transparent;
+  cursor: pointer;
+  font-size: 0.72rem;
+  font-weight: 950;
+}
+
+.comment-reply-btn:hover,
+.load-replies-btn:hover {
+  color: var(--text);
+}
+
+.reply-list {
+  display: grid;
+  gap: 8px;
+  padding-left: 24px;
+}
+
+.reply-item {
+  grid-template-columns: 30px minmax(0, 1fr);
+}
+
+.reply-item .comment-avatar {
+  width: 30px;
+  height: 30px;
+}
+
+.reply-bubble {
+  background: color-mix(in srgb, var(--soft), transparent 24%);
+}
+
+.reply-form-wrap {
+  padding-left: 4px;
+}
+
+.reply-form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 7px;
+}
+
+.reply-form input {
+  min-width: 0;
+  height: 36px;
+  border: 1px solid var(--input-border);
+  outline: 0;
+  border-radius: 999px;
+  background: var(--input);
+  color: var(--text);
+  padding: 0 12px;
+  font-size: 0.8rem;
+  font-weight: 750;
+}
+
+.reply-form button {
+  height: 36px;
+  border-radius: 999px;
+  padding: 0 12px;
+  background: var(--card-strong);
+  color: var(--text);
+  font-size: 0.76rem;
+  font-weight: 950;
+  cursor: pointer;
+}
+
+.reply-form button:disabled,
+.load-replies-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}

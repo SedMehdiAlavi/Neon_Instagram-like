@@ -1,15 +1,18 @@
+from django.db.models import Count
 from django.shortcuts import get_object_or_404
 from rest_framework import mixins, status
+from rest_framework.decorators import action
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.viewsets import GenericViewSet
 
-from account.utils.visibility import visible_post_owner_q
+from account.utils.visibility import visible_post_owner_q, visible_related_post_owner_q
 from content.models import Comment, Post
 from content.permissions import IsCommentOwnerOrPostOwnerOrReadOnly
 from content.serializers import (
     CommentCreateSerializer,
     CommentListSerializer,
+    CommentReplySerializer,
     CommentRetrieveSerializer,
 )
 
@@ -46,7 +49,12 @@ class PostCommentViewSet(
                 is_deleted=False,
             )
             .select_related("user", "user__profile", "post")
-            .prefetch_related("replies")
+            .annotate(
+                replies_count_value=Count(
+                    "replies",
+                    distinct=True,
+                )
+            )
             .order_by("-created_at")
         )
 
@@ -99,10 +107,57 @@ class CommentViewSet(
             .filter(
                 is_deleted=False,
                 post__is_deleted=False,
+                post__is_archived=False,
+                post__user__profile__is_active=True,
             )
-            .select_related("user", "user__profile", "post", "post__user")
-            .prefetch_related("replies")
+            .filter(visible_related_post_owner_q(self.request.user))
+            .select_related(
+                "user",
+                "user__profile",
+                "post",
+                "post__user",
+                "post__user__profile",
+            )
+            .annotate(
+                replies_count_value=Count(
+                    "replies",
+                    distinct=True,
+                )
+            )
         )
+
+    @action(
+        detail=True,
+        methods=["get"],
+        url_path="replies",
+    )
+    def replies(self, request, *args, **kwargs):
+        comment = self.get_object()
+
+        replies = (
+            comment.replies
+            .filter(is_deleted=False)
+            .select_related("user", "user__profile")
+            .order_by("created_at")
+        )
+
+        page = self.paginate_queryset(replies)
+
+        if page is not None:
+            serializer = CommentReplySerializer(
+                page,
+                many=True,
+                context=self.get_serializer_context(),
+            )
+            return self.get_paginated_response(serializer.data)
+
+        serializer = CommentReplySerializer(
+            replies,
+            many=True,
+            context=self.get_serializer_context(),
+        )
+
+        return Response(serializer.data)
 
     def perform_destroy(self, instance):
         instance.is_deleted = True

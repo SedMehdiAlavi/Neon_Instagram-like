@@ -2,6 +2,7 @@ from content.serializers.comment import (
     CommentCreateSerializer,
     CommentListSerializer,
     CommentRetrieveSerializer,
+    CommentReplySerializer
 )
 from content.serializers.like import LikeCreateSerializer, LikeSerializer
 from content.serializers.post import (

@@ -583,6 +583,171 @@
     }
   }
 
+  function commentRepliesUrl(commentId) {
+    return `${API_BASE_URL}/content/comments/${commentId}/replies/`;
+  }
+
+  function createCommentThread(comment, postId, onCommentChanged) {
+    const item = document.createElement("article");
+    const repliesCount = Number(comment.replies_count || 0);
+    const previewReplies = Array.isArray(comment.preview_replies)
+      ? comment.preview_replies
+      : [];
+
+    item.className = "comment-thread";
+    item.dataset.commentId = comment.id;
+
+    item.innerHTML = `
+      <div class="comment-main">
+        <div class="comment-avatar avatar has-image">
+          ${Neon.avatarMarkup(comment.user_image, comment.username || "user", comment.username || "user")}
+        </div>
+
+        <div class="comment-content">
+          <div class="comment-bubble">
+            <strong>@${sanitizeText(comment.username || "user")}</strong>
+            <p>${sanitizeText(comment.text || "")}</p>
+          </div>
+
+          <div class="comment-actions-row">
+            <span>${sanitizeText(formatDate(comment.created_at))}</span>
+            <button class="comment-reply-btn" type="button">Reply</button>
+          </div>
+
+          <div class="reply-form-wrap hidden"></div>
+          <div class="reply-list"></div>
+        </div>
+      </div>
+    `;
+
+    const replyButton = item.querySelector(".comment-reply-btn");
+    const replyFormWrap = item.querySelector(".reply-form-wrap");
+    const replyList = item.querySelector(".reply-list");
+
+    previewReplies.forEach((reply) => {
+      replyList.appendChild(createReplyItem(reply));
+    });
+
+    if (repliesCount > 1) {
+      const loadMoreButton = document.createElement("button");
+      loadMoreButton.className = "load-replies-btn";
+      loadMoreButton.type = "button";
+      loadMoreButton.textContent = `Load ${repliesCount - 1} more repl${repliesCount - 1 === 1 ? "y" : "ies"}`;
+
+      loadMoreButton.addEventListener("click", async () => {
+        loadMoreButton.disabled = true;
+        loadMoreButton.textContent = "Loading replies...";
+
+        try {
+          const data = await apiRequest(`${commentRepliesUrl(comment.id)}?page_size=100`);
+          const replies = Array.isArray(data) ? data : data.results || [];
+
+          replyList.innerHTML = "";
+
+          replies.forEach((reply) => {
+            replyList.appendChild(createReplyItem(reply));
+          });
+
+          loadMoreButton.remove();
+        } catch (error) {
+          loadMoreButton.disabled = false;
+          loadMoreButton.textContent = "Load more replies";
+          alert(error.message || "Could not load replies.");
+        }
+      });
+
+      replyList.appendChild(loadMoreButton);
+    }
+
+    replyButton.addEventListener("click", () => {
+      renderReplyForm(replyFormWrap, comment, postId, onCommentChanged);
+    });
+
+    return item;
+  }
+
+  function createReplyItem(reply) {
+    const replyItem = document.createElement("article");
+    replyItem.className = "reply-item";
+
+    replyItem.innerHTML = `
+      <div class="comment-avatar avatar has-image">
+        ${Neon.avatarMarkup(reply.user_image, reply.username || "user", reply.username || "user")}
+      </div>
+
+      <div class="comment-content">
+        <div class="comment-bubble reply-bubble">
+          <strong>@${sanitizeText(reply.username || "user")}</strong>
+          <p>${sanitizeText(reply.text || "")}</p>
+        </div>
+
+        <div class="comment-actions-row">
+          <span>${sanitizeText(formatDate(reply.created_at))}</span>
+        </div>
+      </div>
+    `;
+
+    return replyItem;
+  }
+
+  function renderReplyForm(container, comment, postId, onCommentChanged) {
+    container.classList.toggle("hidden");
+
+    if (container.classList.contains("hidden")) {
+      container.innerHTML = "";
+      return;
+    }
+
+    container.innerHTML = `
+      <form class="reply-form">
+        <input type="text" maxlength="500" placeholder="Reply to @${sanitizeText(comment.username || "user")}..." />
+        <button type="submit">Reply</button>
+      </form>
+    `;
+
+    const form = container.querySelector(".reply-form");
+    const input = form.querySelector("input");
+    const button = form.querySelector("button");
+
+    input.focus({ preventScroll: true });
+
+    form.addEventListener("submit", async (event) => {
+      event.preventDefault();
+
+      const text = input.value.trim();
+
+      if (!text) {
+        return;
+      }
+
+      button.disabled = true;
+      button.textContent = "Posting...";
+
+      try {
+        await apiRequest(routes.postComments(postId), {
+          method: "POST",
+          body: JSON.stringify({
+            text,
+            reply: comment.id,
+          }),
+        });
+
+        input.value = "";
+        container.innerHTML = "";
+        container.classList.add("hidden");
+
+        if (typeof onCommentChanged === "function") {
+          await onCommentChanged();
+        }
+      } catch (error) {
+        alert(error.message || "Could not post reply.");
+      } finally {
+        button.disabled = false;
+        button.textContent = "Reply";
+      }
+    });
+  }
+
   function renderComments(comments) {
     detailCommentsList.innerHTML = "";
 
@@ -592,7 +757,11 @@
     }
 
     comments.forEach((comment) => {
-      detailCommentsList.appendChild(createCommentItem(comment));
+      detailCommentsList.appendChild(
+        createCommentThread(comment, currentDetailPost.id, async () => {
+          await loadPostComments(currentDetailPost.id);
+        })
+      );
     });
   }
 
